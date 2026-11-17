@@ -1,6 +1,6 @@
 # Agent bootstrap and preserving adoption
 
-This is the installer procedure for plain-file OCMI 0.1.2 on Windows. Use the current user request and exact selected destinations. Source version alone establishes neither publication nor installation. The stable public entry remains `docs/BOOTSTRAP.md` in the product repository; installed guidance belongs in `instructions/`.
+This is the installer procedure for plain-file OCMI 0.1.1 on Windows. Use the current user request and exact selected destinations. Source version alone establishes neither publication nor installation. The stable public entry remains `docs/BOOTSTRAP.md` in the product repository; installed guidance belongs in `instructions/`.
 
 ## Verify the numbered delivery
 
@@ -51,7 +51,7 @@ Audit live, shared and unknown consumers before retiring old paths; an old name 
 
 Only within the exact user-authorized home, rename the OLD `OCMI_Sync/` directory to canonical `00_OCMI_Sync/`. Before effects verify resolved source/destination stay in that home, inspect reparse/link targets and destination collision, and check active/shared consumers and required recovery. A destination collision or unresolved redirect/dependency means HOLD: preserve both originals; do not destructively merge or overwrite. A known safe rename preserves all personal relative paths, bytes and attributes; do not read semantics or edit personal files for this naming change. The personal bytes normally remain in place; this explicitly requested directory rename is the sole path change. Preserve a verified external recovery copy as needed before effects.
 
-Update authorized active home instructions and machine binding to the canonical path, then verify byte manifests, links and continuation. Retire the old directory name only after successful preserving rename; create no compatibility aliases or duplicate junk. Real client/cloud/external consumers are separate scope: report which required consumers were checked, and any unmodified/unverified binding and its owner/next action. Do not claim synchronization or client reload, modify those settings without applicable authority, or claim full continuation if a required consumer is unresolved. Never bypass an existing cleanup denial. Published earlier deliveries remain immutable; this correction is a new numbered patch.
+Update authorized active home instructions and machine binding to the canonical path, then verify byte manifests, links and continuation. Retire the old directory name only after successful preserving rename; create no compatibility aliases or duplicate junk. Real client/cloud/external consumers are separate scope: report which required consumers were checked, and any unmodified/unverified binding and its owner/next action. Do not claim synchronization or client reload, modify those settings without applicable authority, or claim full continuation if a required consumer is unresolved. Never bypass an existing cleanup denial.
 
 ## Prepare or adopt only a requested project/topic
 

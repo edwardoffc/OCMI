@@ -1,6 +1,6 @@
 # OCMI
 
-**Ready to work on Windows.** Version 0.1.2 provides plain-file memory templates for code and non-code projects.
+**Ready to work on Windows.** Version 0.1.1 provides plain-file memory templates for code and non-code projects.
 
 To set up a published version, give your agent this prompt:
 
