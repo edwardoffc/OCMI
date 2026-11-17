@@ -1,6 +1,6 @@
 # OCMI coordinator
 
-Read [STATE.md](STATE.md) for current decisions, constraints, unfinished work/STOP, owned active operations and next step. This entry belongs at {home}/OCMI_Sync/coordinator/AGENTS.md; fill STATE placeholders before use. Recover context without renewing an old assignment or clearing STOP. Update meaningful changes once; preserve superseded decisions and reasons.
+Read [STATE.md](STATE.md) for current decisions, constraints, unfinished work/STOP, owned active operations and next step. This entry belongs at {home}/00_OCMI_Sync/coordinator/AGENTS.md; fill STATE placeholders before use. Recover context without renewing an old assignment or clearing STOP. Update meaningful changes once; preserve superseded decisions and reasons.
 
 Keep portable coordination facts here, personal facts in separately authorized ../personal/{topic}/, and project memory with each project. Open only relevant authorized topics. Copy no secrets or unrelated personal facts into coordinator/project memory.
 

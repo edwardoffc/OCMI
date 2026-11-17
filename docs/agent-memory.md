@@ -4,6 +4,10 @@ Use plain files and keep each fact in one authoritative place. The project `AGEN
 
 Treat about 200 lines in `AGENTS.md` as a review threshold, not a truncation limit. Keep human-facing guidance concise and maintain it when behavior changes; agents use topic memory as their technical working source. Preserve accepted decisions until an authorized superseding decision records the reason and scope. A proposal alone does not supersede an accepted decision.
 
+## Human documents
+
+Root README.md is the short human entry; docs/ holds compact human guidance for usage/setup and, when useful, specialist onboarding or architecture. Maintain these human documents when behavior changes; do not duplicate full technical manuals or require a fixed file count. The agent's working source is AGENTS.md plus relevant .ocmi/memory topics and actual source. Do not preload or use human docs as routine working memory. Read a selected human document for writing, updating or reconciliation, including required maintenance when an implementation changes behavior; no extra approval is needed for already-authorized maintenance.
+
 ## Project topics
 
 - `STATE.md`: current continuation, unfinished work or STOP, owned active operations, last relevant check, and next action.
@@ -19,13 +23,13 @@ Small projects can begin with only the project entry and current work. Add topic
 
 ## Personal topics
 
-Personal memory is optional and separate from project memory. `OCMI_Sync/coordinator/` holds shared coordinator topics; `OCMI_Sync/personal/` holds private personal topics. Each topic should say what it is for and contain only its facts, decisions, and current next step. Open a topic only when relevant and authorized. A folder name or cloud copy does not grant access, expose files to a chat, synchronize chats, or authorize another agent.
+Personal memory is optional and separate from project memory. `00_OCMI_Sync/coordinator/` holds shared coordinator topics; `00_OCMI_Sync/personal/` holds private personal topics. Each topic should say what it is for and contain only its facts, decisions, and current next step. Open a topic only when relevant and authorized. A folder name or cloud copy does not grant access, expose files to a chat, synchronize chats, or authorize another agent.
 
 Skills are optional aids for a demonstrated task need. Select relevant skill sources explicitly; these plain files neither install skills nor make arbitrary skill folders discoverable.
 
 ## Plugin results
 
-Use the selected plugin's own workflow and supported report storage. Add only verified project consequences to the existing memory; keep one report reference with its checked scope and version. Do not copy full reports into memory or create a second scanner/status ledger. Plugin permissions, storage, account data, and hooks are controlled by the client/provider: follow their actual settings and do not silently reconfigure them or move plugin data into `ToolData` or `OCMI_Sync`. If an optional plugin is unavailable, continue with the supported base workflow where it fits and state any capability gap.
+Use the selected plugin's own workflow and supported report storage. Add only verified project consequences to the existing memory; keep one report reference with its checked scope and version. Do not copy full reports into memory or create a second scanner/status ledger. Plugin permissions, storage, account data, and hooks are controlled by the client/provider: follow their actual settings and do not silently reconfigure them or move plugin data into `ToolData` or `00_OCMI_Sync`. If an optional plugin is unavailable, continue with the supported base workflow where it fits and state any capability gap.
 
 ## After a coherent task
 
@@ -33,4 +37,4 @@ Before presenting a completed task, update the relevant memory once with its res
 
 Example when a task is selected: `Read AGENTS.md and .ocmi/memory/STATE.md. Continue [named task] from [plan reference], respecting current constraints and unfinished work.` If no task is selected: `Read AGENTS.md and .ocmi/memory/STATE.md. Restore current project context from relevant files and propose a next step; do not resume an old assignment.`
 
-Canonical project storage is AGENTS.md + .ocmi/memory/ + .ocmi/skills/. STATE is the current continuation; PLAN is the one queue or an entry to its authoritative tracker. Optional topic templates are prompts for useful content, not a requirement to instantiate empty ledgers. Adopt old active routes preserving history, references, accepted decisions, WIP and STOP; update active links into .ocmi. Home instructions/, optional shared skills/ and portable OCMI_Sync stay separate; machine binding lives at home root LOCAL.md.
+Canonical project storage is AGENTS.md + .ocmi/memory/ + .ocmi/skills/. STATE is the current continuation; PLAN is the one queue or an entry to its authoritative tracker. Optional topic templates are prompts for useful content, not a requirement to instantiate empty ledgers. Adopt old active routes preserving history, references, accepted decisions, WIP and STOP; update active links into .ocmi. Home instructions/, optional shared skills/ and portable 00_OCMI_Sync stay separate; machine binding lives at home root LOCAL.md.

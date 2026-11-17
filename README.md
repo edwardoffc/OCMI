@@ -1,6 +1,6 @@
 # OCMI
 
-**Ready to work on Windows.** Version 0.1.1 provides plain-file memory templates for code and non-code projects.
+**Ready to work on Windows.** Version 0.1.2 provides plain-file memory templates for code and non-code projects.
 
 To set up a published version, give your agent this prompt:
 
@@ -11,10 +11,12 @@ https://github.com/edwardoffc/OCMI/blob/main/docs/BOOTSTRAP.md
 
 If no suitable published release can be verified, the agent must report that and stop.
 
-Keep project goals, decisions and current work with the project; optional personal topics stay separate in OCMI_Sync. Start one chat for a coherent task. After completion, the agent saves relevant memory and may suggest a fresh chat with a short continuation prompt; you can stay in the same chat. Optional installed plugins can help with specialist work; the base workflow works without them.
+Keep project goals, decisions and current work with the project; optional personal topics stay separate in 00_OCMI_Sync. Start one chat for a coherent task. After completion, the agent saves relevant memory and may suggest a fresh chat with a short continuation prompt; you can stay in the same chat. Optional installed plugins can help with specialist work; the base workflow works without them.
 
 The coordinator helps with shared setup and offers optional ToolData after installation. Machine facts stay separate; cloud sync and client settings remain your choice.
 
 Agent reference: [bootstrap](docs/BOOTSTRAP.md), [project template](templates/project/AGENTS.md), [memory guide](docs/agent-memory.md), [coordinator guidance](docs/COORDINATOR.md). [Russian instructions](README.ru.md) are also available.
 
-The installed home contains instructions/, two optional shared skill sources in skills/, and OCMI_Sync/{coordinator,personal}. Root AGENTS.md starts the coordinator and root LOCAL.md keeps machine facts. Delivery/backup files remain outside home. Projects use AGENTS.md, .ocmi/memory/ and .ocmi/skills/; real adoption is a separately selected preserving task.
+The installed home contains instructions/, two optional shared skill sources in skills/, and 00_OCMI_Sync/{coordinator,personal}. Root AGENTS.md starts the coordinator and root LOCAL.md keeps machine facts. Delivery/backup files remain outside home. Projects use AGENTS.md, .ocmi/memory/ and .ocmi/skills/; real adoption is a separately selected preserving task.
+
+Projects have a short README.md and compact docs/ for people: usage/setup and useful specialist onboarding or architecture. These documents are maintained when behavior changes; .ocmi/memory/ stays separate as the agent's working memory.

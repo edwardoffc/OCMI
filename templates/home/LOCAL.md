@@ -1,6 +1,6 @@
 # This machine — local facts
 
-<!-- Keep outside OCMI_Sync. No credentials, secrets or copied client state. Unknown is valid; invent no verification/approval. -->
+<!-- Keep outside 00_OCMI_Sync. No credentials, secrets or copied client state. Unknown is valid; invent no verification/approval. -->
 
 - Verified OCMI home: [absolute path]
 - Selected language: [English or Russian]
