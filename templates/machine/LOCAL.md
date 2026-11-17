@@ -1,0 +1,16 @@
+# This machine — local facts
+
+<!-- Keep outside OCMI_Sync. No credentials, secrets or copied client state. Unknown is valid; invent no verification/approval. -->
+
+- Verified OCMI home: [absolute path]
+- Selected language: [English or Russian]
+- Retained source: [absolute source/{version} path]
+- Delivery: [numbered release/tag, official asset URL, source commit]
+- Byte verification: [published SHA-256, observed SHA-256, result/date]
+- Setup/adoption check: [copied scope, checks/limits; preserved originals if needed]
+- ToolData after setup: [not offered yet / declined / approved path and authority]
+
+## Actual tool/resource families — only when relevant
+
+| Tool/resource and purpose | Actual program/data/cache paths or provider | Owner, shared/active dependencies | Approval/supported setting and verification | Keep/remove condition or pending action |
+| --- | --- | --- | --- | --- |

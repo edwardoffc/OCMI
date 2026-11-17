@@ -1,0 +1,34 @@
+# Agent memory guide
+
+Use plain files and keep each fact in one authoritative place. The project `AGENTS.md` is the direct entry: it states the project purpose and constraints and links to the current work and relevant topics. Do not add a mandatory index hop.
+
+Treat about 200 lines in `AGENTS.md` as a review threshold, not a truncation limit. Keep human-facing guidance concise and maintain it when behavior changes; agents use topic memory as their technical working source. Preserve accepted decisions until an authorized superseding decision records the reason and scope. A proposal alone does not supersede an accepted decision.
+
+## Project topics
+
+- `STATE.md`: current continuation, unfinished work or STOP, owned active operations, last relevant check, and next action.
+- `PLAN.md`: the single prioritized future work queue and any needed completion criteria. Reuse an existing authoritative tracker by reference.
+- `DECISIONS.md`: accepted decisions, their reason and scope, and the basis. Mark proposals as proposals; state when a decision supersedes another.
+- `BUGS.md`: known product defects, symptom or reproduction, impact, status, and fix/check or issue reference. Use an existing issue tracker instead of duplicating live status.
+- `LESSONS.md`: verified reusable prevention from a mistake; link a defect when relevant. Do not use as a diary or failure-log copy.
+- `STYLE.md`: project conventions not already defined by formatter, linter, or design settings; link those settings.
+- `CODEMAP.md`: concise component and entry-point orientation, important contracts, and relevant tests or commands. Verify locations against current source.
+- `topics/`: optional focused knowledge files only when a topic warrants one; link each directly from the project entry.
+
+Small projects can begin with only the project entry and current work. Add topic files when they contain useful information. During continuation, read the entry, current work, and relevant topics; do not load every topic or archive by default. Update durable records after meaningful changes, not after each command. Keep detailed logs and history in their appropriate retained locations and link them when needed.
+
+## Personal topics
+
+Personal memory is optional and separate from project memory. `OCMI_Sync/coordinator/` holds shared coordinator topics; `OCMI_Sync/personal/` holds private personal topics. Each topic should say what it is for and contain only its facts, decisions, and current next step. Open a topic only when relevant and authorized. A folder name or cloud copy does not grant access, expose files to a chat, synchronize chats, or authorize another agent.
+
+Skills are optional aids for a demonstrated task need. Select relevant skill sources explicitly; these plain files neither install skills nor make arbitrary skill folders discoverable.
+
+## Plugin results
+
+Use the selected plugin's own workflow and supported report storage. Add only verified project consequences to the existing memory; keep one report reference with its checked scope and version. Do not copy full reports into memory or create a second scanner/status ledger. Plugin permissions, storage, account data, and hooks are controlled by the client/provider: follow their actual settings and do not silently reconfigure them or move plugin data into `ToolData` or `OCMI_Sync`. If an optional plugin is unavailable, continue with the supported base workflow where it fits and state any capability gap.
+
+## After a coherent task
+
+Before presenting a completed task, update the relevant memory once with its result and checks, accepted decisions or changed plan/bug state, remaining work or STOP, owned active operations/resources, and next action. Then the final response should offer a fresh chat in the same project and a short copyable prompt tied to the actual next task and plan reference. Name `AGENTS.md` and `.ocmi/memory/STATE.md` in the prompt. If no next task is selected, ask the new chat to restore context from those files and propose a next step; do not revive an old START. The user may continue here. Do not repeat the offer after each message or minor step, or create/archive/delete/reset chats automatically. Settle active workers/processes or record their owner and state; do not imply they transfer to a new chat. Keep the suggestion short and avoid a separate handoff packet, pasted transcript, or claims of fixed token savings or usage reset.
+
+Example when a task is selected: `Read AGENTS.md and .ocmi/memory/STATE.md. Continue [named task] from [plan reference], respecting current constraints and unfinished work.` If no task is selected: `Read AGENTS.md and .ocmi/memory/STATE.md. Restore current project context from relevant files and propose a next step; do not resume an old assignment.`
