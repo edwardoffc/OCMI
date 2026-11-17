@@ -1,9 +1,3 @@
 # Verified lessons
 
-<!-- Keep only reusable prevention supported by evidence; do not copy full logs or turn this into a diary. -->
-
-## [Short lesson]
-
-- Condition and cause: [when it happened and verified cause]
-- Prevention: [useful action]
-- Evidence / related defect: [reference, if any]
+Keep a reusable lesson only when evidence establishes the condition, cause and useful prevention. Link the relevant defect or retained evidence rather than copying its log/status. BUGS or the issue tracker owns the defect. This is neither a diary nor a requirement to turn every incident into a global rule.

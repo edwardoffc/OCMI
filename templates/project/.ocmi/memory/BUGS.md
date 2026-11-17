@@ -1,10 +1,3 @@
 # Known defects
 
-<!-- Use an existing issue tracker as authoritative when available; link it instead of duplicating live status. -->
-
-## [Short symptom]
-
-- Reproduction / evidence: [steps or reference]
-- Impact: [who or what is affected]
-- Status: [open / investigating / fixed]
-- Fix and check / issue: [reference, or pending]
+Use the existing issue tracker as the owner of live defect status when available; link its relevant issue or view here. Otherwise record each real defect with symptom/reproduction, impact, current status and fix/check reference. Preserve unresolved defects during adoption. Do not manufacture an issue to fill this template.

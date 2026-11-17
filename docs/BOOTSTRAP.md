@@ -1,48 +1,66 @@
 # Agent bootstrap and preserving adoption
 
-This is the agent installer procedure for plain-file OCMI 0.1.0 on Windows. Setup copies verified files into the selected home. Reading this file grants no deployment authority; use the current user request. Source version alone does not establish a published release.
+This is the installer procedure for plain-file OCMI 0.1.1 on Windows. Use the current user request and exact selected destinations. Source version alone establishes neither publication nor installation. The stable public entry remains `docs/BOOTSTRAP.md` in the product repository; installed guidance belongs in `instructions/`.
 
-## Select and verify the delivery
+## Verify the numbered delivery
 
-Use the official [OCMI repository](https://github.com/edwardoffc/OCMI) and [published releases](https://github.com/edwardoffc/OCMI/releases). Select the latest published, numbered, non-draft, non-prerelease **plain-file** delivery; do not substitute main or a development checkout. If no such release exists, report installation unavailable and stop before destination writes. An explicitly requested source-preview exercise remains a preview, never a released installation.
+Use the official [OCMI repository](https://github.com/edwardoffc/OCMI) and [published releases](https://github.com/edwardoffc/OCMI/releases). Select the latest published numbered non-draft, non-prerelease **plain-file** delivery, never main or a private development checkout. If none can be verified, stop before destination writes. An explicitly requested source preview remains a preview. Publish a correction as a new numbered delivery; never rewrite an old tag or assets.
 
-Read that release's bootstrap and required external release assets `release.json` and `SHA256SUMS`. The `release.json` format has fields `product` (exactly `OCMI`), `version`, `sourceCommit` (the clean PRODUCT repository commit, never a private development commit), `archive` (ZIP filename) and `sha256` (that ZIP's SHA-256). It is an accompanying asset outside the ZIP, not a circular file inside the archive whose hash it contains. Verify these assets from the selected published release; their format here is not evidence of publication.
+Read the selected release's bootstrap and external `release.json` and `SHA256SUMS` assets. `release.json` contains `product` (exactly `OCMI`), `version`, `sourceCommit` (the clean PRODUCT repository commit, never the private development commit), `archive` (ZIP filename), and `sha256` (that ZIP's SHA-256). Metadata stays outside the ZIP whose hash it describes. Pin tag and asset URLs; verify tag resolution to sourceCommit, product/version/archive consistency, and actual downloaded ZIP SHA-256 against both metadata and SHA256SUMS before copying. Missing or conflicting evidence stops installation. A checksum establishes byte identity, not independent trust.
 
-Pin the version/tag and asset URLs. Verify that the release tag resolves to `sourceCommit`, the metadata product/version/archive match the release, and the actual downloaded ZIP's SHA-256 matches both `release.json` and its `SHA256SUMS` entry before copying. Missing or conflicting evidence stops installation. A checksum proves byte identity, not independent trust. Extract only safe relative paths into task-owned staging; reject traversal, unexpected executables and links escaping staging. Keep only the product delivery, never private development history. Record verified identities in machine/LOCAL.md. Do not invent missing versions or checksums.
+Extract safe relative paths into task-owned staging outside the home. Reject traversal, unexpected executables and links escaping staging. Retain the qualified ZIP, external metadata/checksums, useful extracted templates and verification/recovery evidence OUTSIDE the active home at an explicit approved location. This is product source only, never private development history. Record the external location and verified identity in root LOCAL.md; future project adoption reads templates there.
 
-## Choose the home and language
+## Select home, language and exact copies
 
-Ask for an exact absolute OCMI home and English or Russian. Inspect only that destination for conflicts, including hidden files and link/reparse targets. A new root or verified empty existing directory is valid. For a nonempty home/project/topic, show exact add/change/keep paths and conflicting text before merging. Preserve unknown files, local instructions, decisions, WIP, STOP and active-operation references. Keep recoverable originals outside overwritten paths until checks pass. Never replace whole directories, clear STOPs, resume old STARTs or follow unexpected redirects. Resolve conflicts with the user; nonconflicting copies within approved setup need no repeated approval.
+Use the user's exact absolute home and English or Russian selection; ask only if missing. Inspect that destination including hidden files and link/reparse targets, without scanning neighboring stores. For a nonempty home, classify exact paths as preserve/migrate/remove and show proposed changes and real conflicts. Current authorization for that selected home permits routine nonconflicting writes and verified owned cleanup; it is not permission for new tool/profile placement or unrelated scopes. Resolve material conflicts under applicable authority.
 
-Select English templates/ and docs/, or Russian locales/ru/templates/ and locales/ru/docs/. Copy canonical filenames unchanged (AGENTS.md, never AGENTS.ru.md). Preserve the verified delivery whole under source/{version}/ so its own relative links remain valid. Names in braces below are substitutions.
+Select English `templates/`, `docs/`, `skills/`, or Russian `locales/ru/templates/`, `locales/ru/docs/`, `locales/ru/skills/`. Keep canonical filenames. Deploy these mappings from the verified external delivery:
 
 ```text
 {home}/
-  source/{version}/          verified, unmodified product delivery
-  machine/LOCAL.md           machine binding, verification and placement facts
+  AGENTS.md                 selected templates/home/AGENTS.md
+  LOCAL.md                  selected templates/home/LOCAL.md, filled locally
+  README.md                 selected human README (README.ru.md for Russian)
+  VERSION.md                delivery VERSION.md
+  LICENSE                   delivery LICENSE, exact bytes
+  instructions/             selected docs/{BOOTSTRAP,COORDINATOR,agent-memory}.md
+  skills/                   selected skills/{ocmi-search-first,ocmi-ci-triage}/SKILL.md
   OCMI_Sync/
     coordinator/AGENTS.md    selected templates/coordinator/AGENTS.md
-    coordinator/STATE.md     selected templates/coordinator/STATE.md
-    personal/{topic}/        only when a topic is requested
-      AGENTS.md              selected templates/personal/AGENTS.md
-      FACTS.md               selected templates/personal/FACTS.md
-      CONTINUATION.md        selected templates/personal/CONTINUATION.md
+    coordinator/STATE.md     selected templates/coordinator/STATE.md, filled
+    personal/               existing bytes preserved; empty for a new home
+      {topic}/              only when a topic is requested
+        AGENTS.md           selected templates/personal/AGENTS.md
+        FACTS.md            selected templates/personal/FACTS.md
+        CONTINUATION.md     selected templates/personal/CONTINUATION.md
 ```
 
-Copy selected templates/machine/LOCAL.md to machine/LOCAL.md. Fill verified setup facts and coordinator STATE placeholders with actual state, including explicit none/unknown where appropriate. The coordinator entry links only to sibling STATE; it travels without a source-kit/machine-store link. OCMI_Sync holds portable memory, not instructions injected into every project. Keep host paths, installed-tool facts, caches, client/account state and secrets outside it. This layout configures no cloud sync; copying portable topics needs relevant authority.
+Only the three listed root directories are allowed in the finished active home. No `source/`, `system/`, `local/`, `legacy/` or extra `machine/` tree belongs there. Do not copy templates, release assets, backups, logs, caches or private history into the home. Copy LICENSE so skill links to `../../LICENSE` resolve. Adapt installed README reference links to `instructions/`; remove source-template links and the other-language README link when its target is not installed. Retain the stable public bootstrap URL. Source README files keep distribution links.
 
-## Adopt only the requested project or personal topic
+The exact root file allowlist is `AGENTS.md`, `LOCAL.md`, `README.md`, `VERSION.md`, `LICENSE`; any additional metadata needs a specific reviewed justification. Classify legacy root `.ocmi-home.json`, `SHA256SUMS`, `.gitignore`, `README.ru.md` and other obsolete metadata; preserve necessary originals outside home, then retire verified owned old copies after dependency/recovery checks. An unknown root file is preserved and causes cleanup HOLD until ownership and disposition are resolved.
 
-Map selected templates/project/AGENTS.md to {project}/AGENTS.md and selected templates/project/.ocmi/memory/STATE.md to {project}/.ocmi/memory/STATE.md. Add PLAN.md only for a useful queue and other topics only when needed, preserving .ocmi/memory/ paths. Merge existing entries; link an existing authoritative plan/memory instead of duplicating it. Adjust direct links to actual copied topics, remove omitted-topic links and replace placeholders. Project memory stays with the project, outside the home.
+Fill LOCAL and coordinator STATE with actual facts, explicit none/unknown where appropriate, delivery identity, selected language, checks/limits and external recovery location. Coordinator memory remains portable; root LOCAL owns machine paths, tool/data/cache placements and client facts. No cloud or client configuration is implied. Shared and project skill directories are optional source libraries, not automatic discovery or a copy of installed plugins.
 
-For one authorized personal topic, copy the three personal files to OCMI_Sync/personal/{topic}/ unchanged and fill only that topic. No whole personal-store read or project import is required. Project and personal entries require no fixed source-kit path.
+## Preserving correction of an existing home
 
-Check copied paths, local links, substitutions and intended language; confirm originals/unknown files and WIP/STOP survived. Compare retained source with verified delivery bytes; deployment edits belong in template copies. Report selected version, actual copies/checks and unresolved limits. A source review proves no live install or clean-machine recovery.
+Preserve original personal bytes IN PLACE. Preserve accepted decisions, unique WIP, STOP, unknown files and active-operation references. Classify each old path: preserve valid portable memory/current local facts; migrate needed instructions/binding into the canonical active route; remove only verified owned obsolete/disposable files after dependency and recovery checks. Stage necessary originals and unique historical/recovery material outside home, preserving bytes and recording their locations. Do not archive reproducible caches. Verify external saved bytes/readback and sufficient recovery before removing a known old copy.
 
-## Hand off to the coordinator
+Audit live, shared and unknown consumers before retiring old paths; an old name alone proves nothing disposable. Do not force unknown/shared/active paths or bypass an existing automatic-review denial. If dependencies, unknown ownership, preservation, or cleanup authority remain unresolved, keep the data, record owner/next action and report **cleanup HOLD**. An extra old directory means the home is not fully complete; do not label a dirty home conformant. Do not replace whole directories or revive old STARTs.
 
-After setup give the user this prompt, substituting actual absolute paths:
+## Prepare or adopt only a requested project/topic
 
-> Act as OCMI coordinator. Read {home}/OCMI_Sync/coordinator/AGENTS.md and its STATE.md, then {home}/machine/LOCAL.md and the selected-language COORDINATOR.md in the verified source. Restore constraints, WIP/STOP and next step; do not resume an old assignment. Offer optional post-setup ToolData and propose the next useful task.
+The home-only setup does not migrate any real project. When separately requested, use the external delivery templates: root project AGENTS.md, `.ocmi/memory/` and `.ocmi/skills/README.md` are the canonical route. STATE owns current continuation; PLAN owns the single queue or refers to the one authoritative external tracker. Topic meanings follow [agent-memory.md](agent-memory.md). Add useful topics only, remove omitted links and fill placeholders. `.ocmi/skills/` holds selected project-specific optional sources, not plugin copies or automatic client registration.
 
-User may continue here or open a coordinator chat themselves. Do not create sidebar chats automatically. Follow [COORDINATOR.md](COORDINATOR.md). Use actual host skill/plugin inventory and supported settings on demand; never copy arbitrary global skills or claim .ocmi/skills or home/skills is automatically discovered.
+For existing projects, preserve original references/history outside the active route and reconcile current decisions/WIP/STOP into canonical .ocmi/memory. Update live links and retain a recoverable before-image; do not keep docs/memory or root skills as an alternative active route. Keep one current queue, without duplicating an authoritative issue tracker. Unresolved constraints remain reachable. This instruction prepares a preserving adoption; it grants no blanket migration authority.
+
+For one requested personal topic, merge the three personal files into OCMI_Sync/personal/{topic}/ without overwriting original personal bytes. Read only that authorized topic. No whole-store import is needed.
+
+## Verify and hand off
+
+Check selected-language copies, substitutions, local links, exact root directory AND file allowlists (including any specifically justified reviewed metadata), no active references to retired home paths, preserved personal hashes/originals, current continuation and sufficient external recovery. Compare unedited copies with qualified delivery bytes and review configured copies separately. Report exact version/sourceCommit, copies, checks, pending HOLD and limits. Source/fixture checks prove no live installation, client reload or fresh-OS recovery.
+
+Give the user this prompt with actual paths:
+
+> Act as OCMI coordinator. Read {home}/AGENTS.md, follow instructions/COORDINATOR.md and OCMI_Sync/coordinator/AGENTS.md with STATE.md, then root LOCAL.md. Restore constraints, WIP/STOP and next step without reviving an old assignment. Offer optional ToolData after setup and propose the next useful task.
+
+The user may continue here or open a coordinator chat themselves; create no sidebar chats automatically. Follow [COORDINATOR.md](COORDINATOR.md). Use actual host skill/plugin inventory and supported settings; installing these files configures neither skills nor cloud sync.

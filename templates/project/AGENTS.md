@@ -15,9 +15,11 @@ Read this entry and the current work record first. Open other topics only when r
 
 Copy only the topics you intend to use, then add direct links above for those files and remove links or references to omitted ones. Create a topic file only when it has useful content. Put focused domain or architecture notes under `.ocmi/memory/topics/` and add a direct link here. Keep human-facing use guidance concise; detailed technical knowledge belongs in its topic and should be maintained when behavior changes.
 
+Canonical project storage is root AGENTS.md plus `.ocmi/memory/` and [project skill sources](.ocmi/skills/README.md). Keep one current queue; PLAN may point to the authoritative external tracker. During separately requested adoption, preserve earlier references/history outside the active route, reconcile accepted decisions/WIP/STOP here, and update live links. An old docs/memory or root skills location is not an alternative active route.
+
 ## Everyday agent work
 
-The main agent may handle small, direct tasks itself. For substantial or independent work, assign a bounded outcome with relevant inputs, scope, limits, and sufficient checks. Run independent assignments in parallel only when available capacity is clear and their writes/resources do not conflict. Choose an available model and effort suited to the task. Authors run proportionate checks; the main agent reviews and integrates the result. Add an independent reviewer when a concrete risk warrants it.
+The main agent may handle small, direct tasks itself. For substantial or independent work, assign a bounded outcome with relevant inputs, scope, limits, and sufficient checks. Run independent assignments in parallel only when available capacity is clear and their writes/resources do not conflict. Explicitly select an economical available model and effort sufficient for the task; strengthen them when complexity, risk or demonstrated results require it. Distinguish the requested profile from verified applied-model/usage telemetry; unavailable telemetry stays unknown. Authors run proportionate checks; the main agent reviews and integrates the result. Add an independent reviewer when a concrete risk warrants it.
 
 Keep secrets out of memory and reports. Check repository visibility before committing notes, and keep personal/private data out of published documentation.
 

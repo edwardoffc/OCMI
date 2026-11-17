@@ -4,7 +4,8 @@
 
 - Verified OCMI home: [absolute path]
 - Selected language: [English or Russian]
-- Retained source: [absolute source/{version} path]
+- Qualified delivery and future templates: [absolute external ZIP/extracted source location, outside home]
+- Recovery/backup and evidence: [absolute external location, owner and retention; outside home]
 - Delivery: [numbered release/tag, official asset URL, source commit]
 - Byte verification: [published SHA-256, observed SHA-256, result/date]
 - Setup/adoption check: [copied scope, checks/limits; preserved originals if needed]

@@ -1,6 +1,6 @@
 # Coordinator current state
 
-<!-- Fill useful portable facts only; machine paths/stores belong in machine/LOCAL.md. -->
+<!-- Fill useful portable facts only; machine paths/stores belong in LOCAL.md. -->
 
 - As of: [date]
 - Purpose and constraints: [scope]

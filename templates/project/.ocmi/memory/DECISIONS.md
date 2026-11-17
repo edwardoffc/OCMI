@@ -1,11 +1,3 @@
 # Accepted decisions
 
-<!-- Record accepted decisions only; proposals remain labeled as proposals. -->
-
-## [Decision]
-
-- Status: accepted
-- Date / authority: [date and decision owner/source]
-- Decision and scope: [what was decided, and where it applies]
-- Reason and basis: [why, with relevant evidence]
-- Supersedes: [earlier decision, or none]
+Record real accepted project decisions with date/authority, decision/scope, reason/basis and the earlier decision superseded, if any. Label proposals separately. During adoption bring current accepted decisions into this route and retain recoverable earlier references; never silently supersede a decision or infer acceptance from this template.

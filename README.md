@@ -1,6 +1,6 @@
 # OCMI
 
-**Ready to work on Windows.** Version 0.1.0 provides plain-file memory templates for code and non-code projects.
+**Ready to work on Windows.** Version 0.1.1 provides plain-file memory templates for code and non-code projects.
 
 To set up a published version, give your agent this prompt:
 
@@ -16,3 +16,5 @@ Keep project goals, decisions and current work with the project; optional person
 The coordinator helps with shared setup and offers optional ToolData after installation. Machine facts stay separate; cloud sync and client settings remain your choice.
 
 Agent reference: [bootstrap](docs/BOOTSTRAP.md), [project template](templates/project/AGENTS.md), [memory guide](docs/agent-memory.md), [coordinator guidance](docs/COORDINATOR.md). [Russian instructions](README.ru.md) are also available.
+
+The installed home contains instructions/, two optional shared skill sources in skills/, and OCMI_Sync/{coordinator,personal}. Root AGENTS.md starts the coordinator and root LOCAL.md keeps machine facts. Delivery/backup files remain outside home. Projects use AGENTS.md, .ocmi/memory/ and .ocmi/skills/; real adoption is a separately selected preserving task.
