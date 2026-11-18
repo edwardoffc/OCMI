@@ -11,7 +11,7 @@ https://github.com/edwardoffc/OCMI/blob/main/docs/BOOTSTRAP.md
 
 If no suitable published release can be verified, the agent must report that and stop.
 
-Keep project goals, decisions and current work with the project; optional personal topics stay separate in 00_OCMI_Sync. Start one chat for a coherent task. After completion, the agent saves relevant memory and may suggest a fresh chat with a short continuation prompt; you can stay in the same chat. Optional installed plugins can help with specialist work; the base workflow works without them.
+Keep project goals, decisions and current work with the project. Optional personal topics stay separate in 00_OCMI_Sync. Use one chat for an agreed task. Once the task is complete, checked, and recorded, the agent may suggest a fresh chat with a short continuation prompt. You can stay in the same chat. Optional installed plugins can help with specialist work; the base workflow works without them.
 
 The coordinator helps with shared setup and offers optional ToolData after installation. Machine facts stay separate; cloud sync and client settings remain your choice.
 
