@@ -9,6 +9,8 @@ Read this entry and the current work record first. Open other topics only when r
 - [STATE](.ocmi/memory/STATE.md): current continuation, open work/STOP, and next action.
 - [PLAN](.ocmi/memory/PLAN.md): the single prioritized work queue.
 
+After an interruption, continue the still-authorized task from current directions and STATE. Keep WIP, STOP, owners and pending checks. Use older records for context. In a fresh chat without a current instruction to continue, recover state and propose the next step.
+
 ## Topics
 
 - Optional topics, when copied: `DECISIONS.md`, `BUGS.md`, `LESSONS.md`, `STYLE.md`, `CODEMAP.md` under `.ocmi/memory/`.
@@ -23,11 +25,17 @@ Root README.md is the short human entry; docs/ holds compact human guidance for 
 
 ## Everyday agent work
 
-The main agent may handle small, direct tasks itself. For substantial or independent work, assign a bounded outcome with relevant inputs, scope, limits, and sufficient checks. Run independent assignments in parallel only when available capacity is clear and their writes/resources do not conflict. Explicitly select an economical available model and effort sufficient for the task; strengthen them when complexity, risk or demonstrated results require it. Distinguish the requested profile from verified applied-model/usage telemetry; unavailable telemetry stays unknown. Authors run proportionate checks; the main agent reviews and integrates the result. Add an independent reviewer when a concrete risk warrants it.
+The main agent may handle small, direct tasks itself. For substantial or independent work, group related work into bounded assignments with a coherent outcome, relevant inputs, scope, limits, and sufficient checks. Run independent assignments in parallel only when available capacity is clear and their writes and resources do not conflict.
+
+Before launch, check which model and reasoning-effort pairs the current subagent tool offers and which capabilities and tools the assignment needs. Choose the pair with the lowest expected total cost to reach an accepted result, including likely retries or rework. Start with a lightweight pair for narrow work and a balanced pair for ordinary implementation. Use a stronger model or higher effort when a specific complexity, risk, or demonstrated reasoning shortfall warrants it. Pass both arguments explicitly where supported. If a pair is unavailable or rejected as unsupported, select a different supported pair that meets the task needs, or keep the work with the main agent. Use inheritance only as a deliberate choice with its cost implications understood. Treat the requested pair and verified model and usage telemetry separately. Leave unavailable telemetry unknown.
+
+Authors run proportionate checks. The main agent reviews and integrates the results, then verifies the affected behavior once on the integrated source before acceptance, reusing evidence that still applies. Add an independent reviewer when a concrete risk warrants it.
 
 Keep secrets out of memory and reports. Check repository visibility before committing notes, and keep personal/private data out of published documentation.
 
 ## Optional plugins and skills
+
+For a deliverable, choose an available skill that fits the work. Edit finished prose for its audience and use confirmed facts and approved voice samples when available. When changing code, follow nearby conventions and run the relevant checks. When changing a UI, use the project's design system if it has one and check the rendered result at relevant widths when possible. Apply these basics directly if no suitable skill is available. Remove editorial notes and placeholders from finished prose. Add a label about AI assistance only when the user explicitly asks for one.
 
 Choose a relevant installed plugin or skill based on the task and current client inventory. Prefer an available specialist capability and let it own its workflow and report; the base file workflow still works when it is unavailable. Do not duplicate its procedure or maintain a parallel scanner/status ledger, and do not require an audit for routine edits. For security work, choose a changed-source review or a scoped repository/path audit; remediation is a separate authorized task. Record verified project consequences and one report reference with its checked scope/version in the existing memory. Follow actual permissions, plugin storage, and hook settings; do not silently reconfigure them or move plugin data into `ToolData` or `00_OCMI_Sync`.
 

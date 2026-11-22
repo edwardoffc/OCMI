@@ -1,6 +1,6 @@
 # OCMI
 
-**Ready to work on Windows.** Version 0.1.1 provides plain-file memory templates for code and non-code projects.
+**Ready to work on Windows.** Version 0.1.2 provides plain-file memory templates for code and non-code projects.
 
 To set up a published version, give your agent this prompt:
 
@@ -12,6 +12,8 @@ https://github.com/edwardoffc/OCMI/blob/main/docs/BOOTSTRAP.md
 If no suitable published release can be verified, the agent must report that and stop.
 
 Keep project goals, decisions and current work with the project. Optional personal topics stay separate in 00_OCMI_Sync. Use one chat for an agreed task. Once the task is complete, checked, and recorded, the agent may suggest a fresh chat with a short continuation prompt. You can stay in the same chat. Optional installed plugins can help with specialist work; the base workflow works without them.
+
+Agents choose available skills suited to finished text, code, or interface work. They add an AI-assistance label only if you explicitly ask. When delegating, the main agent chooses the model and effort for the task and checks the combined result. After an interruption, the agent picks up the current authorized task from the saved state.
 
 The coordinator helps with shared setup and offers optional ToolData after installation. Machine facts stay separate; cloud sync and client settings remain your choice.
 

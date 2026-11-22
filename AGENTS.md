@@ -1,6 +1,6 @@
 # OCMI source — agent entry
 
-OCMI 0.1.1 provides plain-file templates for project memory and everyday agent work on Windows. Source version alone does not establish publication or installation; verify the selected release through bootstrap.
+OCMI 0.1.2 provides plain-file templates for project memory and everyday agent work on Windows. Source version alone does not establish publication or installation; verify the selected release through bootstrap.
 
 - Installer/source adoption: read [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md), or [Russian bootstrap](locales/ru/docs/BOOTSTRAP.md), before copying. It owns release verification, exact home/copy layout, preserving merges and coordinator startup.
 - Coordinator work: [docs/COORDINATOR.md](docs/COORDINATOR.md) and [coordinator template](templates/coordinator/AGENTS.md).

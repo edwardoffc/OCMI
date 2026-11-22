@@ -21,6 +21,12 @@ Root README.md is the short human entry; docs/ holds compact human guidance for 
 
 Small projects can begin with only the project entry and current work. Add topic files when they contain useful information. During continuation, read the entry, current work, and relevant topics; do not load every topic or archive by default. Update durable records after meaningful changes, not after each command. Keep detailed logs and history in their appropriate retained locations and link them when needed.
 
+## Continuing an active assignment
+
+After an interruption or context compaction, recover the active assignment from current directions, the task and `STATE.md`, and any relevant retained scope or approval records. If the authority still applies, continue from the next pending action without asking for the same authorization again. Carry forward current constraints, WIP, STOP, active operations with their owners, and pending checks. Earlier recovery-only prompts and STARTs that are historical or were never issued do not replace a current assignment.
+
+Honor a STOP or expired authority. If conflicting or missing information prevents you from establishing authority for an action, clarify that point before acting. Follow actual tool permissions and required approvals. In a fresh chat with no current instruction to continue, recover the relevant state and propose the next step. Leave active operations with their recorded owners.
+
 ## Personal topics
 
 Personal memory is optional and separate from project memory. `00_OCMI_Sync/coordinator/` holds shared coordinator topics; `00_OCMI_Sync/personal/` holds private personal topics. Each topic should say what it is for and contain only its facts, decisions, and current next step. Open a topic only when relevant and authorized. A folder name or cloud copy does not grant access, expose files to a chat, synchronize chats, or authorize another agent.
