@@ -7,11 +7,15 @@ Read this entry and the current work record first. Open other topics only when r
 ## Current work
 
 - [STATE](.ocmi/memory/STATE.md): current continuation, open work/STOP, and next action.
-- [PLAN](.ocmi/memory/PLAN.md): the single prioritized work queue.
+- [PLAN](.ocmi/memory/PLAN.md) holds the single plan for starting, continuing, or revising the project. Use it for goals, scope, constraints, dependencies, ordered block outcomes, acceptance, and owner decisions.
 
-After an interruption, continue the still-authorized task from current directions and STATE. Keep WIP, STOP, owners and pending checks. Use older records for context. In a fresh chat without a current instruction to continue, recover state and propose the next step.
+After an interruption, continue the still-authorized task from current directions and STATE. Keep WIP, STOP, owners and pending checks. Use older records for context.
 
-Work through interim checks and in-scope fixes until the agreed assignment ends. “Until the next checkpoint” means the planned or explicitly agreed checkpoint at the start of the assignment. A newly discovered interim check leaves that endpoint in place unless a scope change is agreed. Clarify materially ambiguous scope or endpoints. Pause unfinished work for STOP, an applicable limit, an owner decision needed to proceed, or a required change of scope. Record where to resume in STATE.
+When asked to continue according to PLAN, give any still-active assignment priority. If the previous assignment has ended and PLAN identifies one unambiguous next ready task, start it within the requested scope and current authority. In a fresh chat without a current instruction to continue, recover state and propose the next step.
+
+On entering the selected block, prepare the task order, any workstreams, and checkpoints in PLAN. Detail near-term work and refine later tasks within the agreed endpoint. Record the next ready task ID or the specific blocker in PLAN and the next action in STATE. Bring material decisions to the owner.
+
+Work through interim checks and in-scope fixes until the agreed assignment ends. “Until the next checkpoint” means the planned or explicitly agreed checkpoint at the start of the assignment. A newly discovered interim check leaves that endpoint in place unless a scope change is agreed. After a check passes, record the result and move to the next task in the same chat when it falls within the agreed endpoint, scope, and current authority. Clarify materially ambiguous scope or endpoints. Pause unfinished work for STOP, an applicable limit, an owner decision needed to proceed, or a required change of scope. Record where to resume in STATE.
 
 ## Topics
 
@@ -43,6 +47,6 @@ Choose a relevant installed plugin or skill based on the task and current client
 
 ## After a completed task
 
-Offer an optional fresh chat once in the final response after the agreed assignment is complete, its checks have passed, and its result is recorded in project memory. It can be complete while its parent workstream or block stays open. Keep progress updates in the current chat during intermediate stages, ongoing fixes, or while a required check or acceptance is pending. For a completed assignment, update the relevant memory with the result, checks, decisions, remaining work or STOP, and next step. Settle active workers and processes or record their owners, resources, and status.
+Offer an optional fresh chat once in the final response after the named, agreed assignment is complete, its required checks on the integrated result have passed, and its result is recorded in project memory. A single task can be a completed assignment while its parent workstream or block stays open. Keep progress updates in the current chat during intermediate stages, ongoing fixes, or while a required check or acceptance is pending. For a completed assignment, update the relevant memory with the result, checks, decisions, remaining work or STOP, and next step. Settle active workers and processes or record their owners, resources, and status.
 
-Give a short prompt for the same project that names `AGENTS.md`, `.ocmi/memory/STATE.md`, and the exact next task if selected, with its plan reference. If the next task is undecided, ask for context recovery and a next-step proposal without reviving old assignments. The user can stay in the current chat. Leave chat creation, archiving, deletion, and resets to the user. Active operations stay with their recorded owners.
+Name the closed task or related tasks, the result and key verification evidence, and why this is the agreed handoff point. Give a short prompt for the same project that names `AGENTS.md`, `.ocmi/memory/STATE.md`, and the exact next ready task with its plan reference. If no task is ready, state the specific blocker or pending decision and give a context recovery prompt with the relevant plan reference. The user can stay in the current chat. Leave chat creation, archiving, deletion, and resets to the user. Active operations stay with their recorded owners.
