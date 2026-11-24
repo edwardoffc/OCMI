@@ -4,6 +4,8 @@ Use the home verified through [BOOTSTRAP.md](BOOTSTRAP.md). Start at the actual 
 
 Use the [active assignment guidance](agent-memory.md) for recovery. After an interruption, continue the still-authorized assignment with its constraints, WIP/STOP, operation owners and pending checks. Earlier recovery-only prompts and STARTs that are historical or were never issued do not replace it. In a fresh chat without a current instruction to continue, recover state and propose the next step.
 
+When coordinating a project, use its single plan and the [planning and checkpoint rules](agent-memory.md#planning-and-checkpoints). Carry the agreed endpoint through intermediate checks. Offer a fresh project chat after the assigned result is verified and recorded.
+
 00_OCMI_Sync/coordinator/STATE.md owns portable coordination decisions and continuation. Personal facts belong to 00_OCMI_Sync/personal/{topic}/{AGENTS,FACTS,CONTINUATION}.md, opened only for relevant authorized work. Project facts remain with the project. Do not preload personal topics or copy them into coordinator/project records. Portable memory excludes machine paths, credentials, client state, caches and bulky originals. This convention configures no cloud/chat sync.
 
 LOCAL.md owns this machine's home/external-delivery binding, release verification, actual program/data/cache locations and approval references. Record resource-family purpose, owner, location/provider, shared/active dependencies and keep/remove condition there when useful; no record per file or read-only command. Projects may reference it rather than duplicate placement facts. On another machine verify a new local binding and actual tools; saved files do not prove programs/data restored.

@@ -21,6 +21,21 @@ Root README.md is the short human entry; docs/ holds compact human guidance for 
 
 Small projects can begin with only the project entry and current work. Add topic files when they contain useful information. During continuation, read the entry, current work, and relevant topics; do not load every topic or archive by default. Update durable records after meaningful changes, not after each command. Keep detailed logs and history in their appropriate retained locations and link them when needed.
 
+## Planning and checkpoints
+
+A block groups work toward a major outcome. Close it after accepting its required results and any block-wide checks. When useful, use a workstream for related tasks with one intermediate outcome and its own acceptance criteria. Give each task one assignable, independently verifiable result, with implementation steps in a checklist. A step warrants its own task if it has a separate outcome, owner, or downstream dependency.
+
+Give near-term tasks a stable ID, expected result, status, observable acceptance criteria, and relevant dependencies in the single PLAN or its authoritative tracker. Apply project-wide quality requirements alongside task criteria. Add detail to distant items as they approach selection. Record the selected plan item, agreed endpoint, progress, applicable limits, pending checks, and next action in STATE.
+
+Assess implementation difficulty, uncertainty, and the impact of a mistake. Put checkpoints where evidence could confirm the outcome or change what comes next. Related routine tasks can share a check. Use an early experiment for consequential technical uncertainty and check affected components together when they interact. At each checkpoint, record what to prove, how to check it, and what follows.
+
+“Work until complete” applies to the selected task, workstream, or block and its agreed criteria. “Until the next checkpoint” binds to the existing planned or explicitly agreed checkpoint at the start of the assignment. If new evidence calls for another interim check, carry it out within scope and retain the agreed endpoint unless a scope change is agreed. Resolve an unnamed target from an unambiguous active assignment in STATE and clarify when the scope or endpoint is materially unclear.
+
+After an interim check passes, record the result and continue. Fix technical failures within scope. Pause the affected work at STOP, at an applicable time or quota limit, or when proceeding requires an unresolved owner decision or authorization to change scope. Leave unfinished work open and record where to resume.
+
+- If the agreed endpoint is checked integration through the normal migration and application paths, a new intermediate migration check can provide evidence and guide fixes. Continue until the integrated checks pass.
+- If an assignment depends on who may confirm an overpayment after a reversal, explain the options and consequences to the owner and pause the dependent work for that decision.
+
 ## Continuing an active assignment
 
 After an interruption or context compaction, recover the active assignment from current directions, the task and `STATE.md`, and any relevant retained scope or approval records. If the authority still applies, continue from the next pending action without asking for the same authorization again. Carry forward current constraints, WIP, STOP, active operations with their owners, and pending checks. Earlier recovery-only prompts and STARTs that are historical or were never issued do not replace a current assignment.
@@ -39,9 +54,9 @@ Use the selected plugin's own workflow and supported report storage. Add only ve
 
 ## After a coherent task
 
-Offer a fresh chat once, after the agreed task is complete, its checks have passed, and its result is recorded. A progress report, a completed stage within the same task, or a checkpoint awaiting a required check or acceptance belongs in the current chat. When closing the task, update relevant memory with the result and checks, decisions or changes to the plan and bug status, remaining work or STOP, and the next action. Settle active workers and processes or record their owners, resources, and status.
+Offer an optional fresh chat once in the final response after the agreed assignment is complete, its checks have passed, and its result is recorded. An assignment can be complete while its parent workstream or block stays open. A progress report, a completed stage within the same assignment, or a checkpoint awaiting a required check or acceptance belongs in the current chat. When closing the assignment, update relevant memory with the result and checks, decisions or changes to the plan and bug status, remaining work or STOP, and the next action. Settle active workers and processes or record their owners, resources, and status.
 
-In the final response, give a short copyable prompt for the same project. Name `AGENTS.md`, `.ocmi/memory/STATE.md`, and the selected next task with its plan reference. When no next task is selected, ask for context recovery and a next-step proposal without reviving old assignments. Leave the choice to switch or stay, and all chat creation, archiving, deletion, and resets, to the user. Active operations stay with their recorded owners. Keep the suggestion short enough to use directly from the answer and rely on existing project memory for details. Avoid promises of fixed token savings or usage reset.
+In the final response, give a short copyable prompt for the same project. Name `AGENTS.md`, `.ocmi/memory/STATE.md`, and the exact next task if selected, with its plan reference. When no next task is selected, ask for context recovery and a next-step proposal without reviving old assignments. Leave the choice to switch or stay, and all chat creation, archiving, deletion, and resets, to the user. Active operations stay with their recorded owners. Keep the suggestion short enough to use directly from the answer and rely on existing project memory for details. Avoid promises of fixed token savings or usage reset.
 
 Example when a task is selected: `Read AGENTS.md and .ocmi/memory/STATE.md. Continue [named task] from [plan reference], respecting current constraints and unfinished work.` If no task is selected: `Read AGENTS.md and .ocmi/memory/STATE.md. Restore current project context from relevant files and propose a next step; do not resume an old assignment.`
 

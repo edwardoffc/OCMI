@@ -11,6 +11,8 @@ Read this entry and the current work record first. Open other topics only when r
 
 After an interruption, continue the still-authorized task from current directions and STATE. Keep WIP, STOP, owners and pending checks. Use older records for context. In a fresh chat without a current instruction to continue, recover state and propose the next step.
 
+Work through interim checks and in-scope fixes until the agreed assignment ends. “Until the next checkpoint” means the planned or explicitly agreed checkpoint at the start of the assignment. A newly discovered interim check leaves that endpoint in place unless a scope change is agreed. Clarify materially ambiguous scope or endpoints. Pause unfinished work for STOP, an applicable limit, an owner decision needed to proceed, or a required change of scope. Record where to resume in STATE.
+
 ## Topics
 
 - Optional topics, when copied: `DECISIONS.md`, `BUGS.md`, `LESSONS.md`, `STYLE.md`, `CODEMAP.md` under `.ocmi/memory/`.
@@ -41,6 +43,6 @@ Choose a relevant installed plugin or skill based on the task and current client
 
 ## After a completed task
 
-Offer a fresh chat once, in the final response after the agreed task is complete, its checks have passed, and its result is recorded in project memory. Keep progress updates in the current chat during intermediate stages, ongoing fixes, or while a required check or acceptance is pending. For a completed task, update the relevant memory with the result, checks, decisions, remaining work or STOP, and next step. Settle active workers and processes or record their owners, resources, and status.
+Offer an optional fresh chat once in the final response after the agreed assignment is complete, its checks have passed, and its result is recorded in project memory. It can be complete while its parent workstream or block stays open. Keep progress updates in the current chat during intermediate stages, ongoing fixes, or while a required check or acceptance is pending. For a completed assignment, update the relevant memory with the result, checks, decisions, remaining work or STOP, and next step. Settle active workers and processes or record their owners, resources, and status.
 
-Give a short prompt for the same project that names `AGENTS.md`, `.ocmi/memory/STATE.md`, and the selected next task with its plan reference. If the next task is undecided, ask for context recovery and a next-step proposal without reviving old assignments. The user can stay in the current chat. Leave chat creation, archiving, deletion, and resets to the user. Active operations stay with their recorded owners.
+Give a short prompt for the same project that names `AGENTS.md`, `.ocmi/memory/STATE.md`, and the exact next task if selected, with its plan reference. If the next task is undecided, ask for context recovery and a next-step proposal without reviving old assignments. The user can stay in the current chat. Leave chat creation, archiving, deletion, and resets to the user. Active operations stay with their recorded owners.
