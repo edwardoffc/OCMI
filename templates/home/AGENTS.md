@@ -1,9 +1,9 @@
 # OCMI home
 
-Start here in the actual selected OCMI home. Read [coordinator instructions](instructions/COORDINATOR.md), then [coordinator entry](00_OCMI_Sync/coordinator/AGENTS.md) and its [current state](00_OCMI_Sync/coordinator/STATE.md), and [LOCAL.md](LOCAL.md). Restore constraints, WIP/STOP and next action without reviving an old assignment. Read [memory guidance](instructions/agent-memory.md) for relevant memory work.
+In the selected OCMI home, choose the entry that matches the current request.
 
-`instructions/` contains selected-language agent guidance; `skills/` contains two optional common skill sources; `00_OCMI_Sync/coordinator/` and `00_OCMI_Sync/personal/` contain portable memory. Root LOCAL.md owns this machine's binding and external verified delivery/recovery locations. Open only relevant authorized personal topics. Do not store machine paths, credentials, client state or caches in portable memory.
+- For project work, start at that project's `AGENTS.md`, read its STATE and the relevant part of its PLAN, then follow topics needed for the assignment.
+- For OCMI coordination, open the [coordinator entry](00_OCMI_Sync/coordinator/AGENTS.md) and follow it to STATE. Read the relevant section of the [coordinator guide](instructions/COORDINATOR.md) when the work calls for it.
+- For setup, adoption or home repair, use [Bootstrap](instructions/BOOTSTRAP.md). Read [LOCAL.md](LOCAL.md) in the selected home when you need its machine binding, actual tool or data locations, or verified delivery and recovery paths.
 
-Future project templates remain in the verified external delivery named by LOCAL.md. Project adoption is a separately selected task; opening this home starts no migration. Automatic skill registration follows actual host-supported configuration; these folders do not register themselves. No tool installation or client settings change follows from reading this entry.
-
-For uncertain implementation reuse, read [search before building](skills/ocmi-search-first/SKILL.md). For a real unexplained or repeatedly returning failed check, read [causal failure diagnosis](skills/ocmi-ci-triage/SKILL.md). These are optional selected file instructions: reading them needs no client registration. Prefer a suitable available specialist plugin for its own workflow; select only guidance relevant to the task.
+Use the [memory guide](instructions/agent-memory.md) for relevant memory work. Optional file-based skills cover [search before building](skills/ocmi-search-first/SKILL.md) and [causal diagnosis of unexplained or recurring failures](skills/ocmi-ci-triage/SKILL.md). Use a suitable available specialist plugin for its own workflow.

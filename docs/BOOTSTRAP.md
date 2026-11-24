@@ -1,6 +1,6 @@
 # Agent bootstrap and preserving adoption
 
-This is the installer procedure for plain-file OCMI 0.1.1 on Windows. Use the current user request and exact selected destinations. Source version alone establishes neither publication nor installation. The stable public entry remains `docs/BOOTSTRAP.md` in the product repository; installed guidance belongs in `instructions/`.
+This is the installer procedure for plain-file OCMI on Windows. Use the current user request, verified release and exact selected destinations. The stable entry is `docs/BOOTSTRAP.md` in the product repository. Installed guidance belongs in `instructions/`.
 
 ## Verify the numbered delivery
 
@@ -81,6 +81,6 @@ Check selected-language copies, substitutions, local links, exact root directory
 
 Give the user this prompt with actual paths:
 
-> Act as OCMI coordinator. Read {home}/AGENTS.md, follow instructions/COORDINATOR.md and 00_OCMI_Sync/coordinator/AGENTS.md with STATE.md, then root LOCAL.md. Restore constraints, WIP/STOP and next step without reviving an old assignment. Offer optional ToolData after setup and propose the next useful task.
+> Read {home}/AGENTS.md and follow its coordinator route. Recover current constraints, WIP, STOP and the next step under current authority. After setup, open the placement guidance to offer optional ToolData if that choice is pending. Propose the next useful task.
 
 The user may continue here or open a coordinator chat themselves; create no sidebar chats automatically. Follow [COORDINATOR.md](COORDINATOR.md). Use actual host skill/plugin inventory and supported settings; installing these files configures neither skills nor cloud sync.

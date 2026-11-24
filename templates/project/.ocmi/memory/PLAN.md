@@ -1,6 +1,6 @@
 # Work plan
 
-<!-- Use this single plan when starting, continuing, or revising a project. Reference the existing tracker when it is authoritative. -->
+<!-- Keep one plan. If an authoritative tracker already exists, link to it here and point to its active block and next ready bundle. -->
 
 ## Project and block order
 
@@ -9,7 +9,7 @@
 - Major dependencies — [prerequisites that affect the order of work]
 - Owner decisions — [decision needed, affected blocks, and status or reference]
 
-List blocks in the intended order. Keep the active and future blocks at the level of major outcomes here. Preserve accepted criteria and link the reason when the plan changes.
+List the active and future blocks in the order their major outcomes are needed. Preserve accepted criteria and link the reason when the plan changes.
 
 1. **[Block ID] [Major outcome]** — [status]
    - Acceptance — [required results and any block-wide checks]
@@ -19,27 +19,30 @@ List blocks in the intended order. Keep the active and future blocks at the leve
 
 Selected block — [block ID and outcome]
 
-Planned results and checkpoints — [results and checkpoints in the order they need to be reached]
+Bundle order — [bundle IDs and outcomes in the order they are needed]
 
-Next ready task — [exact task ID and outcome, or the specific blocking condition or decision]
+Next ready bundle — [exact ID and outcome of the one bundle to start, or the specific blocker]
 
-On entering the selected block, prepare the ordered tasks and checkpoints here. Use an optional **workstream** for related tasks with one intermediate outcome and acceptance criteria. A **task** has one assignable, independently verifiable result. Put implementation steps in its checklist. Promote a step to a task when it has its own outcome, owner, or downstream dependency. Bring material decisions to the owner.
+Plan the active block as ordered **task bundles**. Each bundle has one integrated, verifiable outcome and normally forms one assignment. An explicitly selected standalone task is also valid. Use separate bundles for independently acceptable outcomes or when context, scope, or risk calls for separate acceptance. A long required check can stay in the same bundle. Each **task** has one independently verifiable result. Keep implementation steps in its checklist.
 
-### [Workstream outcome, if useful]
+### [Stable bundle ID] [Integrated outcome]
 
-Acceptance — [observable criteria for the workstream]
+- Status — [planned, active, blocked, or accepted]
+- Acceptance — [observable criteria and checks for the integrated result]
+- Dependencies and owner decisions — [prerequisites, constraints, and links, when relevant]
+- Parallel work, when feasible — [independent tasks, nonconflicting paths, isolated or owned resources, and capacity]
 
 1. **[Stable task ID] [Expected result]** — [status]
-   - Acceptance — [observable criteria alongside project-wide quality requirements]
+   - Acceptance — [observable criteria alongside project-wide requirements]
    - Dependencies — [relevant tasks or decisions]
-   - Checkpoints, when useful — [what to prove, how to check it, and what follows]
+   - Checks, when useful — [what to prove, how to check it, and what follows]
    - Steps, when useful
      - [ ] [Implementation step]
 
-Detail near-term tasks first and refine later work within the agreed endpoint. Use difficulty, uncertainty, and the impact of a mistake to place checkpoints where the evidence could change the next step or confirm the outcome. After a check passes, record its result and update the next task or blocker. Continue in the same chat when the next task falls within the agreed endpoint, scope, and current authority. Keep the agreed endpoint for the current assignment and where to resume in [STATE](STATE.md).
+Detail the nearest work first. A bundle is ready when its required inputs and decisions allow it to start within current authority. Once the integrated result passes its checks, record acceptance and update the next ready bundle or blocker. Use [STATE](STATE.md) for the active assignment and point of resumption, and [AGENTS.md](../../AGENTS.md) for execution and handoff.
 
 ## Completed blocks
 
-Close a block after its required results and block-wide checks are accepted. Keep a compact record with the date, result, evidence, and outstanding exceptions. Preserve the earlier criteria and history by reference.
+Close a block after its required results and block-wide checks are accepted. Preserve earlier criteria and detailed history by reference.
 
-- **[Block ID]** — [acceptance date and result]. [Evidence and prior criteria or history reference]. [Outstanding exceptions, if any].
+- **[Block ID]** — [acceptance date and result]. [Evidence and earlier criteria or history]. [Outstanding exceptions, if any].
