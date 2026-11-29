@@ -29,6 +29,8 @@ On entering the active block, arrange its task bundles in the order their outcom
 
 Detail the nearest bundles first. Give each a stable ID, outcome, status, and acceptance for the integrated result. Give each near-term task a stable ID, expected result, status, observable acceptance, and relevant dependencies. Apply project-wide quality requirements as well. Record significant dependencies and opportunities to work in parallel. Parallel tasks need independent, nonconflicting paths, isolated or explicitly owned resources, and enough capacity. The main agent integrates the results and runs the required checks. Keep one exact next ready bundle in PLAN or record the specific blocker. Record the chosen assignment, endpoint, authority, WIP, and pending checks in STATE.
 
+Use `BLOCK-001`, `BUNDLE-001` and `TASK-001` as the formats for new block, bundle and task IDs, with titles that describe their results. Keep IDs unique and stable within the project. Record ordering, membership and dependencies in PLAN. Preserve existing IDs and references as the plan adopts this convention.
+
 Plan checks where evidence can confirm a result or change the next action. For a meaningful check, record what to prove, how to check it, and what follows. Continue in the same chat through intermediate checks and fixes within the agreed endpoint and authority. Pause dependent work at an agreed stopping point or STOP, at an applicable limit, or when an owner decision or required approval is pending. A newly added check leaves the agreed stopping point in place. Record the reason, what remains open, and where to resume in STATE.
 
 ## Continuing an active assignment
@@ -39,9 +41,19 @@ After an interruption or context compaction, recover the active assignment from 
 
 Honor a STOP or expired authority. If conflicting or missing information prevents you from establishing authority for an action, clarify that point before acting. Follow actual tool permissions and required approvals. In a fresh chat without a current instruction to continue, recover the relevant state and propose the next step. Leave active operations with their recorded owners.
 
-## Personal topics
+## Personal topics and projects
 
-Personal memory is optional and separate from project memory. `00_OCMI_Sync/coordinator/` holds shared coordinator topics; `00_OCMI_Sync/personal/` holds private personal topics. Each topic should say what it is for and contain only its facts, decisions, and current next step. Open a topic only when relevant and authorized. A folder name or cloud copy does not grant access, expose files to a chat, synchronize chats, or authorize another agent.
+When personal space is enabled, use `00_OCMI_Sync/personal/AGENTS.md` to resolve or create one requested topic or project before writing. Ask only when ambiguity materially affects the destination or assignment. Use the selected folder's own `AGENTS.md` when opening a chat there, including outside Git. Open other topics only when relevant and authorized. Access, file visibility and synchronization depend on the client's actual settings and permissions.
+
+Use the compact personal template for conversation topics, with their purpose, facts, decisions and current next step. Start an explicitly requested project under `00_OCMI_Sync/personal/10-projects/` with the ordinary project template, including `.ocmi/memory/PLAN.md` and `.ocmi/memory/STATE.md`. A small project can start with one block and one bundle.
+
+Keep editable source and final deliverables in the selected folder by default. Use a bounded task scratch area for reproducible temporary work. If the user names a different delivery path, record that exception and check the exact destination before writing. Record delivery paths and any retained temporary files or evidence needed to resume.
+
+When the user selects an entire topic to become a project, verify the resolved source and destination within the personal store, including links and redirects, check for destination collisions and affected consumers, and verify that the source is recoverable. If a collision or unresolved consumer blocks the move, keep the existing files and record the blocker. Move the whole folder under `10-projects/`, preserving files and history. Check the destination files against the original inventory and verify the old path before changing active instructions or references. If a move fails or is interrupted, use the retained inventory and recovery copy to reconcile both paths before retrying or rolling back. Retain the move and recovery evidence.
+
+After a verified move, establish one active continuation in PLAN and STATE, carrying forward decisions, unfinished work and STOP. Keep superseded topic records reachable as history. Update and check existing catalog entries and affected links to the project.
+
+When only part of a broader topic becomes a project, create the project in `10-projects/`, record the relevant decisions and copy the relevant materials with a reference to the original discussion. Keep the broader topic in place. Moving a project outside `personal/` or sharing it externally requires a separate assignment.
 
 Skills are optional aids for a demonstrated task need. Select relevant skill sources explicitly; these plain files neither install skills nor make arbitrary skill folders discoverable.
 

@@ -8,13 +8,13 @@ Use the official [OCMI repository](https://github.com/edwardoffc/OCMI) and [publ
 
 Read the selected release's bootstrap and external `release.json` and `SHA256SUMS` assets. `release.json` contains `product` (exactly `OCMI`), `version`, `sourceCommit` (the clean PRODUCT repository commit, never the private development commit), `archive` (ZIP filename), and `sha256` (that ZIP's SHA-256). Metadata stays outside the ZIP whose hash it describes. Pin tag and asset URLs; verify tag resolution to sourceCommit, product/version/archive consistency, and actual downloaded ZIP SHA-256 against both metadata and SHA256SUMS before copying. Missing or conflicting evidence stops installation. A checksum establishes byte identity, not independent trust.
 
-Extract safe relative paths into task-owned staging outside the home. Reject traversal, unexpected executables and links escaping staging. Retain the qualified ZIP, external metadata/checksums, useful extracted templates and verification/recovery evidence OUTSIDE the active home at an explicit approved location. This is product source only, never private development history. Record the external location and verified identity in root LOCAL.md; future project adoption reads templates there.
+Extract safe relative paths into task-owned staging outside the home. Expect the packaged verifier `tools/Test-OcmiHome.ps1`. Reject traversal, unexpected executables and links escaping staging. Retain the verified ZIP, metadata, checksums, useful templates and recovery evidence outside the home at an approved location. Record that location and verified release identity in root `LOCAL.md` for future project adoption.
 
 ## Select home, language and exact copies
 
 Use the user's exact absolute home and English or Russian selection; ask only if missing. Inspect that destination including hidden files and link/reparse targets, without scanning neighboring stores. For a nonempty home, classify exact paths as preserve/migrate/remove and show proposed changes and real conflicts. Current authorization for that selected home permits routine nonconflicting writes and verified owned cleanup; it is not permission for new tool/profile placement or unrelated scopes. Resolve material conflicts under applicable authority.
 
-Select English `templates/`, `docs/`, `skills/`, or Russian `locales/ru/templates/`, `locales/ru/docs/`, `locales/ru/skills/`. Keep canonical filenames. Deploy these mappings from the verified external delivery:
+Use `home-components.json` from the verified external release as the list of home components. Select each row's `sources.en` or `sources.ru` for its `target`. Apply rows marked `base` and rows marked `personal` when personal memory is enabled. The layout below also shows the optional topic and project templates, which are selected separately.
 
 ```text
 {home}/
@@ -26,14 +26,19 @@ Select English `templates/`, `docs/`, `skills/`, or Russian `locales/ru/template
   instructions/             selected docs/{BOOTSTRAP,COORDINATOR,agent-memory}.md
   skills/                   selected skills/{ocmi-search-first,ocmi-ci-triage}/SKILL.md
   00_OCMI_Sync/
+    AGENTS.md                selected templates/sync/AGENTS.md
     coordinator/AGENTS.md    selected templates/coordinator/AGENTS.md
     coordinator/STATE.md     selected templates/coordinator/STATE.md, filled
-    personal/               existing bytes preserved; empty for a new home
+    personal/               when personal is enabled, preserve any existing store
+      AGENTS.md             selected templates/personal-root/AGENTS.md
       {topic}/              only when a topic is requested
         AGENTS.md           selected templates/personal/AGENTS.md
         FACTS.md            selected templates/personal/FACTS.md
         CONTINUATION.md     selected templates/personal/CONTINUATION.md
+      10-projects/{project}/  selected templates/project/ when a project is requested
 ```
+
+Install the shared entry in every home. In `LOCAL.md`, fill one `ocmi-home-config` block from the selected language, exact home path and personal and ToolData choices. Use `enabled`, `declined` or `notConfigured`. When ToolData is enabled, record its approved exact absolute path in `toolDataPath`. Otherwise use `null`. For upgrades, reconcile the block from established local decisions and retain the useful human notes. Resolve any unclear decision before confirming the update. Install the personal entry when personal memory is enabled, including when the user sets up their first topic or personal project.
 
 Only the three listed root directories are allowed in the finished active home. No `source/`, `system/`, `local/`, `legacy/` or extra `machine/` tree belongs there. Do not copy templates, release assets, backups, logs, caches or private history into the home. Copy LICENSE so skill links to `../../LICENSE` resolve. Adapt installed README reference links to `instructions/`; remove source-template links and the other-language README link when its target is not installed. Retain the stable public bootstrap URL. Source README files keep distribution links.
 
@@ -43,13 +48,15 @@ Fill LOCAL and coordinator STATE with actual facts, explicit none/unknown where 
 
 ## Preserving correction of an existing home
 
-Preserve original personal bytes IN PLACE, except for the explicitly requested byte-preserving directory rename below. Preserve accepted decisions, unique WIP, STOP, unknown files and active-operation references. Classify each old path: preserve valid portable memory/current local facts; migrate needed instructions/binding into the canonical active route; remove only verified owned obsolete/disposable files after dependency and recovery checks. Stage necessary originals and unique historical/recovery material outside home, preserving bytes and recording their locations. Do not archive reproducible caches. Verify external saved bytes/readback and sufficient recovery before removing a known old copy.
+Preserve original personal files in place during a home upgrade, subject to the scoped entry reconciliation and authorized legacy directory rename below. Preserve accepted decisions, unique WIP, STOP, unknown files and active-operation references. Classify each old path: preserve valid portable memory/current local facts; migrate needed instructions/binding into the canonical active route; remove only verified owned obsolete/disposable files after dependency and recovery checks. Stage necessary originals and unique historical/recovery material outside home, preserving bytes and recording their locations. Do not archive reproducible caches. Verify external saved bytes/readback and sufficient recovery before removing a known old copy.
+
+Update the home and shared entries and, if personal is enabled, the personal entry. Inspect the exact affected instructions and live links. Save and verify recoverable originals before changes, retain useful local rules and navigation, and reconcile outdated routes in the active text. Read back each changed file, check the deployed links and local additions, and record the originals' locations. Keep legacy guidance as history where it is still needed and remove it from active routing only after consumer checks. Leave conflicting instructions pending until their resolution is explicit. Keep unrelated topics, projects and their instructions in place. Update a topic-local entry only when that topic is selected for adoption or correction.
 
 Audit live, shared and unknown consumers before retiring old paths; an old name alone proves nothing disposable. Do not force unknown/shared/active paths or bypass an existing automatic-review denial. If dependencies, unknown ownership, preservation, or cleanup authority remain unresolved, keep the data, record owner/next action and report **cleanup HOLD**. An extra old directory means the home is not fully complete; do not label a dirty home conformant. Do not replace whole directories or revive old STARTs.
 
 ## Preserving rename from an earlier home
 
-Only within the exact user-authorized home, rename the OLD `OCMI_Sync/` directory to canonical `00_OCMI_Sync/`. Before effects verify resolved source/destination stay in that home, inspect reparse/link targets and destination collision, and check active/shared consumers and required recovery. A destination collision or unresolved redirect/dependency means HOLD: preserve both originals; do not destructively merge or overwrite. A known safe rename preserves all personal relative paths, bytes and attributes; do not read semantics or edit personal files for this naming change. The personal bytes normally remain in place; this explicitly requested directory rename is the sole path change. Preserve a verified external recovery copy as needed before effects.
+Only within the exact user-authorized home, rename the OLD `OCMI_Sync/` directory to canonical `00_OCMI_Sync/`. Before effects verify resolved source/destination stay in that home, inspect reparse/link targets and destination collision, and check active/shared consumers and required recovery. A destination collision or unresolved redirect/dependency means HOLD: preserve both originals; do not destructively merge or overwrite. A known safe rename preserves all personal relative paths, bytes and attributes; do not read semantics or edit personal files for this naming change. Preserve a verified external recovery copy as needed before effects.
 
 Update authorized active home instructions and machine binding to the canonical path, then verify byte manifests, links and continuation. Retire the old directory name only after successful preserving rename; create no compatibility aliases or duplicate junk. Real client/cloud/external consumers are separate scope: report which required consumers were checked, and any unmodified/unverified binding and its owner/next action. Do not claim synchronization or client reload, modify those settings without applicable authority, or claim full continuation if a required consumer is unresolved. Never bypass an existing cleanup denial.
 
@@ -73,11 +80,27 @@ The home-only setup does not migrate any real project. When separately requested
 
 For existing projects, preserve original references/history outside the active route and reconcile current decisions/WIP/STOP into canonical .ocmi/memory. Update live links and retain a recoverable before-image; do not keep docs/memory or root skills as an alternative active route. Keep one current queue, without duplicating an authoritative issue tracker. Unresolved constraints remain reachable. This instruction prepares a preserving adoption; it grants no blanket migration authority.
 
-For one requested personal topic, merge the three personal files into 00_OCMI_Sync/personal/{topic}/ without overwriting original personal bytes. Read only that authorized topic. No whole-store import is needed.
+## Personal topics and projects
+
+Resolve one requested destination before writing. For a conversation topic, use the selected `templates/personal/` files in `00_OCMI_Sync/personal/{topic}/`. Preserve original topic files and reconcile only the scoped entry if needed. For a new personal project, use the ordinary project layout above in `00_OCMI_Sync/personal/10-projects/{project}/`. Use the verified external templates recorded in home LOCAL.md, following the selected language. Create the topic or project directory only when requested.
+
+The [personal topic and project workflow](agent-memory.md#personal-topics-and-projects) covers deliverables, a whole-topic move and a project split from a broader topic. Each conversion applies to the one selected topic or project.
 
 ## Verify and hand off
 
+After writing the home files, run `tools/Test-OcmiHome.ps1` from the verified external extraction in an authorized PowerShell host. Use absolute local drive paths. For `-Delivery`, use the directory containing the original downloaded archive, `release.json` and `SHA256SUMS`. The script verifies that it matches the copy in the archive, then reads the component manifest from that archive. Bootstrap's earlier repository and tag checks establish the release identity. The same command can check a selected home on demand.
+
+```powershell
+& 'D:\verified-release\source\tools\Test-OcmiHome.ps1' -Home 'D:\selected\00_OCMI' -Delivery 'D:\verified-release'
+```
+
+Copy `exact` rows byte-for-byte. For `managed` entries keep the release text at the start and append reconciled local rules. For the localized `README.md`, adapt the agent reference line to the installed Bootstrap, coordinator and memory guides and retain the remaining release text. Fill `LOCAL.md` and coordinator `STATE.md` with their actual records. The report includes the status of each component and exact paths. The enabled ToolData check covers the configured directory binding. The personal check covers its entry and route.
+
+Use the phrase “home updated and verified” only when the script exits `0` with status `verified`. `1` means an incomplete home and `2` means the check could not establish verification. Report the affected components and paths. Keep the pre-update recovery copy and recheck after retry or rollback. State separate evidence for project installation, tool runtimes or client reload when that work is in scope.
+
 Check selected-language copies, substitutions, local links, exact root directory AND file allowlists (including any specifically justified reviewed metadata), no active references to retired home paths, preserved personal hashes/originals, current continuation and sufficient external recovery. Compare unedited copies with qualified delivery bytes and review configured copies separately. Report exact version/sourceCommit, copies, checks, pending HOLD and limits. Source/fixture checks prove no live installation, client reload or fresh-OS recovery.
+
+Check routing from the home, shared and enabled personal entries. When a topic or project was selected, check its direct entry and continuation. For an upgraded entry, verify its saved original and readback of the changed instructions and affected links.
 
 Give the user this prompt with actual paths:
 

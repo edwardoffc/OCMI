@@ -11,7 +11,9 @@
 
 List the active and future blocks in the order their major outcomes are needed. Preserve accepted criteria and link the reason when the plan changes.
 
-1. **[Block ID] [Major outcome]** — [status]
+Use the ID formats shown below for new entries and titles that describe their results. IDs are unique and stable within the project. PLAN records ordering, membership and dependencies. Preserve existing IDs and references.
+
+1. **BLOCK-001 [Major outcome]** — [status]
    - Acceptance — [required results and any block-wide checks]
    - Dependencies and owner decisions — [relevant prerequisites and decision references]
 
@@ -25,14 +27,14 @@ Next ready bundle — [exact ID and outcome of the one bundle to start, or the s
 
 Plan the active block as ordered **task bundles**. Each bundle has one integrated, verifiable outcome and normally forms one assignment. An explicitly selected standalone task is also valid. Use separate bundles for independently acceptable outcomes or when context, scope, or risk calls for separate acceptance. A long required check can stay in the same bundle. Each **task** has one independently verifiable result. Keep implementation steps in its checklist.
 
-### [Stable bundle ID] [Integrated outcome]
+### BUNDLE-001 [Integrated outcome]
 
 - Status — [planned, active, blocked, or accepted]
 - Acceptance — [observable criteria and checks for the integrated result]
 - Dependencies and owner decisions — [prerequisites, constraints, and links, when relevant]
 - Parallel work, when feasible — [independent tasks, nonconflicting paths, isolated or owned resources, and capacity]
 
-1. **[Stable task ID] [Expected result]** — [status]
+1. **TASK-001 [Expected result]** — [status]
    - Acceptance — [observable criteria alongside project-wide requirements]
    - Dependencies — [relevant tasks or decisions]
    - Checks, when useful — [what to prove, how to check it, and what follows]

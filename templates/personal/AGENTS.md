@@ -1,7 +1,9 @@
 # Personal topic entry
 
-This optional topic area belongs under `00_OCMI_Sync/personal/` and is separate from project memory and shared coordinator topics. Open a topic only when it is relevant to the current task and the user has authorized that access. Do not automatically load every topic or copy its contents into project files.
+This entry is for one conversation topic under `00_OCMI_Sync/personal/`, including topics outside Git. Before writing, check that this is the topic requested for the current assignment. Open another topic only when relevant and authorized. For a requested personal project or a topic conversion, follow `00_OCMI_Sync/personal/AGENTS.md` in the selected home.
 
-Keep each topic small: record useful facts and accepted decisions in [FACTS.md](FACTS.md), and the current state, unfinished item or STOP, and next step in [CONTINUATION.md](CONTINUATION.md). Read only the relevant topic when authorized. Preserve accepted decisions until an authorized superseding decision records its reason. Do not store credentials or secrets. These files are plain Markdown and need no index or external source-kit link.
+Record useful facts and accepted decisions in [FACTS.md](FACTS.md). Keep the current state, unfinished item or STOP, and next step in [CONTINUATION.md](CONTINUATION.md). Preserve accepted decisions until an authorized superseding decision records its reason. Do not store credentials or secrets. These records use plain Markdown and stay with the topic.
+
+Keep editable source and final deliverables in this topic by default. If the user names a different delivery path, use it for the requested delivery. Keep reproducible temporary files in task-specific scratch. Record the actual delivery paths and the locations of any temporary files or evidence retained for resuming work in `CONTINUATION.md` and in the handoff.
 
 When preparing a deliverable, choose a suitable available skill for writing, coding, or interface work. Edit finished text for its audience using confirmed facts and any approved voice samples from the current topic. For code or interfaces, follow the conventions of the work and check the changed behavior or rendered result. Apply these basics directly when no relevant skill is available. Remove drafting notes and placeholders. Add a label about AI assistance only when the user explicitly asks for one.

@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "id": "home-entry",
+      "target": "AGENTS.md",
+      "mode": "managed",
+      "when": "base",
+      "sources": {
+        "en": "templates/home/AGENTS.md",
+        "ru": "locales/ru/templates/home/AGENTS.md"
+      }
+    },
+    {
+      "id": "local-setup",
+      "target": "LOCAL.md",
+      "mode": "local",
+      "when": "base",
+      "sources": {
+        "en": "templates/home/LOCAL.md",
+        "ru": "locales/ru/templates/home/LOCAL.md"
+      }
+    },
+    {
+      "id": "home-readme",
+      "target": "README.md",
+      "mode": "readme",
+      "when": "base",
+      "sources": {
+        "en": "README.md",
+        "ru": "README.ru.md"
+      }
+    },
+    {
+      "id": "version",
+      "target": "VERSION.md",
+      "mode": "exact",
+      "when": "base",
+      "sources": {
+        "en": "VERSION.md",
+        "ru": "VERSION.md"
+      }
+    },
+    {
+      "id": "license",
+      "target": "LICENSE",
+      "mode": "exact",
+      "when": "base",
+      "sources": {
+        "en": "LICENSE",
+        "ru": "LICENSE"
+      }
+    },
+    {
+      "id": "bootstrap-guide",
+      "target": "instructions/BOOTSTRAP.md",
+      "mode": "exact",
+      "when": "base",
+      "sources": {
+        "en": "docs/BOOTSTRAP.md",
+        "ru": "locales/ru/docs/BOOTSTRAP.md"
+      }
+    },
+    {
+      "id": "coordinator-guide",
+      "target": "instructions/COORDINATOR.md",
+      "mode": "exact",
+      "when": "base",
+      "sources": {
+        "en": "docs/COORDINATOR.md",
+        "ru": "locales/ru/docs/COORDINATOR.md"
+      }
+    },
+    {
+      "id": "memory-guide",
+      "target": "instructions/agent-memory.md",
+      "mode": "exact",
+      "when": "base",
+      "sources": {
+        "en": "docs/agent-memory.md",
+        "ru": "locales/ru/docs/agent-memory.md"
+      }
+    },
+    {
+      "id": "search-first-skill",
+      "target": "skills/ocmi-search-first/SKILL.md",
+      "mode": "exact",
+      "when": "base",
+      "sources": {
+        "en": "skills/ocmi-search-first/SKILL.md",
+        "ru": "locales/ru/skills/ocmi-search-first/SKILL.md"
+      }
+    },
+    {
+      "id": "ci-triage-skill",
+      "target": "skills/ocmi-ci-triage/SKILL.md",
+      "mode": "exact",
+      "when": "base",
+      "sources": {
+        "en": "skills/ocmi-ci-triage/SKILL.md",
+        "ru": "locales/ru/skills/ocmi-ci-triage/SKILL.md"
+      }
+    },
+    {
+      "id": "sync-entry",
+      "target": "00_OCMI_Sync/AGENTS.md",
+      "mode": "managed",
+      "when": "base",
+      "sources": {
+        "en": "templates/sync/AGENTS.md",
+        "ru": "locales/ru/templates/sync/AGENTS.md"
+      }
+    },
+    {
+      "id": "coordinator-entry",
+      "target": "00_OCMI_Sync/coordinator/AGENTS.md",
+      "mode": "managed",
+      "when": "base",
+      "sources": {
+        "en": "templates/coordinator/AGENTS.md",
+        "ru": "locales/ru/templates/coordinator/AGENTS.md"
+      }
+    },
+    {
+      "id": "coordinator-state",
+      "target": "00_OCMI_Sync/coordinator/STATE.md",
+      "mode": "state",
+      "when": "base",
+      "sources": {
+        "en": "templates/coordinator/STATE.md",
+        "ru": "locales/ru/templates/coordinator/STATE.md"
+      }
+    },
+    {
+      "id": "personal-entry",
+      "target": "00_OCMI_Sync/personal/AGENTS.md",
+      "mode": "managed",
+      "when": "personal",
+      "sources": {
+        "en": "templates/personal-root/AGENTS.md",
+        "ru": "locales/ru/templates/personal-root/AGENTS.md"
+      }
+    }
+  ]
+}

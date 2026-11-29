@@ -2,6 +2,28 @@
 
 <!-- Keep outside 00_OCMI_Sync. No credentials, secrets or copied client state. Unknown is valid; invent no verification/approval. -->
 
+## Home setup record
+
+Keep one configuration block and preserve machine-specific notes outside it. Replace
+the `home` placeholder with the selected absolute path. Use `enabled` for an
+explicitly configured component, `declined` for an explicit refusal, and
+`notConfigured` until the choice is recorded. Set `toolDataPath` to the approved
+absolute directory when `toolData` is `enabled`, or to `null` otherwise. Use JSON
+escaping for Windows backslashes, for example `D:\\OCMI`.
+
+<!-- ocmi-home-config -->
+```json
+{
+  "schemaVersion": 1,
+  "language": "en",
+  "home": "[absolute home path]",
+  "personal": "notConfigured",
+  "toolData": "notConfigured",
+  "toolDataPath": null
+}
+```
+<!-- /ocmi-home-config -->
+
 - Verified OCMI home: [absolute path]
 - Selected language: [English or Russian]
 - Qualified delivery and future templates: [absolute external ZIP/extracted source location, outside home]
