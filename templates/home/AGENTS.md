@@ -7,4 +7,4 @@ In the selected OCMI home, choose the entry that matches the current request.
 - For OCMI coordination, open the [coordinator entry](00_OCMI_Sync/coordinator/AGENTS.md) and follow it to STATE. Read the relevant section of the [coordinator guide](instructions/COORDINATOR.md) when the work calls for it.
 - For setup, adoption or home repair, use [Bootstrap](instructions/BOOTSTRAP.md). Read [LOCAL.md](LOCAL.md) in the selected home when you need its machine binding, actual tool or data locations, or verified delivery and recovery paths.
 
-Use the [memory guide](instructions/agent-memory.md) for relevant memory work. Optional file-based skills cover [search before building](skills/ocmi-search-first/SKILL.md) and [causal diagnosis of unexplained or recurring failures](skills/ocmi-ci-triage/SKILL.md). Use a suitable available specialist plugin for its own workflow.
+Use the [memory guide](instructions/agent-memory.md) for relevant memory work. Choose [shared skills](skills/README.md) by deliverable or problem, and use an available specialist tool where the selected workflow calls for it.

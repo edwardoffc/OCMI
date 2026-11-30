@@ -1,6 +1,6 @@
 # OCMI
 
-**Ready to work on Windows.** Version 0.1.4 provides plain-file memory templates for code and non-code projects.
+**Ready to work on Windows.** Version 0.1.5 adds shared quality workflows and verified project installation and updates.
 
 To set up a published version, give your agent this prompt:
 
@@ -19,10 +19,10 @@ Agents use suitable available skills and optional plugins. They add an AI-assist
 
 The coordinator helps with shared setup and offers optional ToolData after installation. Machine facts stay separate; cloud sync and client settings remain your choice.
 
-The home update procedure reports which installed components passed and gives the exact paths that still need attention. Run the check from the verified release as described in Bootstrap.
+The home and project checks report which components passed and give the exact paths that need attention. To set up or update an existing project, name the project and ask the agent to use the verified release and confirm the resulting installation. [Project update instructions](https://github.com/edwardoffc/OCMI/blob/main/docs/BOOTSTRAP.md#prepare-or-adopt-only-a-requested-projecttopic)
 
 Agent reference: [bootstrap](docs/BOOTSTRAP.md), [project template](templates/project/AGENTS.md), [memory guide](docs/agent-memory.md), [coordinator guidance](docs/COORDINATOR.md). [Russian instructions](README.ru.md) are also available.
 
-The installed home contains `instructions/`, two optional shared skill sources in `skills/`, and `00_OCMI_Sync/` for coordination and optional personal memory. The root `AGENTS.md` points to the entry for the requested work and `LOCAL.md` keeps machine facts. Delivery files and backups remain outside the home. Projects use `AGENTS.md`, `.ocmi/memory/` and optional `.ocmi/skills/`. You can choose to adopt an existing project and keep its current work and history.
+The installed home contains `instructions/`, shared workflows in `skills/` and `00_OCMI_Sync/` for coordination and optional personal memory. `LOCAL.md` keeps machine facts. Delivery files and backups stay outside the home. Every adopted project has the same release-owned layer in `.ocmi/system/`. Project plans, state, local guidance and source stay with the project.
 
 Projects have a short README.md and compact docs/ for people: usage/setup and useful specialist onboarding or architecture. These documents are maintained when behavior changes; .ocmi/memory/ stays separate as the agent's working memory.

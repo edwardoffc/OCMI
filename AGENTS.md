@@ -1,12 +1,13 @@
 # OCMI source — agent entry
 
-OCMI 0.1.4 provides plain-file templates for project memory and everyday agent work on Windows. Verify the selected release through bootstrap before installing it.
+OCMI 0.1.5 provides plain-file project memory, shared skills and verified project updates on Windows. Verify the selected release through bootstrap before installing it.
 
 - Installer/source adoption: read [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md), or [Russian bootstrap](locales/ru/docs/BOOTSTRAP.md), before copying. It owns release verification, exact home/copy layout, preserving merges and coordinator startup.
 - Coordinator work: [docs/COORDINATOR.md](docs/COORDINATOR.md) and [coordinator template](templates/coordinator/AGENTS.md).
 - Project memory: [project entry](templates/project/AGENTS.md) and [agent memory meanings](docs/agent-memory.md). Read only relevant topics.
 - Personal memory: use the [personal topics and projects guide](docs/agent-memory.md#personal-topics-and-projects), the [shared entry](templates/sync/AGENTS.md) and the [personal entry](templates/personal-root/AGENTS.md) when preparing a home. A selected conversation uses the [topic template](templates/personal/AGENTS.md). Personal projects use the ordinary project template.
 - People: [README.md](README.md) or [README.ru.md](README.ru.md).
+- Shared quality guidance: [EN](skills/README.md) or [RU](locales/ru/skills/README.md).
 
 Use the current task's selected home/project and authority. Do not initialize machine state, import global skills or resume old work because an entry was opened. Actual host inventory and supported settings determine available skills/plugins; arbitrary folders are not automatically discovered. The base file workflow needs no optional plugin.
 

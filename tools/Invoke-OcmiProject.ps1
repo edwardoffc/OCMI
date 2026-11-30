@@ -1,0 +1,467 @@
+[CmdletBinding()]
+param(
+    [string] $ProjectPath,
+    [string] $Delivery,
+    [ValidateSet('Verify', 'Update')] [string] $Mode = 'Verify',
+    [ValidateSet('en', 'ru')] [string] $Language,
+    [string] $BackupPath,
+    [string] $SharedContinuation
+)
+
+$ErrorActionPreference = 'Stop'
+$encoding = [Text.UTF8Encoding]::new($false, $true)
+$openMarker = '<!-- ocmi-project -->'
+$closeMarker = '<!-- /ocmi-project -->'
+$receiptTarget = '.ocmi/system/project-install.json'
+$report = [Collections.Generic.List[object]]::new()
+$changes = [Collections.Generic.List[object]]::new()
+$hashes = [ordered]@{}
+$changed = 0
+$recovery = $null
+$projectLock = $null
+$locked = $false
+
+function Add-Result($id, $path, $status, $detail) {
+    $report.Add([ordered]@{ id = $id; path = $path; status = $status; detail = $detail })
+}
+
+function Get-Digest([byte[]] $bytes) {
+    $stream = [IO.MemoryStream]::new($bytes, $false)
+    try { return Get-StreamHash $stream } finally { $stream.Dispose() }
+}
+
+function Read-EntryBytes([string] $name) {
+    $stream = (Get-ArchiveEntry $name).Open()
+    $buffer = [IO.MemoryStream]::new()
+    try {
+        $stream.CopyTo($buffer)
+        return ,$buffer.ToArray()
+    } finally { $buffer.Dispose(); $stream.Dispose() }
+}
+
+function Read-ProjectFile([string] $path) {
+    switch (Get-PathKind $path) {
+        'missing' { return $null }
+        'file' { return ,([IO.File]::ReadAllBytes($path)) }
+        default { throw "Expected a direct file or an available path at $path." }
+    }
+}
+
+function Read-ProjectManifest {
+    $manifest = Read-Text ((Get-ArchiveEntry 'project-components.json').Open()) | ConvertFrom-Json
+    if ($manifest.schemaVersion -ne 1 -or $manifest.components -isnot [array]) {
+        throw 'Unsupported project component manifest.'
+    }
+    $quality = @(Read-QualityComponents)
+    foreach ($row in $quality) { $row.target = '.ocmi/system/' + $row.target }
+    $rows = @($manifest.components) + $quality
+    $ids = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $targets = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($row in $rows) {
+        if ($row.id -isnot [string] -or $row.id -notmatch '^[a-z][a-z0-9_-]*$' -or -not $ids.Add($row.id) -or
+            $row.target -isnot [string] -or -not (Test-RelativePath $row.target) -or -not $targets.Add($row.target) -or
+            $row.target -eq $receiptTarget -or $row.target -like "$receiptTarget/*" -or
+            ($row.target -ceq 'AGENTS.md' -and $row.mode -cne 'managed') -or
+            ($row.target -cne 'AGENTS.md' -and ($row.mode -cne 'exact' -or $row.target -cnotlike '.ocmi/system/*'))) {
+            throw 'Invalid, duplicate or out-of-scope project component.'
+        }
+        foreach ($lang in @('en', 'ru')) {
+            if ($row.sources.$lang -isnot [string] -or -not (Test-RelativePath $row.sources.$lang)) {
+                throw 'Invalid project component source.'
+            }
+            $null = Get-ArchiveEntry $row.sources.$lang
+        }
+    }
+    foreach ($row in $rows) {
+        $parent = $row.target
+        while ($parent.Contains('/')) {
+            $parent = $parent.Substring(0, $parent.LastIndexOf('/'))
+            if ($targets.Contains($parent)) { throw 'Project component file/directory collision.' }
+        }
+    }
+    $versionRow = @($rows | Where-Object { $_.target -ceq '.ocmi/system/VERSION.md' })
+    if (-not $targets.Contains('AGENTS.md') -or $versionRow.Count -ne 1 -or
+        $versionRow[0].sources.en -cne 'VERSION.md' -or $versionRow[0].sources.ru -cne 'VERSION.md') {
+        throw 'Missing project entry or release version binding.'
+    }
+    return $rows
+}
+
+function Get-RelativeLink([string] $path) {
+    $rootUri = [Uri]::new($ProjectPath.TrimEnd('\') + '\')
+    $link = $rootUri.MakeRelativeUri([Uri]::new($path)).ToString()
+    if ($link -match '^file:') { throw 'Shared continuation must be reachable by a relative link.' }
+    return $link.Replace('(', '%28').Replace(')', '%29')
+}
+
+function Get-ManagedEntry([byte[]] $template, [byte[]] $original, [string] $previousHash) {
+    # Round-tripping strict UTF-8 preserves every original byte, including CRLF and the BOM.
+    $common = $encoding.GetString($template).TrimStart([char]0xfeff).Replace("`r`n", "`n").TrimEnd("`r", "`n")
+    if ($SharedContinuation) {
+        foreach ($name in @('STATE.md', 'PLAN.md')) {
+            $canonical = '.ocmi/memory/' + $name
+            $destination = Join-Path ([IO.Path]::GetDirectoryName($SharedContinuation)) $name
+            $common = $common.Replace($canonical, (Get-RelativeLink $destination))
+        }
+    }
+    if ($common.Contains($openMarker) -or $common.Contains($closeMarker)) { throw 'Template contains reserved project markers.' }
+    $block = "$openMarker`n$common`n$closeMarker"
+    $body = ''
+    if ($null -ne $original) { $body = $encoding.GetString($original) }
+    $bom = ''
+    if ($body.StartsWith([string][char]0xfeff, 'Ordinal')) {
+        $bom = $body.Substring(0, 1)
+        $body = $body.Substring(1)
+    }
+    $openCount = [regex]::Matches($body, [regex]::Escape($openMarker)).Count
+    $closeCount = [regex]::Matches($body, [regex]::Escape($closeMarker)).Count
+    if ($openCount -eq 0 -and $closeCount -eq 0) {
+        if ($previousHash) { throw 'The installed managed block is missing. Recover or reconcile the root entry.' }
+        $body = $block + "`n`n" + $body
+    } else {
+        if ($openCount -ne 1 -or $closeCount -ne 1 -or
+            (-not $body.StartsWith("$openMarker`n", 'Ordinal') -and -not $body.StartsWith("$openMarker`r`n", 'Ordinal'))) {
+            throw 'The root entry has damaged, duplicate or displaced managed markers.'
+        }
+        $end = $body.IndexOf($closeMarker, [StringComparison]::Ordinal) + $closeMarker.Length
+        $existing = $body.Substring(0, $end)
+        if ($body.Length -gt $end -and $body[$end] -notin @("`r", "`n")) { throw 'The closing marker must end its line.' }
+        $normalized = $existing.Replace("`r`n", "`n")
+        if ($normalized -cne $block) {
+            if (-not $previousHash -or (Get-Digest $encoding.GetBytes($normalized)) -ne $previousHash) {
+                throw 'The managed block has local edits. Reconcile it against its saved original.'
+            }
+            $replacement = $block
+            if ($body.StartsWith("$openMarker`r`n", 'Ordinal')) { $replacement = $block.Replace("`n", "`r`n") }
+            $body = $replacement + $body.Substring($end)
+        }
+    }
+    return [pscustomobject]@{ bytes = $encoding.GetBytes($bom + $body); digest = Get-Digest $encoding.GetBytes($block) }
+}
+
+function Add-Expected($id, [string] $target, $before, [byte[]] $after) {
+    $path = Join-Path $ProjectPath $target
+    $beforeHash = $null
+    if ($null -ne $before) { $beforeHash = Get-Digest $before }
+    $afterHash = Get-Digest $after
+    if ($beforeHash -eq $afterHash) {
+        Add-Result $id $path 'verified' 'Matches the selected release or recorded continuation.'
+        return
+    }
+    $status = 'stale'
+    if ($null -eq $before) { $status = 'missing' }
+    Add-Result $id $path $status 'Update required.'
+    $changes.Add([pscustomobject]@{
+        id = $id; path = $path; target = $target; before = $before; beforeHash = $beforeHash
+        after = $after; afterHash = $afterHash
+    })
+}
+
+function Read-Receipt([byte[]] $bytes) {
+    $record = $encoding.GetString($bytes) | ConvertFrom-Json
+    if ($record.schemaVersion -ne 1 -or $record.language -cnotin @('en','ru') -or
+        $record.hashes -isnot [pscustomobject] -or $record.hashes.'AGENTS.md' -notmatch '^[a-fA-F0-9]{64}$' -or
+        ($null -ne $record.sharedContinuation -and $record.sharedContinuation -isnot [string])) {
+        throw 'Invalid project installation record.'
+    }
+    foreach ($field in $record.hashes.PSObject.Properties) {
+        if ($field.Value -isnot [string] -or $field.Value -notmatch '^[a-fA-F0-9]{64}$') {
+            throw 'Invalid previous component digest.'
+        }
+        if ($field.Name -cnotin $manifest.target) {
+            throw "A previously installed component needs explicit retirement: $($field.Name)."
+        }
+    }
+    return $record
+}
+
+function Test-Continuation {
+    $memory = Join-Path $ProjectPath '.ocmi/memory'
+    $plan = Join-Path $memory 'PLAN.md'
+    $state = Join-Path $memory 'STATE.md'
+    if ($SharedContinuation) {
+        if ((Get-PathKind $plan) -ne 'missing' -or (Get-PathKind $state) -ne 'missing') {
+            throw 'A local continuation already exists or its path is obstructed.'
+        }
+        $plan = Get-AbsolutePath $SharedContinuation
+        if ([IO.Path]::GetFileName($plan) -ine 'PLAN.md' -or (Test-WithinPath $plan $ProjectPath)) {
+            throw 'Specify one authoritative PLAN.md outside the selected project.'
+        }
+        $state = Join-Path ([IO.Path]::GetDirectoryName($plan)) 'STATE.md'
+    }
+    $planKind = Get-PathKind $plan
+    $stateKind = Get-PathKind $state
+    if ($planKind -eq 'file' -and $stateKind -eq 'file') {
+        foreach ($file in @($state,$plan)) {
+            $text = Read-Text ([IO.File]::OpenRead($file))
+            if ([string]::IsNullOrWhiteSpace($text)) { throw "Empty continuation file at $file." }
+            Add-Result ([IO.Path]::GetFileNameWithoutExtension($file)) $file 'verified' 'Existing continuation is readable.'
+        }
+        return
+    }
+    foreach ($legacy in @('docs/memory/STATE.md', 'docs/memory/PLAN.md', 'STATE.md', 'PLAN.md')) {
+        $legacyPath = Join-Path $ProjectPath $legacy
+        if ((Get-PathKind $legacyPath) -ne 'missing') { throw "Reconcile the existing continuation at $legacyPath before seeding." }
+    }
+    $entryBytes = Read-ProjectFile (Join-Path $ProjectPath 'AGENTS.md')
+    $priorRoute = $null -ne $entryBytes -and
+        $encoding.GetString($entryBytes) -match '(?i)\bocmi\b|\.ocmi[/\\]|(?:PLAN|STATE)\.md'
+    $resumeSeeds = $null -ne $resume -and $resume.ContainsKey('.ocmi/memory/STATE.md') -and
+        $resume.ContainsKey('.ocmi/memory/PLAN.md')
+    if ($SharedContinuation -or $receipt -or (-not $resumeSeeds -and ($planKind -ne 'missing' -or $stateKind -ne 'missing' -or
+        (Get-PathKind (Join-Path $ProjectPath '.ocmi')) -ne 'missing' -or $priorRoute))) {
+        throw "The continuation needs review: $state ($stateKind), $plan ($planKind)."
+    }
+    $prefix = ''
+    if ($Language -ceq 'ru') { $prefix = 'locales/ru/' }
+    foreach ($name in @('STATE.md','PLAN.md')) {
+        $bytes = Read-EntryBytes ($prefix + 'templates/project/' + $name)
+        $target = '.ocmi/memory/' + $name
+        $before = Read-ProjectFile (Join-Path $ProjectPath $target)
+        if ($null -ne $before -and (Get-Digest $before) -ne (Get-Digest $bytes)) {
+            throw "An interrupted initial continuation changed at $target."
+        }
+        Add-Expected $name $target $before $bytes
+    }
+}
+
+function Inspect-Project {
+    $report.Clear()
+    $changes.Clear()
+    $hashes.Clear()
+    $receiptPath = Join-Path $ProjectPath $receiptTarget
+    $receipt = $null
+    $receiptBytes = Read-ProjectFile $receiptPath
+    if ($null -ne $receiptBytes) {
+        $receipt = Read-Receipt $receiptBytes
+        if ($Language -and $Language -cne $receipt.language) { throw 'Language differs from the installation record.' }
+        if ($SharedContinuation -and $SharedContinuation -ine $receipt.sharedContinuation) {
+            throw 'Shared continuation differs from the installation record.'
+        }
+        $Language = $receipt.language
+        $SharedContinuation = $receipt.sharedContinuation
+    }
+    if (-not $Language) { throw 'Initial project adoption requires an explicit Language (en or ru).' }
+    if ($SharedContinuation) { $SharedContinuation = Get-AbsolutePath $SharedContinuation }
+    try { Test-Continuation } catch { Add-Result 'continuation' $ProjectPath 'conflict' $_.Exception.Message }
+    foreach ($row in $manifest) {
+        $target = $row.target
+        $path = Join-Path $ProjectPath $target
+        try {
+            $before = Read-ProjectFile $path
+            $after = Read-EntryBytes $row.sources.$Language
+            $previousHash = $null
+            if ($receipt) { $previousHash = $receipt.hashes.$target }
+            if ($row.mode -ceq 'managed') {
+                $entry = Get-ManagedEntry $after $before $previousHash
+                $hashes[$target] = $entry.digest
+                $after = $entry.bytes
+            } else {
+                $hashes[$target] = Get-Digest $after
+                if ($null -ne $before) {
+                    $currentHash = Get-Digest $before
+                    if ($currentHash -ne $hashes[$target] -and $currentHash -ne $previousHash) {
+                        throw 'File differs from both installed and target release. Reconcile the local bytes.'
+                    }
+                }
+            }
+            Add-Expected $row.id $target $before $after
+        } catch { Add-Result $row.id $path 'conflict' $_.Exception.Message }
+    }
+    if ($report.status -contains 'conflict') { return }
+    $record = [ordered]@{
+        schemaVersion = 1; language = $Language; sharedContinuation = $SharedContinuation
+        version = $package.release.version; sourceCommit = $package.release.sourceCommit
+        archiveSHA256 = $package.release.sha256; hashes = $hashes
+    }
+    $bytes = $encoding.GetBytes((ConvertTo-Json $record -Depth 5) + "`n")
+    Add-Expected 'installation' $receiptTarget $receiptBytes $bytes
+}
+
+function Get-CurrentDigest([string] $path) {
+    $kind = Get-PathKind $path
+    if ($kind -eq 'missing') { return $null }
+    if ($kind -ne 'file') { throw "Cannot verify the current target at $path ($kind)." }
+    return Get-FileDigest $path
+}
+
+function Write-NewFile([string] $path, [byte[]] $bytes) {
+    $stream = [IO.File]::Open($path, 'CreateNew', 'Write', 'None')
+    try { $stream.Write($bytes, 0, $bytes.Length); $stream.Flush($true) } finally { $stream.Dispose() }
+}
+
+function Get-BackupDestination {
+    $destination = Get-AbsolutePath $BackupPath
+    foreach ($root in @($ProjectPath, $Delivery)) {
+        if ((Test-WithinPath $destination $root) -or (Test-WithinPath $root $destination)) {
+            throw 'BackupPath must be separate from both the project and the delivery.'
+        }
+    }
+    return $destination
+}
+
+function Read-Recovery([string] $destination) {
+    $journalPath = Join-Path $destination 'recovery.json'
+    if ((Get-PathKind $journalPath) -ne 'file') { throw 'Existing BackupPath needs its original direct recovery.json.' }
+    $journal = Read-Text ([IO.File]::OpenRead($journalPath)) | ConvertFrom-Json
+    if ($journal.project -ine $ProjectPath -or $journal.archiveSHA256 -ine $package.release.sha256 -or
+        $journal.version -cne $package.release.version -or $journal.files -isnot [array] -or $journal.files.Count -eq 0) {
+        throw 'The recovery journal does not identify this project and delivery.'
+    }
+    $files = @{}
+    $allowed = @($manifest.target) + @($receiptTarget, '.ocmi/memory/STATE.md', '.ocmi/memory/PLAN.md')
+    foreach ($entry in $journal.files) {
+        if ($entry.target -cnotin $allowed -or $files.ContainsKey($entry.target) -or $entry.afterSHA256 -notmatch '^[a-f0-9]{64}$') {
+            throw 'Invalid or duplicated target in the recovery journal.'
+        }
+        if ($null -ne $entry.beforeSHA256) {
+            if ($entry.beforeSHA256 -notmatch '^[a-f0-9]{64}$' -or $entry.original -notmatch '^before-[a-f0-9]{32}\.bin$' -or
+                $entry.target -in @('.ocmi/memory/STATE.md', '.ocmi/memory/PLAN.md')) { throw 'Invalid original file binding.' }
+            if ((Get-CurrentDigest (Join-Path $destination $entry.original)) -ne $entry.beforeSHA256) {
+                throw "Backup readback failed for $($entry.target)."
+            }
+        } elseif ($null -ne $entry.original) { throw 'An absent original cannot have a recovery copy.' }
+        $path = Join-Path $ProjectPath $entry.target
+        $actual = Get-CurrentDigest $path
+        if ($actual -ne $entry.beforeSHA256 -and $actual -ne $entry.afterSHA256) {
+            throw "The current file matches neither recorded recovery state at $path."
+        }
+        $files.Add($entry.target, $entry)
+    }
+    return $files
+}
+
+function Save-Recovery {
+    $destination = Get-BackupDestination
+    if ($null -ne $resume) {
+        foreach ($item in $changes) {
+            $entry = $resume[$item.target]
+            if (-not $entry -or $item.beforeHash -ne $entry.beforeSHA256 -or $item.afterHash -ne $entry.afterSHA256) {
+                throw "The pending change differs from the recovery journal at $($item.path)."
+            }
+        }
+        return $destination
+    }
+    $parent = [IO.Path]::GetDirectoryName($destination)
+    if ((Get-PathKind $parent) -ne 'directory' -or (Get-PathKind $destination) -ne 'missing') {
+        throw 'BackupPath must name a new directory in an existing direct parent.'
+    }
+    $null = New-Item -ItemType Directory -Path $destination -ErrorAction Stop
+    $records = foreach ($item in $changes) {
+        if ((Get-CurrentDigest $item.path) -ne $item.beforeHash) { throw "Target changed during preflight at $($item.path)." }
+        $copy = $null
+        if ($null -ne $item.before) {
+            $copy = 'before-' + [guid]::NewGuid().ToString('N') + '.bin'
+            $saved = Join-Path $destination $copy
+            Write-NewFile $saved $item.before
+            if ((Get-FileDigest $saved) -ne $item.beforeHash) { throw "Backup readback failed at $saved." }
+        }
+        [ordered]@{ target = $item.target; original = $copy; beforeSHA256 = $item.beforeHash; afterSHA256 = $item.afterHash }
+    }
+    $journal = [ordered]@{
+        project = $ProjectPath; version = $package.release.version; archiveSHA256 = $package.release.sha256
+        files = @($records)
+    }
+    $manifestPath = Join-Path $destination 'recovery.json'
+    $data = $encoding.GetBytes(($journal | ConvertTo-Json -Depth 5) + "`n")
+    Write-NewFile $manifestPath $data
+    if ((Get-FileDigest $manifestPath) -ne (Get-Digest $data)) { throw 'Recovery manifest readback failed.' }
+    return $destination
+}
+
+function Set-ProjectFile($item) {
+    $parent = [IO.Path]::GetDirectoryName($item.path)
+    $kind = Get-PathKind $parent
+    if ($kind -eq 'missing') { $null = [IO.Directory]::CreateDirectory($parent) }
+    if ((Get-PathKind $parent) -ne 'directory') { throw "Expected a direct directory at $parent." }
+    $temp = Join-Path $parent ('.ocmi-update-' + [guid]::NewGuid().ToString('N') + '.tmp')
+    $created = $false
+    try {
+        Write-NewFile $temp $item.after
+        $created = $true
+        if ((Get-FileDigest $temp) -ne $item.afterHash) { throw "Staging readback failed at $temp." }
+        if ((Get-CurrentDigest $item.path) -ne $item.beforeHash) { throw "Concurrent edit at $($item.path)." }
+        if ($null -eq $item.beforeHash) {
+            [IO.File]::Move($temp, $item.path)
+        } else {
+            # Preserve Windows ACLs while replacing the file atomically.
+            [IO.File]::Replace($temp, $item.path, [System.Management.Automation.Language.NullString]::Value)
+        }
+        $created = $false
+        if ((Get-CurrentDigest $item.path) -ne $item.afterHash) { throw "Updated file readback failed at $($item.path)." }
+    } finally {
+        if ($created -and (Get-PathKind $temp) -eq 'file') { [IO.File]::Delete($temp) }
+    }
+}
+
+$stage = 'delivery'
+$target = $Delivery
+try {
+    $helperPath = Join-Path $PSScriptRoot 'OcmiDelivery.ps1'
+    $libraryStream = [IO.File]::OpenRead($helperPath)
+    try {
+        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne '0BE59D81DF7357035400CD99382FCD49E3F763C99565C04FB4C5C674894D271E') {
+            throw 'The release delivery helper differs from the expected implementation.'
+        }
+        . $helperPath
+    } finally { $libraryStream.Dispose() }
+    $Delivery = Get-AbsolutePath $Delivery
+    $package = Open-OcmiDelivery $Delivery $PSCommandPath
+    $entries = $package.entries
+    $manifest = @(Read-ProjectManifest)
+    $stage = 'project'
+    $target = $ProjectPath
+    $ProjectPath = Get-AbsolutePath $ProjectPath
+    if ($SharedContinuation) { $SharedContinuation = Get-AbsolutePath $SharedContinuation }
+    if ((Get-PathKind $ProjectPath) -ne 'directory' -or $ProjectPath.Length -le 3 -or
+        (Test-WithinPath $ProjectPath $Delivery) -or (Test-WithinPath $Delivery $ProjectPath)) {
+        throw 'Select an existing project directory separate from the delivery.'
+    }
+    if ($Mode -eq 'Update') {
+        $lockId = Get-Digest $encoding.GetBytes($ProjectPath.ToUpperInvariant())
+        $projectLock = [Threading.Mutex]::new($false, "Global\OCMI-Project-$lockId")
+        try { $locked = $projectLock.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
+        if (-not $locked) { throw 'Another OCMI update is active for this project.' }
+        if ($BackupPath) {
+            $stage = 'backup'
+            $target = $BackupPath
+            $destination = Get-BackupDestination
+            if ((Get-PathKind $destination) -ne 'missing') { $resume = Read-Recovery $destination }
+        }
+    }
+    $stage = 'installation'
+    $target = Join-Path $ProjectPath $receiptTarget
+    Inspect-Project
+    if ($Mode -eq 'Update' -and $changes.Count -and $report.status -notcontains 'conflict') {
+        $stage = 'backup'
+        $target = $BackupPath
+        $recovery = Save-Recovery
+        $stage = 'update'
+        foreach ($item in $changes) {
+            $target = $item.path
+            Set-ProjectFile $item
+            $changed++
+        }
+        $target = $ProjectPath
+        Inspect-Project
+    }
+} catch {
+    Add-Result $stage $target 'unverified' $_.Exception.Message
+} finally {
+    if ($locked) { $projectLock.ReleaseMutex() }
+    if ($projectLock) { $projectLock.Dispose() }
+    if ($package) { $package.zip.Dispose() }
+}
+
+$status = 'verified'
+$exitCode = 0
+if ($report.status -contains 'unverified') { $status = 'unverified'; $exitCode = 2 }
+elseif (@($report | Where-Object { $_.status -ne 'verified' }).Count -gt 0) { $status = 'incomplete'; $exitCode = 1 }
+$result = [ordered]@{
+    status = $status; scope = 'project'; project = $ProjectPath; mode = $Mode
+    version = $package.release.version; sourceCommit = $package.release.sourceCommit; changed = $changed
+    backup = $recovery; components = $report.ToArray()
+}
+$json = $result | ConvertTo-Json -Depth 6
+[regex]::Replace($json, '[^\x00-\x7f]', { param($m) '\u{0:x4}' -f [int][char]$m.Value })
+exit $exitCode

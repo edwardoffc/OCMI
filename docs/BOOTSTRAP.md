@@ -14,7 +14,7 @@ Extract safe relative paths into task-owned staging outside the home. Expect the
 
 Use the user's exact absolute home and English or Russian selection; ask only if missing. Inspect that destination including hidden files and link/reparse targets, without scanning neighboring stores. For a nonempty home, classify exact paths as preserve/migrate/remove and show proposed changes and real conflicts. Current authorization for that selected home permits routine nonconflicting writes and verified owned cleanup; it is not permission for new tool/profile placement or unrelated scopes. Resolve material conflicts under applicable authority.
 
-Use `home-components.json` from the verified external release as the list of home components. Select each row's `sources.en` or `sources.ru` for its `target`. Apply rows marked `base` and rows marked `personal` when personal memory is enabled. The layout below also shows the optional topic and project templates, which are selected separately.
+Use `home-components.json` and `quality-components.json` from the verified external release. Select each row's `sources.en` or `sources.ru` for its `target`. Apply rows marked `base` and rows marked `personal` when personal memory is enabled. The layout below also shows the optional topic and project templates, which are selected separately.
 
 ```text
 {home}/
@@ -24,7 +24,7 @@ Use `home-components.json` from the verified external release as the list of hom
   VERSION.md                delivery VERSION.md
   LICENSE                   delivery LICENSE, exact bytes
   instructions/             selected docs/{BOOTSTRAP,COORDINATOR,agent-memory}.md
-  skills/                   selected skills/{ocmi-search-first,ocmi-ci-triage}/SKILL.md
+  skills/                   shared catalog, selected-language skills and bundled scripts
   00_OCMI_Sync/
     AGENTS.md                selected templates/sync/AGENTS.md
     coordinator/AGENTS.md    selected templates/coordinator/AGENTS.md
@@ -35,7 +35,7 @@ Use `home-components.json` from the verified external release as the list of hom
         AGENTS.md           selected templates/personal/AGENTS.md
         FACTS.md            selected templates/personal/FACTS.md
         CONTINUATION.md     selected templates/personal/CONTINUATION.md
-      10-projects/{project}/  selected templates/project/ when a project is requested
+      10-projects/{project}/  managed project installation when requested
 ```
 
 Install the shared entry in every home. In `LOCAL.md`, fill one `ocmi-home-config` block from the selected language, exact home path and personal and ToolData choices. Use `enabled`, `declined` or `notConfigured`. When ToolData is enabled, record its approved exact absolute path in `toolDataPath`. Otherwise use `null`. For upgrades, reconcile the block from established local decisions and retain the useful human notes. Resolve any unclear decision before confirming the update. Install the personal entry when personal memory is enabled, including when the user sets up their first topic or personal project.
@@ -66,23 +66,35 @@ An ordinary adopted project uses this layout; copy selected templates/project/RE
 
 ```text
 {project}/
-  AGENTS.md
+  AGENTS.md                 managed OCMI section and local project rules
   README.md                 human entry / вход для людей
   docs/README.md            human guidance / инструкции для людей
   .ocmi/
     memory/STATE.md         current continuation / текущее продолжение
     memory/PLAN.md          one queue / единая очередь
     memory/...              useful topics only / только полезные темы
-    skills/README.md        optional sources / необязательные навыки
+    skills/                optional project-specific skills
+    system/                version, installation record and shared skills from the release
 ```
 
-The home-only setup does not migrate any real project. When separately requested, use the external delivery templates: root project AGENTS.md, `.ocmi/memory/` and `.ocmi/skills/README.md` are the canonical route. STATE owns current continuation; PLAN owns the single queue or refers to the one authoritative external tracker. Topic meanings follow [agent-memory.md](agent-memory.md). Add useful topics only, remove omitted links and fill placeholders. `.ocmi/skills/` holds selected project-specific optional sources, not plugin copies or automatic client registration.
+For the selected project, run `Invoke-OcmiProject.ps1` from the verified external extraction with PowerShell 7. `Update` initializes a fresh project, adopts an existing canonical layout or updates an already managed installation. It reads `project-components.json` and the shared `quality-components.json` from the same archive used by verification. Specify the language on the first adoption and use a new backup directory in an existing external parent. A subsequent update reuses the installed language.
+
+```powershell
+$tool = 'D:\verified-release\source\tools\Invoke-OcmiProject.ps1'
+& $tool -Mode Update -ProjectPath 'D:\selected\project' -Delivery 'D:\verified-release' `
+  -Language en -BackupPath 'D:\approved-backups\project-before-0.1.5'
+& $tool -Mode Verify -ProjectPath 'D:\selected\project' -Delivery 'D:\verified-release'
+```
+
+The updater adds a delimited OCMI part to `AGENTS.md` and preserves the existing local body. Keep project-specific rules outside those markers. Fresh setup creates an inactive STATE and an empty PLAN when a project has neither and is eligible for initialization. Existing project memory, human docs, project skills and source stay under their own ownership. For a project that uses another root's authoritative continuation, specify its absolute `PLAN.md` path with `-SharedContinuation` on adoption. The checker follows the bound PLAN and its adjacent STATE. This preserves a shared queue without creating another one. Projects with other legacy layouts need their existing continuation reconciled before adoption. See the [memory guide](agent-memory.md).
+
+The update saves its write plan and original files before writing, then rereads the installed project. `Verify` checks the release identity, required exact files, managed entry and continuation with no writes. A project is updated and verified only after exit code `0` and status `verified` for its own root. To resume an interrupted update, use the same verified delivery and backup directory. The updater checks the journal and original bytes against the current state before continuing. Review conflicts against those saved originals before restoring any affected file. A package check covers skills and bundled scripts. Runtime availability for optional tools and live chat instruction reload require their own checks.
 
 For existing projects, preserve original references/history outside the active route and reconcile current decisions/WIP/STOP into canonical .ocmi/memory. Update live links and retain a recoverable before-image; do not keep docs/memory or root skills as an alternative active route. Keep one current queue, without duplicating an authoritative issue tracker. Unresolved constraints remain reachable. This instruction prepares a preserving adoption; it grants no blanket migration authority.
 
 ## Personal topics and projects
 
-Resolve one requested destination before writing. For a conversation topic, use the selected `templates/personal/` files in `00_OCMI_Sync/personal/{topic}/`. Preserve original topic files and reconcile only the scoped entry if needed. For a new personal project, use the ordinary project layout above in `00_OCMI_Sync/personal/10-projects/{project}/`. Use the verified external templates recorded in home LOCAL.md, following the selected language. Create the topic or project directory only when requested.
+Resolve one requested destination before writing. For a conversation topic, use the selected `templates/personal/` files in `00_OCMI_Sync/personal/{topic}/`. Preserve original topic files and reconcile only the scoped entry if needed. For a new personal project, use the same project tool in `00_OCMI_Sync/personal/10-projects/{project}/`. Use the verified delivery recorded in home LOCAL.md. Create the topic or project directory only when requested.
 
 The [personal topic and project workflow](agent-memory.md#personal-topics-and-projects) covers deliverables, a whole-topic move and a project split from a broader topic. Each conversion applies to the one selected topic or project.
 
@@ -106,4 +118,4 @@ Give the user this prompt with actual paths:
 
 > Read {home}/AGENTS.md and follow its coordinator route. Recover current constraints, WIP, STOP and the next step under current authority. After setup, open the placement guidance to offer optional ToolData if that choice is pending. Propose the next useful task.
 
-The user may continue here or open a coordinator chat themselves; create no sidebar chats automatically. Follow [COORDINATOR.md](COORDINATOR.md). Use actual host skill/plugin inventory and supported settings; installing these files configures neither skills nor cloud sync.
+The user may continue here or open a coordinator chat themselves; create no sidebar chats automatically. Follow [COORDINATOR.md](COORDINATOR.md). OCMI entry files route automatically to the relevant shared workflows by deliverable. Availability of native skills, plugins and cloud sync follows their own host configuration.

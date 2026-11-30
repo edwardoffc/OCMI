@@ -40,146 +40,6 @@ function Complete-Check {
     exit $code
 }
 
-function Test-RelativePath([string] $path) {
-    if ($path -notmatch '\A[^/\\:<>"|?*\x00-\x1f]+(?:/[^/\\:<>"|?*\x00-\x1f]+)*\z') {
-        return $false
-    }
-    foreach ($part in $path.Split('/')) {
-        if ($part -match '[. ]$|^(?:CON|PRN|AUX|NUL|COM[1-9\u00b9\u00b2\u00b3]|LPT[1-9\u00b9\u00b2\u00b3])(?:\.|$)') {
-            return $false
-        }
-    }
-    return $true
-}
-
-function Get-AbsolutePath([string] $path) {
-    $path = $path.Replace('/', '\')
-    if ($path -notmatch '^[a-zA-Z]:\\') {
-        throw 'A fully qualified local drive path is required.'
-    }
-    $tail = $path.Substring(3).TrimEnd('\')
-    if ($tail -and -not (Test-RelativePath ($tail.Replace('\', '/')))) {
-        throw 'The path has ambiguous or invalid segments.'
-    }
-    return [IO.Path]::GetPathRoot($path) + $tail
-}
-
-function Test-WithinPath([string] $path, [string] $root) {
-    return $path.Equals($root, 'OrdinalIgnoreCase') -or
-        $path.StartsWith($root.TrimEnd('\') + '\', 'OrdinalIgnoreCase')
-}
-
-function Get-PathKind([string] $path) {
-    $current = [IO.Path]::GetPathRoot($path)
-    $segments = $path.Substring($current.Length).Split('\', [StringSplitOptions]::RemoveEmptyEntries)
-    for ($index = 0; $index -le $segments.Length; $index++) {
-        if ($index -gt 0) {
-            $current = [IO.Path]::Combine($current, $segments[$index - 1])
-        }
-        try {
-            $attributes = [IO.File]::GetAttributes($current)
-        } catch [IO.FileNotFoundException], [IO.DirectoryNotFoundException], [IO.DriveNotFoundException] {
-            return 'missing'
-        } catch {
-            return 'unverified'
-        }
-        if ($attributes -band ([IO.FileAttributes]::ReparsePoint -bor [IO.FileAttributes]::Device)) {
-            return 'redirected'
-        }
-        if (-not ($attributes -band [IO.FileAttributes]::Directory)) {
-            if ($index -lt $segments.Length) {
-                return 'blocked'
-            }
-            return 'file'
-        }
-    }
-    return 'directory'
-}
-
-function Read-Text([IO.Stream] $stream) {
-    try {
-        $reader = [IO.StreamReader]::new($stream, $encoding, $true)
-        try {
-            return $reader.ReadToEnd().Replace("`r`n", "`n").Replace("`r", "`n")
-        } finally {
-            $reader.Dispose()
-        }
-    } finally {
-        $stream.Dispose()
-    }
-}
-
-function Get-StreamHash([IO.Stream] $stream) {
-    $sha = [Security.Cryptography.SHA256]::Create()
-    try {
-        return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '')
-    } finally {
-        $sha.Dispose()
-    }
-}
-
-function Get-FileDigest([string] $path) {
-    $stream = [IO.File]::OpenRead($path)
-    try {
-        return Get-StreamHash $stream
-    } finally {
-        $stream.Dispose()
-    }
-}
-
-function Get-ArchiveEntry([string] $path) {
-    if (-not $entries.ContainsKey($path) -or $entries[$path].FullName -cne $path) {
-        throw 'The delivery entry is absent or incorrectly named.'
-    }
-    return $entries[$path]
-}
-
-function ConvertFrom-FlatJson([string] $json) {
-    $keys = @([regex]::Matches($json, '(?s)"(?:[^"\\]|\\.)*"(?<key>\s*:)?') |
-        Where-Object { $_.Groups['key'].Success })
-    $value = $json | ConvertFrom-Json
-    if ($json -notmatch '\A\s*\{' -or $keys.Count -ne @($value.PSObject.Properties).Count) {
-        throw 'A JSON object with unique fields is required.'
-    }
-    return $value
-}
-
-function Read-Delivery {
-    $metadataPath = Join-Path $Delivery 'release.json'
-    $sumsPath = Join-Path $Delivery 'SHA256SUMS'
-    if ((Get-PathKind $metadataPath) -ne 'file' -or (Get-PathKind $sumsPath) -ne 'file') {
-        throw 'release.json and SHA256SUMS must be direct readable files.'
-    }
-    try {
-        $release = ConvertFrom-FlatJson (Read-Text ([IO.File]::OpenRead($metadataPath)))
-    } catch {
-        throw 'release.json is unreadable or invalid JSON.'
-    }
-    if ($release.product -isnot [string] -or $release.product -cne 'OCMI' -or $release.version -isnot [string] -or
-        $release.version -notmatch '\A(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\z' -or
-        $release.sourceCommit -isnot [string] -or $release.sourceCommit -notmatch '\A[0-9a-f]{40}\z' -or
-        $release.sha256 -isnot [string] -or $release.sha256 -notmatch '\A[0-9a-f]{64}\z' -or
-        $release.archive -isnot [string] -or $release.archive.Contains('/') -or
-        $release.archive -notmatch '\.zip\z' -or -not (Test-RelativePath $release.archive)) {
-        throw 'release.json has invalid OCMI release identity or archive metadata.'
-    }
-    $archivePath = Join-Path $Delivery $release.archive
-    if ((Get-PathKind $archivePath) -ne 'file') {
-        throw 'The release ZIP must be a direct readable file.'
-    }
-    try {
-        $sums = Read-Text ([IO.File]::OpenRead($sumsPath))
-    } catch {
-        throw 'SHA256SUMS is unreadable.'
-    }
-    $checksum = [regex]::Match($sums, '\A(?<hash>[0-9a-fA-F]{64}) [ *](?<file>[^\n]+)\n?\z')
-    if (-not $checksum.Success -or $checksum.Groups['file'].Value -cne $release.archive -or
-        $checksum.Groups['hash'].Value -ne $release.sha256) {
-        throw 'SHA256SUMS does not identify the same release ZIP and checksum as release.json.'
-    }
-    return $release
-}
-
 function Read-Manifest {
     try {
         $manifest = Read-Text ((Get-ArchiveEntry 'home-components.json').Open()) | ConvertFrom-Json
@@ -192,7 +52,8 @@ function Read-Manifest {
     }
     $ids = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $targets = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    foreach ($component in $manifest.components) {
+    $rows = @($manifest.components) + @(Read-QualityComponents)
+    foreach ($component in $rows) {
         if ($component.id -isnot [string] -or $component.id -notmatch '\A[a-zA-Z][a-zA-Z0-9_-]*\z' -or
             -not $ids.Add($component.id) -or $component.target -isnot [string] -or
             -not (Test-RelativePath $component.target) -or -not $targets.Add($component.target) -or
@@ -219,15 +80,15 @@ function Read-Manifest {
             }
         }
     }
-    $local = @($manifest.components | Where-Object { $_.mode -ceq 'local' })
-    $versionEntry = @($manifest.components | Where-Object { $_.target -ceq 'VERSION.md' })
+    $local = @($rows | Where-Object { $_.mode -ceq 'local' })
+    $versionEntry = @($rows | Where-Object { $_.target -ceq 'VERSION.md' })
     if ($local.Count -ne 1 -or $local[0].target -cne 'LOCAL.md' -or
         $versionEntry.Count -ne 1 -or $versionEntry[0].mode -cne 'exact' -or
         $versionEntry[0].sources.en -cne 'VERSION.md' -or $versionEntry[0].sources.ru -cne 'VERSION.md' -or
         -not $targets.Contains('00_OCMI_Sync/personal/AGENTS.md')) {
         throw 'The release component manifest lacks a required home binding.'
     }
-    return $manifest.components
+    return $rows
 }
 
 function Get-RequiredFile($id, [string] $path) {
@@ -496,6 +357,20 @@ function Test-Component($component, [string] $language) {
 }
 
 try {
+    $helperPath = Join-Path $PSScriptRoot 'OcmiDelivery.ps1'
+    $libraryStream = [IO.File]::OpenRead($helperPath)
+    try {
+        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne '0BE59D81DF7357035400CD99382FCD49E3F763C99565C04FB4C5C674894D271E') {
+            throw 'The release delivery helper differs from the expected implementation.'
+        }
+        . $helperPath
+    } finally { $libraryStream.Dispose() }
+} catch {
+    Add-Component 'delivery' $Delivery 'unverified' $_.Exception.Message
+    Complete-Check
+}
+
+try {
     $HomePath = Get-AbsolutePath $HomePath
     if ((Get-PathKind $HomePath) -ne 'directory') {
         throw 'Home must be an existing readable directory without redirects.'
@@ -505,61 +380,19 @@ try {
     Complete-Check
 }
 
-$archiveStream = $null
 $zip = $null
 try {
-    $deliveryCheck = 'Delivery must be an absolute existing readable directory without redirects.'
-    $Delivery = Get-AbsolutePath $Delivery
-    if ((Get-PathKind $Delivery) -ne 'directory') {
-        throw $deliveryCheck
-    }
-    $deliveryCheck = 'release.json, SHA256SUMS and the declared ZIP must identify the same delivery.'
-    try {
-        $release = Read-Delivery
-    } catch {
-        $deliveryCheck = $_.Exception.Message
-        throw
-    }
-    $deliveryCheck = 'The ZIP is unreadable or its SHA-256 differs from the release identity.'
-    $archiveStream = [IO.File]::OpenRead((Join-Path $Delivery $release.archive))
-    if ((Get-StreamHash $archiveStream) -ne $release.sha256) {
-        throw $deliveryCheck
-    }
-    $deliveryCheck = 'The ZIP has unreadable or ambiguous entries.'
-    $archiveStream.Position = 0
-    Add-Type -AssemblyName System.IO.Compression
-    $zip = [IO.Compression.ZipArchive]::new($archiveStream, [IO.Compression.ZipArchiveMode]::Read, $true)
-    $entries = [Collections.Generic.Dictionary[string, IO.Compression.ZipArchiveEntry]]::new([StringComparer]::OrdinalIgnoreCase)
-    foreach ($entry in $zip.Entries) {
-        if ($entries.ContainsKey($entry.FullName)) {
-            throw $deliveryCheck
-        }
-        $entries.Add($entry.FullName, $entry)
-    }
-    $deliveryCheck = 'VERSION.md in the ZIP does not establish the selected release version.'
-    $versionText = Read-Text ((Get-ArchiveEntry 'VERSION.md').Open())
-    $versionLines = [regex]::Matches($versionText, '(?m)^(?<version>[0-9]+\.[0-9]+\.[0-9]+)(?:[ \t].*)?$')
-    if ($versionLines.Count -ne 1 -or $versionLines[0].Groups['version'].Value -cne $release.version) {
-        throw $deliveryCheck
-    }
-    $deliveryCheck = 'The running verifier is unreadable or differs from the verifier in the ZIP.'
-    $verifierStream = (Get-ArchiveEntry 'tools/Test-OcmiHome.ps1').Open()
-    try {
-        if ((Get-FileDigest $PSCommandPath) -ne (Get-StreamHash $verifierStream)) {
-            throw $deliveryCheck
-        }
-    } finally {
-        $verifierStream.Dispose()
-    }
-    $deliveryCheck = 'The release component manifest is absent, unreadable or invalid.'
+    $package = Open-OcmiDelivery $Delivery $PSCommandPath
+    $zip = $package.zip
+    $release = $package.release
+    $entries = $package.entries
     $manifest = @(Read-Manifest)
     $version = $release.version
     $sourceCommit = $release.sourceCommit
     Add-Component 'delivery' (Join-Path $Delivery $release.archive) 'verified' 'ZIP, version, release metadata and running verifier agree.'
 } catch {
     if ($zip) { $zip.Dispose() }
-    if ($archiveStream) { $archiveStream.Dispose() }
-    Add-Component 'delivery' $Delivery 'unverified' $deliveryCheck
+    Add-Component 'delivery' $Delivery 'unverified' $_.Exception.Message
     Complete-Check
 }
 
@@ -672,7 +505,6 @@ try {
     Add-Component 'home' $HomePath 'unverified' 'The home checks could not be completed.'
 } finally {
     $zip.Dispose()
-    $archiveStream.Dispose()
 }
 
 Complete-Check

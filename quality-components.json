@@ -1,0 +1,182 @@
+[
+  {
+    "id": "shared-readme-md",
+    "target": "skills/README.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/README.md",
+      "ru": "locales/ru/skills/README.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-writing-skill-md",
+    "target": "skills/ocmi-writing/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-writing/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-writing/SKILL.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-text-file-clean-skill-md",
+    "target": "skills/ocmi-text-file-clean/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-text-file-clean/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-text-file-clean/SKILL.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-code-review-skill-md",
+    "target": "skills/ocmi-code-review/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-code-review/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-code-review/SKILL.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-docs-skill-md",
+    "target": "skills/ocmi-docs/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-docs/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-docs/SKILL.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-canvas-design-skill-md",
+    "target": "skills/ocmi-canvas-design/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-canvas-design/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-canvas-design/SKILL.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-frontend-design-skill-md",
+    "target": "skills/ocmi-frontend-design/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-frontend-design/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-frontend-design/SKILL.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-impeccable-skill-md",
+    "target": "skills/ocmi-impeccable/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-impeccable/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-impeccable/SKILL.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-browser-check-skill-md",
+    "target": "skills/ocmi-browser-check/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-browser-check/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-browser-check/SKILL.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-data-check-skill-md",
+    "target": "skills/ocmi-data-check/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-data-check/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-data-check/SKILL.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-watermarks-skill-md",
+    "target": "skills/ocmi-watermarks/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-watermarks/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-watermarks/SKILL.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-localization-skill-md",
+    "target": "skills/ocmi-localization/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-localization/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-localization/SKILL.md"
+    }
+  },
+  {
+    "id": "shared-ocmi-text-file-clean-license-upstream",
+    "target": "skills/ocmi-text-file-clean/LICENSE.upstream",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-text-file-clean/LICENSE.upstream",
+      "ru": "skills/ocmi-text-file-clean/LICENSE.upstream"
+    }
+  },
+  {
+    "id": "shared-ocmi-text-file-clean-scripts-clean-prose-py",
+    "target": "skills/ocmi-text-file-clean/scripts/clean_prose.py",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-text-file-clean/scripts/clean_prose.py",
+      "ru": "skills/ocmi-text-file-clean/scripts/clean_prose.py"
+    }
+  },
+  {
+    "id": "shared-ocmi-text-file-clean-scripts-text-unicode-py",
+    "target": "skills/ocmi-text-file-clean/scripts/text_unicode.py",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-text-file-clean/scripts/text_unicode.py",
+      "ru": "skills/ocmi-text-file-clean/scripts/text_unicode.py"
+    }
+  },
+  {
+    "id": "shared-ocmi-watermarks-license-upstream",
+    "target": "skills/ocmi-watermarks/LICENSE.upstream",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-watermarks/LICENSE.upstream",
+      "ru": "skills/ocmi-watermarks/LICENSE.upstream"
+    }
+  },
+  {
+    "id": "shared-ocmi-watermarks-scripts-clean-artifact-py",
+    "target": "skills/ocmi-watermarks/scripts/clean_artifact.py",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-watermarks/scripts/clean_artifact.py",
+      "ru": "skills/ocmi-watermarks/scripts/clean_artifact.py"
+    }
+  },
+  {
+    "id": "shared-ocmi-watermarks-scripts-png-metadata-py",
+    "target": "skills/ocmi-watermarks/scripts/png_metadata.py",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-watermarks/scripts/png_metadata.py",
+      "ru": "skills/ocmi-watermarks/scripts/png_metadata.py"
+    }
+  }
+]

@@ -55,7 +55,7 @@ After a verified move, establish one active continuation in PLAN and STATE, carr
 
 When only part of a broader topic becomes a project, create the project in `10-projects/`, record the relevant decisions and copy the relevant materials with a reference to the original discussion. Keep the broader topic in place. Moving a project outside `personal/` or sharing it externally requires a separate assignment.
 
-Skills are optional aids for a demonstrated task need. Select relevant skill sources explicitly; these plain files neither install skills nor make arbitrary skill folders discoverable.
+Choose the applicable workflow for the deliverable using the shared catalog named by the current entry. Project-local skills stay with the project. The client discovers native skills and plugins through its own configuration.
 
 ## Plugin results
 
@@ -71,4 +71,4 @@ Prompt with a ready bundle — `Read AGENTS.md, .ocmi/memory/STATE.md, and [PLAN
 
 Prompt when blocked — `Read AGENTS.md, .ocmi/memory/STATE.md, and [PLAN reference]. Recover context for [bundle ID and outcome] and identify what can proceed while [specific blocker] remains open.`
 
-Canonical project storage is AGENTS.md + .ocmi/memory/ + .ocmi/skills/. STATE is the current continuation; PLAN is the one queue or an entry to its authoritative tracker. Optional topic templates are prompts for useful content, not a requirement to instantiate empty ledgers. Adopt old active routes preserving history, references, accepted decisions, WIP and STOP; update active links into .ocmi. Home instructions/, optional shared skills/ and portable 00_OCMI_Sync stay separate; machine binding lives at home root LOCAL.md.
+Project storage is `AGENTS.md`, `.ocmi/memory/` and optional `.ocmi/skills/`. The verified release maintains the common section of `AGENTS.md` and `.ocmi/system/`. STATE is the current continuation; PLAN is the one queue or an entry to its authoritative tracker. Adopt earlier routes preserving history, references, decisions, WIP and STOP. Home `instructions/`, shared `skills/` and portable `00_OCMI_Sync` stay separate; machine binding lives in home `LOCAL.md`.

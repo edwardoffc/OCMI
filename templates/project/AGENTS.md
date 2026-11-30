@@ -1,6 +1,6 @@
 # Project guide
 
-<!-- Add the project's purpose and constraints. -->
+Apply the local project rules and continuation recorded in this entry. The release maintains the common project instructions.
 
 ## Plan and continue
 
@@ -20,7 +20,7 @@ Task owners run relevant checks. The main agent reviews and integrates their wor
 
 Keep agent knowledge in AGENTS.md, source and relevant `.ocmi/memory/` topics. Keep reusable project skills in `.ocmi/skills/`. Add direct links for useful optional files when present. PLAN may point to the authoritative external tracker. For a separate adoption, reconcile existing decisions, WIP and STOP, preserve old records and update active links.
 
-Maintain the root README and relevant human docs when behavior changes. Use an available skill suited to the deliverable and apply the same quality checks directly when no skill fits. Write for the audience using verified facts and approved voice samples when available. Label AI assistance only on explicit request. Follow local conventions and use the project design system and render checks when relevant. Keep secrets out of records and verify repository visibility before committing sensitive notes. Keep private data out of published material. Follow actual plugin permissions and placement approvals. Use the plugin's own workflow and record verified outcomes and report references in the existing memory.
+Maintain the root README and relevant human docs when behavior changes. Choose the relevant [shared skills](.ocmi/system/skills/README.md) by deliverable and carry out their applicable file checks before handing off. Use local conventions, approved voice samples and the project design system where relevant. Label AI assistance only on explicit request. Keep secrets out of records and private data out of published material. Follow applicable plugin permissions and record verified outcomes in the existing memory.
 
 ## Close the assignment
 
