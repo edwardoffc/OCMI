@@ -12,6 +12,8 @@ Keep the agreed endpoint through checks and in-scope fixes in the same chat. Pau
 
 Use dependencies to identify work that can run in parallel. Follow the [execution procedure](.ocmi/system/agent-memory.md#executing-and-verifying-work) for helpers with separate write paths and clear owners. The main agent checks affected behavior on the integrated result against acceptance criteria.
 
+For an update to OCMI itself, use the [update skill](.ocmi/system/skills/ocmi-update/SKILL.md).
+
 ## Project records
 
 Keep knowledge in AGENTS.md, source and relevant `.ocmi/memory/` topics and local skills in `.ocmi/skills/`. Choose [shared skills](.ocmi/system/skills/README.md) by deliverable and run applicable file checks before delivery. Follow local conventions, approved voice samples and the design system as applicable. Label AI assistance only on explicit request. Update the README and human docs when behavior changes. Follow tool and plugin permissions and record verified outcomes in existing memory. Keep secrets out of records and private data out of publications.

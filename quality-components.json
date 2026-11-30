@@ -10,6 +10,16 @@
     }
   },
   {
+    "id": "shared-ocmi-update-skill-md",
+    "target": "skills/ocmi-update/SKILL.md",
+    "mode": "exact",
+    "when": "base",
+    "sources": {
+      "en": "skills/ocmi-update/SKILL.md",
+      "ru": "locales/ru/skills/ocmi-update/SKILL.md"
+    }
+  },
+  {
     "id": "shared-ocmi-writing-skill-md",
     "target": "skills/ocmi-writing/SKILL.md",
     "mode": "exact",

@@ -10,6 +10,8 @@ Read the selected release's bootstrap and external `release.json` and `SHA256SUM
 
 Extract safe relative paths into task-owned staging outside the home. Expect the packaged verifier `tools/Test-OcmiHome.ps1`. Reject traversal, unexpected executables and links escaping staging. Retain the verified ZIP, metadata, checksums, useful templates and recovery evidence outside the home at an approved location. Record that location and verified release identity in root `LOCAL.md` for future project adoption.
 
+For an OCMI update, open `skills/ocmi-update/SKILL.md` (English) or `locales/ru/skills/ocmi-update/SKILL.md` (Russian) in this verified delivery. This also starts the update when the installed OCMI predates the skill.
+
 ## Select home, language and exact copies
 
 Use the user's exact absolute home and English or Russian selection; ask only if missing. Inspect that destination including hidden files and link/reparse targets, without scanning neighboring stores. For a nonempty home, classify exact paths as preserve/migrate/remove and show proposed changes and real conflicts. Current authorization for that selected home permits routine nonconflicting writes and verified owned cleanup; it is not permission for new tool/profile placement or unrelated scopes. Resolve material conflicts under applicable authority.

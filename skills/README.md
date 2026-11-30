@@ -4,6 +4,7 @@ Select the workflows for the assigned deliverable. Apply each selected workflow 
 
 | Work | Workflow |
 | --- | --- |
+| Update OCMI in the selected home or projects | [OCMI update](ocmi-update/SKILL.md) |
 | Write or edit finished prose in a file | [Writing](ocmi-writing/SKILL.md), then [text-file cleanup](ocmi-text-file-clean/SKILL.md) before delivery |
 | Create or substantially revise documentation for people | [Documentation](ocmi-docs/SKILL.md), then writing and file cleanup |
 | Change or review code | [Code review](ocmi-code-review/SKILL.md) and the relevant project checks |
