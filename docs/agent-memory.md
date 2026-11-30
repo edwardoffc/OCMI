@@ -1,6 +1,6 @@
 # Agent memory guide
 
-Use plain files and keep each fact in one authoritative place. The project `AGENTS.md` is the direct entry: it states the project purpose and constraints and links to the current work and relevant topics. Do not add a mandatory index hop.
+Use plain files and keep each fact in one authoritative place. The project `AGENTS.md` states the purpose and constraints and links directly to current work and relevant topics. Consult the applicable section of this guide when the assignment calls for it.
 
 Treat about 200 lines in `AGENTS.md` as a review threshold, not a truncation limit. Keep human-facing guidance concise and maintain it when behavior changes; agents use topic memory as their technical working source. Preserve accepted decisions until an authorized superseding decision records the reason and scope. A proposal alone does not supersede an accepted decision.
 
@@ -19,7 +19,7 @@ Root README.md is the short human entry; docs/ holds compact human guidance for 
 - `CODEMAP.md`: concise component and entry-point orientation, important contracts, and relevant tests or commands. Verify locations against current source.
 - `topics/`: optional focused knowledge files only when a topic warrants one; link each directly from the project entry.
 
-Small projects can begin with only the project entry and current work. Add topic files when they contain useful information. During continuation, read the entry, current work, and relevant topics; do not load every topic or archive by default. Update durable records after meaningful changes, not after each command. Keep detailed logs and history in their appropriate retained locations and link them when needed.
+Small projects can begin with only the project entry and current work. Link useful optional files directly from the entry as they are added. During continuation, read the entry, current work and relevant topics. Keep detailed logs and history at their retained locations. Update durable records after meaningful changes. During a separately assigned adoption, reconcile existing decisions, WIP and STOP, preserve the original records and update the active links.
 
 ## Planning and task bundles
 
@@ -27,11 +27,17 @@ Keep one PLAN for starting, resuming, or revising a project. Record goals, scope
 
 On entering the active block, arrange its task bundles in the order their outcomes are needed. A **task bundle** combines related tasks into one integrated, verifiable outcome and is the normal assignment. An explicitly selected standalone task is also valid. When a bundle would require keeping too many separate decisions, changes, or verification results in one chat, split it at outcomes that can be accepted independently. Size bundles by context, scope, and risk. A long required check can belong to the same bundle. Each **task** has one independently verifiable result and can include a checklist of implementation steps.
 
-Detail the nearest bundles first. Give each a stable ID, outcome, status, and acceptance for the integrated result. Give each near-term task a stable ID, expected result, status, observable acceptance, and relevant dependencies. Apply project-wide quality requirements as well. Record significant dependencies and opportunities to work in parallel. Parallel tasks need independent, nonconflicting paths, isolated or explicitly owned resources, and enough capacity. The main agent integrates the results and runs the required checks. Keep one exact next ready bundle in PLAN or record the specific blocker. Record the chosen assignment, endpoint, authority, WIP, and pending checks in STATE.
+Detail the nearest bundles first. Give each a stable ID, outcome, status, and acceptance for the integrated result. Give each near-term task a stable ID, expected result, status, observable acceptance, and relevant dependencies. Apply project-wide quality requirements. Record significant dependencies and opportunities to work in parallel. Keep one exact next ready bundle in PLAN or record the specific blocker. Record the chosen assignment, endpoint, authority, WIP, and pending checks in STATE.
 
 Use `BLOCK-001`, `BUNDLE-001` and `TASK-001` as the formats for new block, bundle and task IDs, with titles that describe their results. Keep IDs unique and stable within the project. Record ordering, membership and dependencies in PLAN. Preserve existing IDs and references as the plan adopts this convention.
 
 Plan checks where evidence can confirm a result or change the next action. For a meaningful check, record what to prove, how to check it, and what follows. Continue in the same chat through intermediate checks and fixes within the agreed endpoint and authority. Pause dependent work at an agreed stopping point or STOP, at an applicable limit, or when an owner decision or required approval is pending. A newly added check leaves the agreed stopping point in place. Record the reason, what remains open, and where to resume in STATE.
+
+## Executing and verifying work
+
+Use dependencies to decide which tasks can run in parallel. Give suitable helpers bounded results, separate write paths and isolated or explicitly owned resources within available capacity. Check which model and reasoning effort pairs are supported and specify both where possible. Minimize expected cost through acceptance, including retries. Use lighter pairs for narrow work and stronger pairs for demonstrated complexity or risk. If a pair is unavailable, choose a supported pair or keep the work with the main agent. Distinguish requested settings from verified model and usage telemetry.
+
+Task owners run applicable checks. The main agent reviews and integrates their work, then checks affected behavior on the integrated result against acceptance criteria. Reuse evidence that still applies and seek independent review for a specific risk.
 
 ## Continuing an active assignment
 

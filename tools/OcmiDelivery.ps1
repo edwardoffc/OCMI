@@ -190,3 +190,30 @@ function Read-QualityComponents {
         $row
     }
 }
+
+function Test-ComponentPath($path) {
+    return $path -is [string] -and (Test-RelativePath $path)
+}
+
+function Register-Component($row, $ids, $targets, [string] $idPattern) {
+    return $row.id -is [string] -and $row.id -match $idPattern -and $ids.Add($row.id) -and
+        (Test-ComponentPath $row.target) -and $targets.Add($row.target)
+}
+
+function Assert-ComponentSources($row, [string] $invalidPathMessage) {
+    foreach ($language in @('en', 'ru')) {
+        $source = $row.sources.$language
+        if ($invalidPathMessage -and -not (Test-ComponentPath $source)) { throw $invalidPathMessage }
+        $null = Get-ArchiveEntry $source
+    }
+}
+
+function Assert-ComponentTargets($targets, [string] $collisionMessage) {
+    foreach ($target in $targets) {
+        $ancestor = $target
+        while ($ancestor.Contains('/')) {
+            $ancestor = $ancestor.Substring(0, $ancestor.LastIndexOf('/'))
+            if ($targets.Contains($ancestor)) { throw $collisionMessage }
+        }
+    }
+}

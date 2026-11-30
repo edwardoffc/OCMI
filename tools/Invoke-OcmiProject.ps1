@@ -58,27 +58,15 @@ function Read-ProjectManifest {
     $ids = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $targets = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($row in $rows) {
-        if ($row.id -isnot [string] -or $row.id -notmatch '^[a-z][a-z0-9_-]*$' -or -not $ids.Add($row.id) -or
-            $row.target -isnot [string] -or -not (Test-RelativePath $row.target) -or -not $targets.Add($row.target) -or
+        if (-not (Register-Component $row $ids $targets '^[a-z][a-z0-9_-]*$') -or
             $row.target -eq $receiptTarget -or $row.target -like "$receiptTarget/*" -or
             ($row.target -ceq 'AGENTS.md' -and $row.mode -cne 'managed') -or
             ($row.target -cne 'AGENTS.md' -and ($row.mode -cne 'exact' -or $row.target -cnotlike '.ocmi/system/*'))) {
             throw 'Invalid, duplicate or out-of-scope project component.'
         }
-        foreach ($lang in @('en', 'ru')) {
-            if ($row.sources.$lang -isnot [string] -or -not (Test-RelativePath $row.sources.$lang)) {
-                throw 'Invalid project component source.'
-            }
-            $null = Get-ArchiveEntry $row.sources.$lang
-        }
+        Assert-ComponentSources $row 'Invalid project component source.'
     }
-    foreach ($row in $rows) {
-        $parent = $row.target
-        while ($parent.Contains('/')) {
-            $parent = $parent.Substring(0, $parent.LastIndexOf('/'))
-            if ($targets.Contains($parent)) { throw 'Project component file/directory collision.' }
-        }
-    }
+    Assert-ComponentTargets $targets 'Project component file/directory collision.'
     $versionRow = @($rows | Where-Object { $_.target -ceq '.ocmi/system/VERSION.md' })
     if (-not $targets.Contains('AGENTS.md') -or $versionRow.Count -ne 1 -or
         $versionRow[0].sources.en -cne 'VERSION.md' -or $versionRow[0].sources.ru -cne 'VERSION.md') {
@@ -139,22 +127,24 @@ function Get-ManagedEntry([byte[]] $template, [byte[]] $original, [string] $prev
     return [pscustomobject]@{ bytes = $encoding.GetBytes($bom + $body); digest = Get-Digest $encoding.GetBytes($block) }
 }
 
-function Add-Expected($id, [string] $target, $before, [byte[]] $after) {
-    $path = Join-Path $ProjectPath $target
+function Get-ExpectedFile($id, [string] $target, $before, [byte[]] $after) {
     $beforeHash = $null
     if ($null -ne $before) { $beforeHash = Get-Digest $before }
-    $afterHash = Get-Digest $after
-    if ($beforeHash -eq $afterHash) {
-        Add-Result $id $path 'verified' 'Matches the selected release or recorded continuation.'
+    return [pscustomobject]@{
+        id = $id; path = Join-Path $ProjectPath $target; target = $target; before = $before; beforeHash = $beforeHash
+        after = $after; afterHash = Get-Digest $after
+    }
+}
+
+function Add-Expected($item) {
+    if ($item.beforeHash -eq $item.afterHash) {
+        Add-Result $item.id $item.path 'verified' 'Matches the selected release or recorded continuation.'
         return
     }
     $status = 'stale'
-    if ($null -eq $before) { $status = 'missing' }
-    Add-Result $id $path $status 'Update required.'
-    $changes.Add([pscustomobject]@{
-        id = $id; path = $path; target = $target; before = $before; beforeHash = $beforeHash
-        after = $after; afterHash = $afterHash
-    })
+    if ($null -eq $item.before) { $status = 'missing' }
+    Add-Result $item.id $item.path $status 'Update required.'
+    $changes.Add($item)
 }
 
 function Read-Receipt([byte[]] $bytes) {
@@ -218,10 +208,11 @@ function Test-Continuation {
         $bytes = Read-EntryBytes ($prefix + 'templates/project/' + $name)
         $target = '.ocmi/memory/' + $name
         $before = Read-ProjectFile (Join-Path $ProjectPath $target)
-        if ($null -ne $before -and (Get-Digest $before) -ne (Get-Digest $bytes)) {
+        $item = Get-ExpectedFile $name $target $before $bytes
+        if ($null -ne $before -and $item.beforeHash -ne $item.afterHash) {
             throw "An interrupted initial continuation changed at $target."
         }
-        Add-Expected $name $target $before $bytes
+        Add-Expected $item
     }
 }
 
@@ -252,20 +243,20 @@ function Inspect-Project {
             $after = Read-EntryBytes $row.sources.$Language
             $previousHash = $null
             if ($receipt) { $previousHash = $receipt.hashes.$target }
-            if ($row.mode -ceq 'managed') {
+            $managed = $row.mode -ceq 'managed'
+            if ($managed) {
                 $entry = Get-ManagedEntry $after $before $previousHash
                 $hashes[$target] = $entry.digest
                 $after = $entry.bytes
-            } else {
-                $hashes[$target] = Get-Digest $after
-                if ($null -ne $before) {
-                    $currentHash = Get-Digest $before
-                    if ($currentHash -ne $hashes[$target] -and $currentHash -ne $previousHash) {
-                        throw 'File differs from both installed and target release. Reconcile the local bytes.'
-                    }
+            }
+            $item = Get-ExpectedFile $row.id $target $before $after
+            if (-not $managed) {
+                $hashes[$target] = $item.afterHash
+                if ($null -ne $before -and $item.beforeHash -ne $item.afterHash -and $item.beforeHash -ne $previousHash) {
+                    throw 'File differs from both installed and target release. Reconcile the local bytes.'
                 }
             }
-            Add-Expected $row.id $target $before $after
+            Add-Expected $item
         } catch { Add-Result $row.id $path 'conflict' $_.Exception.Message }
     }
     if ($report.status -contains 'conflict') { return }
@@ -275,7 +266,7 @@ function Inspect-Project {
         archiveSHA256 = $package.release.sha256; hashes = $hashes
     }
     $bytes = $encoding.GetBytes((ConvertTo-Json $record -Depth 5) + "`n")
-    Add-Expected 'installation' $receiptTarget $receiptBytes $bytes
+    Add-Expected (Get-ExpectedFile 'installation' $receiptTarget $receiptBytes $bytes)
 }
 
 function Get-CurrentDigest([string] $path) {
@@ -400,7 +391,7 @@ try {
     $helperPath = Join-Path $PSScriptRoot 'OcmiDelivery.ps1'
     $libraryStream = [IO.File]::OpenRead($helperPath)
     try {
-        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne '0BE59D81DF7357035400CD99382FCD49E3F763C99565C04FB4C5C674894D271E') {
+        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne 'E21E9F5EB341DB3B7ADBD581C2FD634BF78936C07A0D365AF82FC4514C0D7A18') {
             throw 'The release delivery helper differs from the expected implementation.'
         }
         . $helperPath

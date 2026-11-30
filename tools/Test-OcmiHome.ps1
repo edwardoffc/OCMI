@@ -54,13 +54,10 @@ function Read-Manifest {
     $targets = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $rows = @($manifest.components) + @(Read-QualityComponents)
     foreach ($component in $rows) {
-        if ($component.id -isnot [string] -or $component.id -notmatch '\A[a-zA-Z][a-zA-Z0-9_-]*\z' -or
-            -not $ids.Add($component.id) -or $component.target -isnot [string] -or
-            -not (Test-RelativePath $component.target) -or -not $targets.Add($component.target) -or
+        if (-not (Register-Component $component $ids $targets '\A[a-zA-Z][a-zA-Z0-9_-]*\z') -or
             $component.mode -cnotin @('exact', 'managed', 'readme', 'local', 'state') -or
             $component.when -cnotin @('base', 'personal') -or
-            $component.sources.en -isnot [string] -or $component.sources.ru -isnot [string] -or
-            -not (Test-RelativePath $component.sources.en) -or -not (Test-RelativePath $component.sources.ru)) {
+            -not (Test-ComponentPath $component.sources.en) -or -not (Test-ComponentPath $component.sources.ru)) {
             throw 'The release component manifest contains an invalid or duplicate component.'
         }
         $isPersonalEntry = $component.target -ceq '00_OCMI_Sync/personal/AGENTS.md'
@@ -68,18 +65,9 @@ function Read-Manifest {
             ($component.target -like '00_OCMI_Sync/personal/*' -and -not $isPersonalEntry)) {
             throw 'The release component manifest exceeds the personal entry scope.'
         }
-        $null = Get-ArchiveEntry $component.sources.en
-        $null = Get-ArchiveEntry $component.sources.ru
+        Assert-ComponentSources $component
     }
-    foreach ($target in $targets) {
-        $ancestor = $target
-        while ($ancestor.Contains('/')) {
-            $ancestor = $ancestor.Substring(0, $ancestor.LastIndexOf('/'))
-            if ($targets.Contains($ancestor)) {
-                throw 'The release component manifest assigns a file and directory to the same path.'
-            }
-        }
-    }
+    Assert-ComponentTargets $targets 'The release component manifest assigns a file and directory to the same path.'
     $local = @($rows | Where-Object { $_.mode -ceq 'local' })
     $versionEntry = @($rows | Where-Object { $_.target -ceq 'VERSION.md' })
     if ($local.Count -ne 1 -or $local[0].target -cne 'LOCAL.md' -or
@@ -360,7 +348,7 @@ try {
     $helperPath = Join-Path $PSScriptRoot 'OcmiDelivery.ps1'
     $libraryStream = [IO.File]::OpenRead($helperPath)
     try {
-        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne '0BE59D81DF7357035400CD99382FCD49E3F763C99565C04FB4C5C674894D271E') {
+        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne 'E21E9F5EB341DB3B7ADBD581C2FD634BF78936C07A0D365AF82FC4514C0D7A18') {
             throw 'The release delivery helper differs from the expected implementation.'
         }
         . $helperPath

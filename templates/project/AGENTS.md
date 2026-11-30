@@ -1,27 +1,21 @@
 # Project guide
 
-Apply the local project rules and continuation recorded in this entry. The release maintains the common project instructions.
+Apply the local rules in this entry. Read [STATE](.ocmi/memory/STATE.md) for the assignment, WIP, STOP, owners, pending checks and next step, then the relevant part of the single [PLAN](.ocmi/memory/PLAN.md).
 
 ## Plan and continue
 
-Read [STATE](.ocmi/memory/STATE.md) for the active assignment, WIP, STOP, owners, pending checks and next action. Read the relevant part of the single [PLAN](.ocmi/memory/PLAN.md) for project scope and ordered blocks. Within a block, each task bundle delivers one integrated, checkable result. Individual tasks have their own verifiable outcomes. Detail the active block's nearest bundles and dependencies first. Keep the exact next ready bundle or its blocker in PLAN.
+On a continuation request, resume authorized work first. If none is active, start the next ready bundle within scope and authority. In a fresh chat without that request, recover context and propose the next step. Keep one verifiable result per bundle and the exact next bundle or blocker in PLAN. Use the guide for [planning](.ocmi/system/agent-memory.md#planning-and-task-bundles) or [recovery](.ocmi/system/agent-memory.md#continuing-an-active-assignment) when needed.
 
-“Complete the next task bundle according to PLAN” resumes a still-authorized active assignment first. Otherwise start the unambiguous next ready bundle within the current scope and authority. In a fresh chat without a continuation request, recover context and propose the next step.
-
-Work through checks and in-scope fixes in the same chat to complete the agreed assignment. For a bundle, verify that the integrated result meets its acceptance criteria. Pause dependent work at an explicitly agreed stop, STOP, an applicable limit, or when a material owner decision or new authority is required. Record the reason and where to resume in STATE.
+Keep the agreed endpoint through checks and in-scope fixes in the same chat. Pause affected work at an agreed stop, STOP, a limit or a needed owner decision or authorization. Record the reason and resumption in STATE.
 
 ## Execute and verify
 
-Use dependencies to decide which tasks can run in parallel. Give suitable helpers bounded outcomes, distinct write paths and clear resource ownership within available capacity. Check the available model and reasoning-effort pairs and specify both where supported. Choose the lowest expected cost through acceptance, including retries. Use lighter pairs for narrow work and stronger pairs for concrete complexity or risk. If a pair is unavailable, choose a supported one or keep the work with the main agent. Distinguish the requested pair from verified model and usage telemetry.
-
-Task owners run relevant checks. The main agent reviews and integrates their work, then checks affected behavior on the integrated result. Reuse evidence that still applies and seek independent review for a specific risk.
+Use dependencies to identify work that can run in parallel. Follow the [execution procedure](.ocmi/system/agent-memory.md#executing-and-verifying-work) for helpers with separate write paths and clear owners. The main agent checks affected behavior on the integrated result against acceptance criteria.
 
 ## Project records
 
-Keep agent knowledge in AGENTS.md, source and relevant `.ocmi/memory/` topics. Keep reusable project skills in `.ocmi/skills/`. Add direct links for useful optional files when present. PLAN may point to the authoritative external tracker. For a separate adoption, reconcile existing decisions, WIP and STOP, preserve old records and update active links.
-
-Maintain the root README and relevant human docs when behavior changes. Choose the relevant [shared skills](.ocmi/system/skills/README.md) by deliverable and carry out their applicable file checks before handing off. Use local conventions, approved voice samples and the project design system where relevant. Label AI assistance only on explicit request. Keep secrets out of records and private data out of published material. Follow applicable plugin permissions and record verified outcomes in the existing memory.
+Keep knowledge in AGENTS.md, source and relevant `.ocmi/memory/` topics and local skills in `.ocmi/skills/`. Choose [shared skills](.ocmi/system/skills/README.md) by deliverable and run applicable file checks before delivery. Follow local conventions, approved voice samples and the design system as applicable. Label AI assistance only on explicit request. Update the README and human docs when behavior changes. Follow tool and plugin permissions and record verified outcomes in existing memory. Keep secrets out of records and private data out of publications.
 
 ## Close the assignment
 
-Record the accepted result, checks, decisions and next action. Settle active work or record its owners and status. Once the integrated result is verified and recorded, offer a fresh chat once in the final response. Name what closed and the key check, then give a short prompt naming AGENTS.md, STATE and the exact next ready bundle in PLAN. If blocked, state the specific condition and give a context recovery prompt. The user decides whether to change chats.
+Record the result, checks, decisions, remaining work or STOP and next step. Close operations or record owners and status. Once verified and recorded, name the completed work and key check, then offer a fresh chat once with a short [handoff prompt](.ocmi/system/agent-memory.md#after-a-completed-assignment). Name AGENTS.md, STATE and the exact next PLAN bundle or the blocker for context recovery. The user decides whether to switch.

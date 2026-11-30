@@ -32,6 +32,15 @@
       }
     },
     {
+      "id": "project-memory-guide",
+      "target": ".ocmi/system/agent-memory.md",
+      "mode": "exact",
+      "sources": {
+        "en": "docs/agent-memory.md",
+        "ru": "locales/ru/docs/agent-memory.md"
+      }
+    },
+    {
       "id": "search-first-skill",
       "target": ".ocmi/system/skills/ocmi-search-first/SKILL.md",
       "mode": "exact",
