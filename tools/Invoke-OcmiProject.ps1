@@ -59,6 +59,7 @@ function Read-ProjectManifest {
     $targets = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($row in $rows) {
         if (-not (Register-Component $row $ids $targets '^[a-z][a-z0-9_-]*$') -or
+            $row.id -eq 'project-version-label' -or
             $row.target -eq $receiptTarget -or $row.target -like "$receiptTarget/*" -or
             ($row.target -ceq 'AGENTS.md' -and $row.mode -cne 'managed') -or
             ($row.target -cne 'AGENTS.md' -and ($row.mode -cne 'exact' -or $row.target -cnotlike '.ocmi/system/*'))) {
@@ -82,6 +83,19 @@ function Get-RelativeLink([string] $path) {
     return $link.Replace('(', '%28').Replace(')', '%29')
 }
 
+function Get-ManagedBlockEnd([string] $body) {
+    $openCount = [regex]::Matches($body, [regex]::Escape($openMarker)).Count
+    $closeCount = [regex]::Matches($body, [regex]::Escape($closeMarker)).Count
+    if ($openCount -eq 0 -and $closeCount -eq 0) { return 0 }
+    if ($openCount -ne 1 -or $closeCount -ne 1 -or
+        (-not $body.StartsWith("$openMarker`n", 'Ordinal') -and -not $body.StartsWith("$openMarker`r`n", 'Ordinal'))) {
+        throw 'The root entry has damaged, duplicate or displaced managed markers.'
+    }
+    $end = $body.IndexOf($closeMarker, [StringComparison]::Ordinal) + $closeMarker.Length
+    if ($body.Length -gt $end -and $body[$end] -notin @("`r", "`n")) { throw 'The closing marker must end its line.' }
+    return $end
+}
+
 function Get-ManagedEntry([byte[]] $template, [byte[]] $original, [string] $previousHash) {
     # Round-tripping strict UTF-8 preserves every original byte, including CRLF and the BOM.
     $common = $encoding.GetString($template).TrimStart([char]0xfeff).Replace("`r`n", "`n").TrimEnd("`r", "`n")
@@ -101,19 +115,12 @@ function Get-ManagedEntry([byte[]] $template, [byte[]] $original, [string] $prev
         $bom = $body.Substring(0, 1)
         $body = $body.Substring(1)
     }
-    $openCount = [regex]::Matches($body, [regex]::Escape($openMarker)).Count
-    $closeCount = [regex]::Matches($body, [regex]::Escape($closeMarker)).Count
-    if ($openCount -eq 0 -and $closeCount -eq 0) {
+    $end = Get-ManagedBlockEnd $body
+    if ($end -eq 0) {
         if ($previousHash) { throw 'The installed managed block is missing. Recover or reconcile the root entry.' }
         $body = $block + "`n`n" + $body
     } else {
-        if ($openCount -ne 1 -or $closeCount -ne 1 -or
-            (-not $body.StartsWith("$openMarker`n", 'Ordinal') -and -not $body.StartsWith("$openMarker`r`n", 'Ordinal'))) {
-            throw 'The root entry has damaged, duplicate or displaced managed markers.'
-        }
-        $end = $body.IndexOf($closeMarker, [StringComparison]::Ordinal) + $closeMarker.Length
         $existing = $body.Substring(0, $end)
-        if ($body.Length -gt $end -and $body[$end] -notin @("`r", "`n")) { throw 'The closing marker must end its line.' }
         $normalized = $existing.Replace("`r`n", "`n")
         if ($normalized -cne $block) {
             if (-not $previousHash -or (Get-Digest $encoding.GetBytes($normalized)) -ne $previousHash) {
@@ -125,6 +132,54 @@ function Get-ManagedEntry([byte[]] $template, [byte[]] $original, [string] $prev
         }
     }
     return [pscustomobject]@{ bytes = $encoding.GetBytes($bom + $body); digest = Get-Digest $encoding.GetBytes($block) }
+}
+
+function Test-ProjectVersionLabel([string] $path, [string] $releaseVersion) {
+    $bytes = Read-ProjectFile $path
+    if ($null -eq $bytes) { return }
+    $body = $encoding.GetString($bytes).TrimStart([char]0xfeff)
+    $end = Get-ManagedBlockEnd $body
+    if ($end -eq 0) { return }
+
+    $label = '(?:Installed OCMI version|OCMI version|Версия установленной ОКПИ|Версия ОКПИ)'
+    $version = '(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)'
+    $lineStart = '^ {0,3}(?:(?:[-+*]|[0-9]+[.)])[ \t]+)?'
+    $legacy = '(?:' + $lineStart + '|(?<=[.!?;])[ \t]+)' +
+        '(?:Файловый профиль — ОКПИ[ \t]+(?<version>' + $version + ')(?: по AGENTS PRIMARY)?\.' +
+        '|Номер файловой ОКПИ[ \t]+(?<version>' + $version + ');)(?=[ \t]|$)'
+    $versions = [Collections.Generic.List[string]]::new()
+    $ambiguous = $false
+    $fence = ''
+    foreach ($line in ($body.Substring($end) -split '\r\n|\n|\r')) {
+        if ($line -match '^ {0,3}(?<fence>`{3,}|~{3,})(?<rest>.*)$') {
+            $run = $Matches.fence
+            if (-not $fence) { $fence = $run }
+            elseif ($run.StartsWith($fence, 'Ordinal') -and [string]::IsNullOrWhiteSpace($Matches.rest)) { $fence = '' }
+            continue
+        }
+        if ($fence -or $line -match '^(?: {0,3}>| {4}|\t)') { continue }
+
+        if ($line -match ($lineStart + '(?<bold>\*\*|__)?' + $label +
+            '[ \t]*(?:\k<bold>:[ \t]*|:[ \t]*\k<bold>|:[ \t]*)(?<value>.*)$')) {
+            if ($Matches.value -match ('^[ \t]*(?<wrap>\*\*|__|`|)v?(?<version>' + $version + ')\k<wrap>\.?[ \t]*$')) {
+                $versions.Add($Matches.version)
+            } else { $ambiguous = $true }
+            continue
+        }
+        foreach ($match in [regex]::Matches($line, $legacy, 'IgnoreCase, CultureInvariant')) {
+            $versions.Add($match.Groups['version'].Value)
+        }
+    }
+
+    if ($ambiguous -or $versions.Count -gt 1) {
+        Add-Result 'project-version-label' $path 'conflict' 'The local installed OCMI version label is ambiguous.'
+    } elseif ($versions.Count -eq 0) {
+        Add-Result 'project-version-label' $path 'verified' 'No recognized local installed OCMI version label.'
+    } elseif ($versions[0] -ceq $releaseVersion) {
+        Add-Result 'project-version-label' $path 'verified' 'The local installed OCMI version label matches the selected release.'
+    } else {
+        Add-Result 'project-version-label' $path 'stale' "The local installed OCMI version label is $($versions[0]). Expected $releaseVersion."
+    }
 }
 
 function Get-ExpectedFile($id, [string] $target, $before, [byte[]] $after) {
@@ -435,6 +490,11 @@ try {
         }
         $target = $ProjectPath
         Inspect-Project
+    }
+    $stage = 'project-version-label'
+    $target = Join-Path $ProjectPath 'AGENTS.md'
+    if (-not ($report | Where-Object { $_.path -eq $target -and $_.status -eq 'conflict' })) {
+        Test-ProjectVersionLabel $target $package.release.version
     }
 } catch {
     Add-Result $stage $target 'unverified' $_.Exception.Message

@@ -1,6 +1,8 @@
 # Shared OCMI skills
 
-Select the workflows for the assigned deliverable. Apply each selected workflow at its relevant step. Use the project rules and the actual available tools.
+Choose workflows by deliverable and apply them at the relevant step using project rules and available tools. Check optional add-ons only for a matching outcome, such as product maps, user or technical scenarios, wireframes, interface copy, usability reviews or substantial design work. Use the shared workflows below for routine code work and keep any shared checks that apply.
+
+Look for enabled selections in `addons/<id>/selection.json` next to this catalog. Match the ID and `home` or `project` scope, then match the task to the summary in `versions/<generation>/addon.json`. Open only the matching `SKILL.md` under the verified `workflowPath` from the add-on report. Without a local delivery location, use `versions/<generation>/files/SKILL.md` within that same add-on. Require a generation of 64 lowercase hexadecimal characters and skip missing, invalid, redirected or known failing selections.
 
 | Work | Workflow |
 | --- | --- |
@@ -15,4 +17,4 @@ Select the workflows for the assigned deliverable. Apply each selected workflow 
 | Edit translation files | [Localization checks](ocmi-localization/SKILL.md) using the project's formats |
 | Find an existing implementation or diagnose a failed check | [Search first](ocmi-search-first/SKILL.md) or [CI triage](ocmi-ci-triage/SKILL.md) |
 
-Follow a specialist tool's available workflow when it fits. Record a check that could not run as unverified. Generated-file cleanup is separate from code review and applies to the named delivery files only.
+Use a specialist tool's workflow when it fits. Record checks you could not run as unverified. Run file cleanup separately from code review, only on named deliverables.

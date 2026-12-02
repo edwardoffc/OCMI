@@ -10,13 +10,29 @@ Read the selected release's bootstrap and external `release.json` and `SHA256SUM
 
 Extract safe relative paths into task-owned staging outside the home. Expect the packaged verifier `tools/Test-OcmiHome.ps1`. Reject traversal, unexpected executables and links escaping staging. Retain the verified ZIP, metadata, checksums, useful templates and recovery evidence outside the home at an approved location. Record that location and verified release identity in root `LOCAL.md` for future project adoption.
 
+## Check PowerShell 7 before writing
+
+Home setup and updates require PowerShell 7 to run add-on migration, even if no add-ons were selected. Run this check before creating, copying, editing, renaming or removing anything in the selected home. Project setup and updates and the add-on commands also use PowerShell 7. A standalone read-only home verification can go directly to [Verify and hand off](#verify-and-hand-off).
+
+```powershell
+$pwsh = Get-Command pwsh.exe -CommandType Application -ErrorAction SilentlyContinue |
+  Select-Object -First 1
+if (-not $pwsh) { throw 'PowerShell 7 (pwsh.exe) was not found.' }
+$ready = & $pwsh.Source -NoProfile -NonInteractive -Command 'if ($PSVersionTable.PSVersion.Major -ge 7) { Write-Output Ready }'
+if ($LASTEXITCODE -ne 0 -or [string]$ready -cne 'Ready') {
+  throw 'PowerShell 7 (pwsh.exe) could not be started.'
+}
+```
+
+If the check fails, stop before destination writes and report the missing or unusable prerequisite. Use the checked PowerShell 7 executable to run the verified project and add-on scripts.
+
 For an OCMI update, open `skills/ocmi-update/SKILL.md` (English) or `locales/ru/skills/ocmi-update/SKILL.md` (Russian) in this verified delivery. This also starts the update when the installed OCMI predates the skill.
 
 ## Select home, language and exact copies
 
 Use the user's exact absolute home and English or Russian selection; ask only if missing. Inspect that destination including hidden files and link/reparse targets, without scanning neighboring stores. For a nonempty home, classify exact paths as preserve/migrate/remove and show proposed changes and real conflicts. Current authorization for that selected home permits routine nonconflicting writes and verified owned cleanup; it is not permission for new tool/profile placement or unrelated scopes. Resolve material conflicts under applicable authority.
 
-Use `home-components.json` and `quality-components.json` from the verified external release. Select each row's `sources.en` or `sources.ru` for its `target`. Apply rows marked `base` and rows marked `personal` when personal memory is enabled. The layout below also shows the optional topic and project templates, which are selected separately.
+Use `home-components.json` and `quality-components.json` from the verified external release. Select each row's `sources.en` or `sources.ru` for its `target`. Apply rows marked `base`. Apply the `personal` row when the `personal-memory` selection is enabled, or during a v0.1.5 upgrade when that selection is absent and the legacy choice is enabled. Resolve a damaged selection before applying that row. The layout also shows the optional topic and project templates.
 
 ```text
 {home}/
@@ -25,7 +41,7 @@ Use `home-components.json` and `quality-components.json` from the verified exter
   README.md                 selected human README (README.ru.md for Russian)
   VERSION.md                delivery VERSION.md
   LICENSE                   delivery LICENSE, exact bytes
-  instructions/             selected docs/{BOOTSTRAP,COORDINATOR,agent-memory}.md
+  instructions/             selected docs/{BOOTSTRAP,COORDINATOR,ADDONS,agent-memory}.md
   skills/                   shared catalog, selected-language skills and bundled scripts
   00_OCMI_Sync/
     AGENTS.md                selected templates/sync/AGENTS.md
@@ -40,13 +56,15 @@ Use `home-components.json` and `quality-components.json` from the verified exter
       10-projects/{project}/  managed project installation when requested
 ```
 
-Install the shared entry in every home. In `LOCAL.md`, fill one `ocmi-home-config` block from the selected language, exact home path and personal and ToolData choices. Use `enabled`, `declined` or `notConfigured`. When ToolData is enabled, record its approved exact absolute path in `toolDataPath`. Otherwise use `null`. For upgrades, reconcile the block from established local decisions and retain the useful human notes. Resolve any unclear decision before confirming the update. Install the personal entry when personal memory is enabled, including when the user sets up their first topic or personal project.
+Install the shared entry in every home. In `LOCAL.md`, fill one `ocmi-home-config` block with the selected language and exact home path. For a fresh setup use the template's legacy defaults. On upgrade preserve the existing `personal`, `toolData` and `toolDataPath` values as migration input and for recovery with the previous release. Manage subsequent choices through [Add-ons](ADDONS.md). Keep the human notes.
 
 Only the three listed root directories are allowed in the finished active home. No `source/`, `system/`, `local/`, `legacy/` or extra `machine/` tree belongs there. Do not copy templates, release assets, backups, logs, caches or private history into the home. Copy LICENSE so skill links to `../../LICENSE` resolve. Adapt installed README reference links to `instructions/`; remove source-template links and the other-language README link when its target is not installed. Retain the stable public bootstrap URL. Source README files keep distribution links.
 
 The exact root file allowlist is `AGENTS.md`, `LOCAL.md`, `README.md`, `VERSION.md`, `LICENSE`; any additional metadata needs a specific reviewed justification. Classify legacy root `.ocmi-home.json`, `SHA256SUMS`, `.gitignore`, `README.ru.md` and other obsolete metadata; preserve necessary originals outside home, then retire verified owned old copies after dependency/recovery checks. An unknown root file is preserved and causes cleanup HOLD until ownership and disposition are resolved.
 
 Fill LOCAL and coordinator STATE with actual facts, explicit none/unknown where appropriate, delivery identity, selected language, checks/limits and external recovery location. Coordinator memory remains portable; root LOCAL owns machine paths, tool/data/cache placements and client facts. No cloud or client configuration is implied. Shared and project skill directories are optional source libraries, not automatic discovery or a copy of installed plugins.
+
+After an authorized home setup or update, complete the [add-on procedure](ADDONS.md#after-base-setup-or-update), starting with migration before home verification or enabled add-on updates. For a verification-only request, run the read-only checks directly.
 
 ## Preserving correction of an existing home
 
@@ -90,13 +108,13 @@ $tool = 'D:\verified-release\source\tools\Invoke-OcmiProject.ps1'
 
 The updater adds a delimited OCMI part to `AGENTS.md` and preserves the existing local body. Keep project-specific rules outside those markers. Fresh setup creates an inactive STATE and an empty PLAN when a project has neither and is eligible for initialization. Existing project memory, human docs, project skills and source stay under their own ownership. For a project that uses another root's authoritative continuation, specify its absolute `PLAN.md` path with `-SharedContinuation` on adoption. The checker follows the bound PLAN and its adjacent STATE. This preserves a shared queue without creating another one. Projects with other legacy layouts need their existing continuation reconciled before adoption. See the [memory guide](agent-memory.md).
 
-The update saves its write plan and original files before writing, then rereads the installed project. `Verify` checks the release identity, required exact files, managed entry and continuation with no writes. A project is updated and verified only after exit code `0` and status `verified` for its own root. To resume an interrupted update, use the same verified delivery and backup directory. The updater checks the journal and original bytes against the current state before continuing. Review conflicts against those saved originals before restoring any affected file. A package check covers skills and bundled scripts. Runtime availability for optional tools and live chat instruction reload require their own checks.
+The update saves its write plan and original files before writing, then rereads the installed project. `Verify` checks the release identity, required exact files, managed entry, continuation and `project-version-label` with no writes. A stale or conflicting local version label makes the verification incomplete (exit code `1`) even when the managed files pass. The project tool preserves the local text outside its managed block. Use the update skill to reconcile an unambiguous stale label during an authorized update, then run `Verify`. A project is updated and verified only after exit code `0` and status `verified` for its own root. To resume an interrupted update, use the same verified delivery and backup directory. The updater checks the journal and original bytes against the current state before continuing. Review conflicts against those saved originals before restoring any affected file. A package check covers skills and bundled scripts. Runtime availability for optional tools and live chat instruction reload require their own checks.
 
 For existing projects, preserve original references/history outside the active route and reconcile current decisions/WIP/STOP into canonical .ocmi/memory. Update live links and retain a recoverable before-image; do not keep docs/memory or root skills as an alternative active route. Keep one current queue, without duplicating an authoritative issue tracker. Unresolved constraints remain reachable. This instruction prepares a preserving adoption; it grants no blanket migration authority.
 
 ## Personal topics and projects
 
-Resolve one requested destination before writing. For a conversation topic, use the selected `templates/personal/` files in `00_OCMI_Sync/personal/{topic}/`. Preserve original topic files and reconcile only the scoped entry if needed. For a new personal project, use the same project tool in `00_OCMI_Sync/personal/10-projects/{project}/`. Use the verified delivery recorded in home LOCAL.md. Create the topic or project directory only when requested.
+Check that the `personal-memory` selection is enabled, then resolve one requested destination before writing. For a conversation topic, use the selected `templates/personal/` files in `00_OCMI_Sync/personal/{topic}/`. Preserve original topic files and reconcile only the scoped entry if needed. For a new personal project, use the same project tool in `00_OCMI_Sync/personal/10-projects/{project}/`. Use the verified delivery recorded in home LOCAL.md. Create the topic or project directory only when requested.
 
 The [personal topic and project workflow](agent-memory.md#personal-topics-and-projects) covers deliverables, a whole-topic move and a project split from a broader topic. Each conversion applies to the one selected topic or project.
 
@@ -121,3 +139,14 @@ Give the user this prompt with actual paths:
 > Read {home}/AGENTS.md and follow its coordinator route. Recover current constraints, WIP, STOP and the next step under current authority. After setup, open the placement guidance to offer optional ToolData if that choice is pending. Propose the next useful task.
 
 The user may continue here or open a coordinator chat themselves; create no sidebar chats automatically. Follow [COORDINATOR.md](COORDINATOR.md). OCMI entry files route automatically to the relevant shared workflows by deliverable. Availability of native skills, plugins and cloud sync follows their own host configuration.
+
+## Read verification reports
+
+Save the command's complete original JSON stdout to a new task-owned file outside installed roots. Capture the original exit code and stderr separately. For a short view, run this in PowerShell 7 using the helper from the verified extraction.
+
+```powershell
+pwsh -NoProfile -File 'D:\verified-release\source\tools\Get-OcmiReportSummary.ps1' `
+  -ReportPath 'D:\task-evidence\home-verify.json' -ExitCode 0
+```
+
+Pass the original exit code (`0`, `1` or `2`). The summary contains the original status and exit code. The helper exits `0` for valid input and `1` for invalid input. Use the full report when you need exact paths or details about problems.

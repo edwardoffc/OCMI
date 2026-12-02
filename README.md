@@ -1,6 +1,6 @@
 # OCMI
 
-**Ready to work on Windows.** Version 0.1.5 adds shared quality workflows and verified project installation and updates.
+**Ready to work on Windows.** Version 0.1.6 adds a shared format for optional add-ons, including Product Design and Figma, and keeps verified home and project updates.
 
 To set up a published version, give your agent this prompt:
 
@@ -11,13 +11,17 @@ https://github.com/edwardoffc/OCMI/blob/main/docs/BOOTSTRAP.md
 
 If no suitable published release can be verified, the agent must report that and stop.
 
+On Windows, home setup and updates, project setup and updates, and add-on commands use PowerShell 7 (`pwsh.exe`). The agent checks that it starts before writing to your OCMI home.
+
 Keep the plan and current work with the project. The usual assignment is the next task bundle in the plan. The agent works through its tasks and checks, then offers a fresh chat with a short prompt once the shared result is verified and recorded. You choose whether to switch.
 
 For personal work, open `00_OCMI_Sync` or the specific topic or project folder in Codex. Conversation topics keep facts and a next step. Personal projects live under `personal/10-projects/` and have their own plan and current work. The agent selects the destination before creating files.
 
 Agents use suitable available skills and optional plugins. They add an AI-assistance label only when you explicitly ask. Independent tasks can run in parallel. The main agent chooses the model and effort and checks the integrated result. After an interruption, work resumes from the saved assignment and its current authority.
 
-The coordinator helps with shared setup and offers optional ToolData after installation. Machine facts stay separate; cloud sync and client settings remain your choice.
+Agents use task-scoped tools under existing permissions. Before taking over the entire desktop or shared mouse or keyboard input, the agent describes the specific action and waits for your separate, explicit approval for that step. The agent returns control when the approved step ends.
+
+The coordinator helps with shared setup, optional ToolData and add-on management for the selected home or project. Enable Product Design and Figma for a project to use its mapping, scenario, interface and prototype workflows. The official Figma plugin provides canvas access where available. Machine facts stay separate. Cloud sync and client settings remain your choice.
 
 The home and project checks report which components passed and give the exact paths that need attention. To set up or update an existing project, name the project and ask the agent to use the verified release and confirm the resulting installation. [Project update instructions](https://github.com/edwardoffc/OCMI/blob/main/docs/BOOTSTRAP.md#prepare-or-adopt-only-a-requested-projecttopic)
 

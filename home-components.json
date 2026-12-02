@@ -72,6 +72,16 @@
       }
     },
     {
+      "id": "addon-guide",
+      "target": "instructions/ADDONS.md",
+      "mode": "exact",
+      "when": "base",
+      "sources": {
+        "en": "docs/ADDONS.md",
+        "ru": "locales/ru/docs/ADDONS.md"
+      }
+    },
+    {
       "id": "memory-guide",
       "target": "instructions/agent-memory.md",
       "mode": "exact",

@@ -5,11 +5,10 @@
 ## Home setup record
 
 Keep one configuration block and preserve machine-specific notes outside it. Replace
-the `home` placeholder with the selected absolute path. Use `enabled` for an
-explicitly configured component, `declined` for an explicit refusal, and
-`notConfigured` until the choice is recorded. Set `toolDataPath` to the approved
-absolute directory when `toolData` is `enabled`, or to `null` otherwise. Use JSON
-escaping for Windows backslashes, for example `D:\\OCMI`.
+the `home` placeholder with the selected absolute path. Use JSON escaping for Windows
+backslashes, for example `D:\\OCMI`. Keep the legacy add-on fields at their defaults
+in a fresh home and preserve their existing values on upgrade for migration and
+recovery. For new selections, follow `instructions/ADDONS.md` in the installed home.
 
 <!-- ocmi-home-config -->
 ```json

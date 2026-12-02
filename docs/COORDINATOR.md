@@ -14,6 +14,10 @@ Recover with current authority, WIP, STOP, owners and pending checks. Treat earl
 
 Coordinator STATE.md holds portable coordination decisions and continuation. Keep project facts with the project. For personal work, use the selected topic or project under `00_OCMI_Sync/personal/` and open only relevant authorized files. Keep machine binding, credentials, client state, caches and bulky originals outside portable records. [Personal topics and projects](agent-memory.md#personal-topics-and-projects)
 
+## Manage add-ons
+
+For add-on operations in the selected home or project, use the [add-on guide](ADDONS.md). For task-specific workflows, use the [home skills catalog](../skills/README.md) or the project catalog at `.ocmi/system/skills/README.md`.
+
 ## Setup, placement and resources
 
 Use [Bootstrap](BOOTSTRAP.md) for installation, adoption or home repair. The top-level home directories are `instructions/`, `skills/` and `00_OCMI_Sync/`. The root files are `AGENTS.md`, `LOCAL.md`, `README.md`, `VERSION.md` and `LICENSE`. Keep templates, verified release assets and recovery evidence outside the home. Bootstrap governs layout acceptance and cleanup HOLD. Adopt projects separately with `AGENTS.md`, `.ocmi/memory/` and optional `.ocmi/skills/`.
@@ -22,7 +26,7 @@ Use `LOCAL.md` from the explicitly selected home for its machine binding, releas
 
 After setup, offer optional ToolData with a concrete location or supported defaults. Before separate installations, moves or configuration, show supported paths and settings and confirm the applicable placement authority. Record actual stores even when defaults are used. Verify effective paths when setup, changes or uncertainty warrant it. Use available skills suited to the task and the client's supported plugin stores. Skill source folders require host-supported configuration for automatic registration. Base work can proceed without optional plugins. Preserve outputs, unique WIP and shared or unknown data. Remove only verified owned disposable resources within authority and safe conditions. Record owners and next actions for deferred cleanup.
 
-When the ToolData choice changes, update `toolData` and `toolDataPath` in the `ocmi-home-config` block of `LOCAL.md` to match the approved arrangement. Record the approval and actual tool settings in the human notes where relevant.
+Keep relevant approvals and actual tool settings in the human notes in `LOCAL.md`. Manage ToolData and personal access through the [add-on workflow](ADDONS.md#personal-memory-and-tooldata).
 
 ## Manual backup and restore
 

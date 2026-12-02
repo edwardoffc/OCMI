@@ -1,14 +1,18 @@
 # Project guide
 
-Apply the local rules in this entry. Read [STATE](.ocmi/memory/STATE.md) for the assignment, WIP, STOP, owners, pending checks and next step, then the relevant part of the single [PLAN](.ocmi/memory/PLAN.md).
+Apply the local rules in this entry. Read [STATE](.ocmi/memory/STATE.md), then its linked PLAN section and the dependencies needed for the current assignment. If the link is absent or stale, locate the item in [PLAN](.ocmi/memory/PLAN.md) using the [resume procedure](.ocmi/system/agent-memory.md#continuing-an-active-assignment).
 
 ## Plan and continue
 
-On a continuation request, resume authorized work first. If none is active, start the next ready bundle within scope and authority. In a fresh chat without that request, recover context and propose the next step. Keep one verifiable result per bundle and the exact next bundle or blocker in PLAN. Use the guide for [planning](.ocmi/system/agent-memory.md#planning-and-task-bundles) or [recovery](.ocmi/system/agent-memory.md#continuing-an-active-assignment) when needed.
+Before creating or revising PLAN, including changes to its structure or queue, read [Planning and task bundles](.ocmi/system/agent-memory.md#planning-and-task-bundles). Check new IDs before delivering the plan.
+
+On a continuation request, resume authorized work first. If none is active, start the next ready bundle within scope and authority. In a fresh chat without that request, recover context and propose the next step.
 
 Keep the agreed endpoint through checks and in-scope fixes in the same chat. Pause affected work at an agreed stop, STOP, a limit or a needed owner decision or authorization. Record the reason and resumption in STATE.
 
 ## Execute and verify
+
+Use task-scoped tools under the current authority. Before taking over the entire desktop or using shared mouse or keyboard input, describe the specific step and obtain separate explicit user approval. Return control when the step ends. See [desktop control](.ocmi/system/agent-memory.md#desktop-control).
 
 Use dependencies to identify work that can run in parallel. Follow the [execution procedure](.ocmi/system/agent-memory.md#executing-and-verifying-work) for helpers with separate write paths and clear owners. The main agent checks affected behavior on the integrated result against acceptance criteria.
 

@@ -1,5 +1,9 @@
 # Personal entry
 
+Use task-scoped tools within your authority. Before taking over the entire desktop or shared mouse or keyboard, explain the step and obtain separate, explicit user approval. Return control when that step ends.
+
+Read `../../skills/addons/personal-memory/selection.json` before using the personal store. Proceed when the selection is valid and enabled. Otherwise check the status with the [coordinator](../coordinator/AGENTS.md).
+
 Select or create one requested topic or project before writing. Use the catalog if present. Clarify what to open, create or deliver if unclear. Open other topics only when relevant and authorized.
 
 For a topic, use its own `AGENTS.md`, `FACTS.md` and active `CONTINUATION.md`, including outside Git. Choose [shared skills](../../skills/README.md) by deliverable. Set up projects under `10-projects/` using the ordinary updater and selected verified delivery. One block and bundle may suffice.

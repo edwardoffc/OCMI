@@ -23,7 +23,7 @@ function Complete-Check {
     if ($statuses -contains 'unverified') {
         $status = 'unverified'
         $code = 2
-    } elseif ($statuses | Where-Object { $_ -notin @('verified', 'declined', 'notConfigured') }) {
+    } elseif ($statuses | Where-Object { $_ -notin @('verified', 'declined', 'disabled', 'notConfigured') }) {
         $status = 'incomplete'
         $code = 1
     }
@@ -115,6 +115,67 @@ function Read-LocalConfiguration([string] $path) {
     return $config
 }
 
+function Read-HomeAddonSelection([string] $path, [string] $id, [string] $language) {
+    $kind = Get-PathKind $path
+    if ($kind -ceq 'missing') { return $null }
+    if ($kind -cne 'file') { throw 'The selection is blocked, redirected or unreadable.' }
+
+    $record = ConvertFrom-FlatJson (Read-Text ([IO.File]::OpenRead($path)))
+    $fields = @('schemaVersion', 'id', 'scope', 'enabled', 'version', 'language', 'generation', 'bindingPath')
+    $names = @($record.PSObject.Properties.Name)
+    if ($names.Count -ne $fields.Count -or @($names | Where-Object { $_ -cnotin $fields }).Count -or
+        ($record.schemaVersion -isnot [int] -and $record.schemaVersion -isnot [long]) -or $record.schemaVersion -ne 1 -or
+        $record.id -isnot [string] -or $record.id -cne $id -or $record.scope -isnot [string] -or $record.scope -cne 'home' -or
+        $record.enabled -isnot [bool] -or $record.language -isnot [string] -or $record.language -cnotin @('en', 'ru') -or
+        ($record.enabled -and $record.language -cne $language)) {
+        throw 'The selection has invalid fields, scope or language.'
+    }
+    if ($null -eq $record.version -and $null -eq $record.generation) {
+        if ($record.enabled -or $null -ne $record.bindingPath) { throw 'An uninstalled selection must be a decline.' }
+    } else {
+        $parsedVersion = $null
+        if ($record.version -isnot [string] -or
+            $record.version -cnotmatch '\A(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\z' -or
+            -not [version]::TryParse($record.version, [ref] $parsedVersion) -or
+            $record.generation -isnot [string] -or $record.generation -cnotmatch '\A[0-9a-f]{64}\z') {
+            throw 'The selection has an invalid version or generation.'
+        }
+    }
+    if ($null -ne $record.bindingPath -and ($id -ceq 'personal-memory' -or $record.bindingPath -isnot [string] -or
+            (Get-AbsolutePath $record.bindingPath) -cne $record.bindingPath)) {
+        throw 'The selection has an invalid directory binding.'
+    }
+    return $record
+}
+
+function Get-HomeAddonChoice([string] $id, [string] $legacy, [string] $language) {
+    $source = "addons/$id/addon.json"
+    $path = Join-Path $HomePath "skills/addons/$id/selection.json"
+    $choice = [pscustomobject]@{
+        native = $entries.ContainsKey($source); valid = $true; path = $path; status = $legacy; record = $null; pending = $false
+    }
+    if (-not $choice.native) { return $choice }
+    try {
+        $null = Get-ArchiveEntry $source
+        $choice.record = Read-HomeAddonSelection $path $id $language
+        if ($null -eq $choice.record) { $choice.pending = $legacy -cne 'notConfigured' }
+        elseif ($choice.record.enabled) { $choice.status = 'enabled' }
+        elseif ($null -eq $choice.record.generation) { $choice.status = 'declined' }
+        else { $choice.status = 'disabled' }
+    } catch {
+        $choice.valid = $false
+        $choice.status = $null
+        Add-Component "$id-selection" $path 'unverified' $_.Exception.Message
+    }
+    return $choice
+}
+
+function Add-MigrationPending($choice, [string] $id) {
+    if ($choice.pending -and $components[$components.Count - 1].status -cin @('verified', 'declined')) {
+        Add-Component "$id-selection" $choice.path 'migrationPending' 'Run a preserving home update to migrate the existing choice.'
+    }
+}
+
 function Get-MarkdownContent([string] $markdown) {
     $fence = $null
     $content = foreach ($line in $markdown.Split("`n")) {
@@ -196,7 +257,7 @@ function Find-LinkProblem([string] $actual, [string] $path) {
         }
         if (-not $linkFiles.Contains($linkPath)) {
             if ($linkDirectories.Contains($linkPath) -or
-                ($config.personal -ceq 'enabled' -and (Test-WithinPath $linkPath $personalDirectory))) {
+                ($personal.status -ceq 'enabled' -and (Test-WithinPath $linkPath $personalDirectory))) {
                 continue
             }
             return "A Markdown link targets an undeclared home path at $linkPath."
@@ -403,6 +464,13 @@ try {
         }
     }
 
+    $personal = $null
+    $toolData = $null
+    if ($config) {
+        $personal = Get-HomeAddonChoice 'personal-memory' $config.personal $config.language
+        $toolData = Get-HomeAddonChoice 'tooldata' $config.toolData $config.language
+    }
+
     $rootNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $sharedNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $linkFiles = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -415,7 +483,7 @@ try {
         if ($segments[0] -ceq '00_OCMI_Sync') {
             $null = $sharedNames.Add($segments[1])
         }
-        if ($component.when -ceq 'personal' -and $config.personal -cne 'enabled') {
+        if ($component.when -ceq 'personal' -and $personal.status -cne 'enabled') {
             continue
         }
         $target = Join-Path $HomePath $component.target.Replace('/', '\')
@@ -451,43 +519,64 @@ try {
             }
         }
     }
-    if ($null -ne $config) {
-        if ($config.personal -ceq 'enabled') {
+    if ($personal.valid) {
+        if ($personal.status -ceq 'enabled') {
             $personalComponent = $manifest | Where-Object { $_.when -ceq 'personal' }
             Test-Component $personalComponent $config.language
-            Add-Component 'personal-choice' $localPath 'verified' 'Personal memory is recorded as enabled.'
+            if ($personal.record) {
+                Add-Component 'personal-choice' $personal.path 'verified' 'Personal memory is recorded as enabled in its selection.'
+            } elseif (-not $personal.pending) {
+                Add-Component 'personal-choice' $localPath 'verified' 'Personal memory is recorded as enabled.'
+            }
+        } elseif ($personal.record) {
+            Add-Component 'personal' $personal.path $personal.status 'Personal memory is inactive. Retained data and entry are outside this check.'
         } else {
             $kind = Get-PathKind $personalPath
             if ($kind -eq 'missing') {
-                Add-Component 'personal' $personalPath $config.personal 'The recorded choice leaves the personal entry absent.'
+                Add-Component 'personal' $personalPath $personal.status 'The recorded choice leaves the personal entry absent.'
             } elseif ($kind -in @('file', 'directory', 'blocked')) {
-                Add-Component 'personal' $personalPath 'conflict' "Personal memory is recorded as $($config.personal), but the entry exists or is blocked."
+                Add-Component 'personal' $personalPath 'conflict' "Personal memory is recorded as $($personal.status), but the entry exists or is blocked."
             } else {
                 Add-Component 'personal' $personalPath 'unverified' 'The personal entry or an ancestor is unreadable or redirects.'
             }
         }
-        if ($config.toolData -ceq 'enabled') {
+        Add-MigrationPending $personal 'personal-memory'
+    }
+    if ($toolData.valid) {
+        $binding = $config.toolDataPath
+        if ($toolData.record) { $binding = $toolData.record.bindingPath }
+        if ($toolData.status -ceq 'enabled') {
             $toolPath = $null
-            try { $toolPath = Get-AbsolutePath $config.toolDataPath } catch { }
+            try { $toolPath = Get-AbsolutePath $binding } catch { }
             if (-not $toolPath) {
-                Add-Component 'toolData' $localPath 'unverified' 'Enabled ToolData requires an unambiguous absolute path in LOCAL.md.'
+                if ($toolData.record) { Add-Component 'toolData' $toolData.path 'unverified' 'Enabled ToolData requires its recorded absolute directory binding.' }
+                else { Add-Component 'toolData' $localPath 'unverified' 'Enabled ToolData requires an unambiguous absolute path in LOCAL.md.' }
             } elseif (Test-WithinPath $toolPath $HomePath) {
                 Add-Component 'toolData' $toolPath 'conflict' 'The recorded ToolData path is inside the selected home.'
+            } elseif ($toolData.native -and ((Test-WithinPath $HomePath $toolPath) -or
+                    (Test-WithinPath $toolPath (Get-AbsolutePath $Delivery)) -or (Test-WithinPath (Get-AbsolutePath $Delivery) $toolPath))) {
+                Add-Component 'toolData' $toolPath 'conflict' 'The recorded ToolData directory overlaps the selected home or delivery.'
             } else {
                 $kind = Get-PathKind $toolPath
                 switch ($kind) {
-                    'directory' { Add-Component 'toolData' $toolPath 'verified' 'Directory metadata is readable at the exact path recorded in LOCAL.md.' }
+                    'directory' {
+                        if ($toolData.record) { Add-Component 'toolData' $toolPath 'verified' 'Directory metadata is readable at the exact path in the add-on selection.' }
+                        else { Add-Component 'toolData' $toolPath 'verified' 'Directory metadata is readable at the exact path recorded in LOCAL.md.' }
+                    }
                     'missing' { Add-Component 'toolData' $toolPath 'missing' 'The recorded directory is absent.' }
                     'file' { Add-Component 'toolData' $toolPath 'conflict' 'The recorded path is a file.' }
                     'blocked' { Add-Component 'toolData' $toolPath 'conflict' 'A recorded path ancestor is not a directory.' }
                     default { Add-Component 'toolData' $toolPath 'unverified' 'The recorded directory or an ancestor is unreadable or redirects.' }
                 }
             }
-        } elseif ($null -ne $config.toolDataPath) {
-            Add-Component 'toolData' $localPath 'conflict' "ToolData is recorded as $($config.toolData), but LOCAL.md also names a path."
+        } elseif ($toolData.record) {
+            Add-Component 'toolData' $toolData.path $toolData.status 'ToolData is inactive. Its retained directory binding was not probed.'
+        } elseif ($null -ne $binding) {
+            Add-Component 'toolData' $localPath 'conflict' "ToolData is recorded as $($toolData.status), but LOCAL.md also names a path."
         } else {
-            Add-Component 'toolData' $localPath $config.toolData 'The recorded choice leaves ToolData unbound.'
+            Add-Component 'toolData' $localPath $toolData.status 'The recorded choice leaves ToolData unbound.'
         }
+        Add-MigrationPending $toolData 'tooldata'
     }
 } catch {
     Add-Component 'home' $HomePath 'unverified' 'The home checks could not be completed.'
