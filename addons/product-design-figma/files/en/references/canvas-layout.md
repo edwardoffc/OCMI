@@ -2,15 +2,17 @@
 
 ## Layout
 
-Place independent groups directly on the native Design canvas. For a new working page, use a subdued dark neutral page background by default. Follow the project's existing canvas style or the user's chosen style where applicable. Leave room to move groups and add branches. Use sections where they help navigation and gentle curves where they make relationships or branching easier to follow.
+Place independent groups directly on the native Design canvas. For a new working page, use a subdued dark neutral page background by default. Follow the project's existing canvas style or the user's chosen style where applicable. Leave room to move groups and add branches. Use sections where they help navigation.
 
 Show relationships on the map, user paths and outcomes on the scenarios page, and screens on the wireframe and design pages. Give each screen an editable frame sized for its target device or view. Use existing project components, tokens and styles for the interface.
+
+By default, draw meaningful visible relationships on maps and scenario flows as smooth, editable Design vector curves directly between the related nodes. Use the same approach for relevant links between screen frames. Draw only links that help readers follow the relationships or paths. Use a shared line only where it makes a branch or sequence easier to read.
 
 ## Layout that responds to edits
 
 Use vertical Auto Layout for text cards. Set a stable card width, let text wrap and grow vertically, and set card height to Hug contents. Put neighboring cards or steps in Auto Layout columns or rows so text edits, insertions, deletions and reordering preserve gaps. Keep these groups on the open canvas. Inside screens, make labels, controls, lists and sections respond to content changes. Keep the intended viewport and use scrollable content where the screen calls for it. [Figma Auto Layout guide](https://help.figma.com/hc/en-us/articles/360040451373-Guide-to-auto-layout-in-Figma)
 
-In Design, place the card and curve in one centered Auto Layout row. A shared vertical line can stretch with the stack and meet each curve. A sequence can use a line that stretches behind its steps. Verify the endpoints after resizing and reordering. Free movement outside a group requires updating ordinary Design vectors. Native connectors for freely moved nodes are available in FigJam. [Figma connector API](https://developers.figma.com/docs/plugins/api/properties/figma-createconnector/)
+When a curve is part of a repeating card row, the card and curve can share a centered Auto Layout row. Verify the curve endpoints after resizing or reordering. When cards, groups or screens move freely on the canvas, adjust the endpoints manually as needed. Native connectors for freely moved nodes are available in FigJam. [Figma connector API](https://developers.figma.com/docs/plugins/api/properties/figma-createconnector/)
 
 ## Scenario coverage
 
