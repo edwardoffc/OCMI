@@ -19,7 +19,15 @@ Root README.md is the short human entry; docs/ holds compact human guidance for 
 - `CODEMAP.md`: concise component and entry-point orientation, important contracts, and relevant tests or commands. Verify locations against current source.
 - `topics/`: optional focused knowledge files only when a topic warrants one; link each directly from the project entry.
 
-Small projects can begin with only the project entry and current work. Link useful optional files directly from the entry as they are added. Keep detailed logs and history at their retained locations. Update durable records after meaningful changes. During a separately assigned adoption, reconcile existing decisions, WIP and STOP, preserve the original records and update the active links.
+Small projects can begin with only the project entry and current work. Link useful optional files directly from the entry as they are added. Keep detailed logs and history at their retained locations. During a separately assigned adoption, reconcile existing decisions, WIP and STOP, preserve the original records and update the active links.
+
+## Accepting memory updates
+
+At a verified result, accepted decision, or change to scope, authority, STOP, an owned operation or the next action, update the affected record. If current facts and continuation still hold, leave the memory files byte-for-byte as they are. Replace obsolete current facts in place and keep any needed history at its existing location.
+
+Write durable facts and check details in the relevant topic, PLAN item or authoritative tracker. Update PLAN for a change to the queue or acceptance and STATE for a change to continuation. Link to the exact item or evidence needed to resume. Record one next action or the specific blocker and who owns the pending action or operation.
+
+Read back the changed passage and follow the affected links. Confirm that the recorded fact, check result and next action match the evidence and current authority. A memory update does not require a full scan or counters. For an optional structural check of the local STATE link to a PLAN heading, run `pwsh -File <delivery>/tools/Test-OcmiMemoryLink.ps1 -ProjectPath <project>` from the verified delivery. Use targeted readback for shared, external or manual routes.
 
 ## Planning and task bundles
 
@@ -53,7 +61,7 @@ After an interruption or context compaction, carry forward the agreed endpoint, 
 
 “Complete the next task bundle according to PLAN” resumes the still-active assignment first. With no active assignment, start the one next ready bundle in PLAN within the requested scope and current authority. Carry it through its required checks and record the result without repeated handoffs. Resolve a materially unclear assignment or endpoint before undertaking the affected work.
 
-Honor a STOP or expired authority. If conflicting or missing information prevents you from establishing authority for an action, clarify that point before acting. Follow actual tool permissions and required approvals. In a fresh chat without a current instruction to continue, recover the relevant state and propose the next step. Leave active operations with their recorded owners.
+Honor a STOP or expired authority. If conflicting or missing information prevents you from establishing authority for an action, clarify that point before acting. Follow actual tool permissions and required approvals. In a fresh chat without a current instruction to continue, recover the relevant state and propose the next step. If the project has no agreed first outcome, use the current request to establish it before adding the first PLAN entries. Leave active operations with their recorded owners.
 
 ## Personal topics and projects
 
@@ -83,9 +91,11 @@ Use the selected plugin's own workflow and supported report storage. Add only ve
 
 ## After a completed assignment
 
-Offer a fresh chat once after the agreed assignment is complete, its required checks have passed, and the result is recorded. Update the relevant records with the results and checks, decisions or changes to the plan and bug status, any remaining WIP or STOP, and the next action. Finish active operations or record their owners, resources, and status.
+Offer a fresh chat once after the agreed assignment is complete, its required checks have passed, and the result is recorded. Apply [memory acceptance](#accepting-memory-updates) to any changed results, checks, decisions, queue or defect status, WIP or STOP and next action. Finish active operations or record their owners, resources, and status.
 
-In the final response, name the completed tasks or assigned result and its key verification. Give the exact next ready bundle from PLAN, or name its blocker and offer a context recovery prompt. Provide one short, copyable prompt for the same project with `AGENTS.md`, `.ocmi/memory/STATE.md`, and the relevant PLAN reference. The user decides whether to switch chats and controls chat creation, archiving, deletion, and resets. Keep progress, intermediate checks, and pending acceptance of the same assignment in the current chat.
+Look up the next ready item in PLAN by heading or ID, even when the completed item has no successor link. Include existing items that use older names or IDs. Link the ready item directly from STATE. If none is ready, record the reason and who owns any action needed to proceed. Ask the owner to choose only when a decision is actually pending. Naming the next item leaves its start subject to the current authorization.
+
+In the final response, name the completed tasks or assigned result and its key verification. Give the exact next ready item from PLAN, or name the blocker and offer a context recovery prompt. Provide one short, copyable prompt for the same project with `AGENTS.md`, `.ocmi/memory/STATE.md`, and the relevant PLAN reference. The user decides whether to switch chats and controls chat creation, archiving, deletion, and resets. Keep progress, intermediate checks, and pending acceptance of the same assignment in the current chat.
 
 Prompt with a ready bundle — `Read AGENTS.md, .ocmi/memory/STATE.md, and [PLAN reference]. Complete [bundle ID and outcome] under the current constraints, carrying forward any unfinished work.`
 

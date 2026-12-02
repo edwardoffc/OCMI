@@ -13,7 +13,7 @@ If no suitable published release can be verified, the agent must report that and
 
 On Windows, home setup and updates, project setup and updates, and add-on commands use PowerShell 7 (`pwsh.exe`). The agent checks that it starts before writing to your OCMI home.
 
-Keep the plan and current work with the project. The usual assignment is the next task bundle in the plan. The agent works through its tasks and checks, then offers a fresh chat with a short prompt once the shared result is verified and recorded. You choose whether to switch.
+The usual assignment is the next task bundle in the project plan. When a result, decision or next step changes, the agent updates the relevant record and checks that the next chat can pick up from it. Repeating a check with the same outcome leaves current records untouched. After accepting the bundle, the agent offers a short prompt for a fresh chat. You choose whether to switch.
 
 For personal work, open `00_OCMI_Sync` or the specific topic or project folder in Codex. Conversation topics keep facts and a next step. Personal projects live under `personal/10-projects/` and have their own plan and current work. The agent selects the destination before creating files.
 

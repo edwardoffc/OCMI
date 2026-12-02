@@ -1,4 +1,5 @@
 # Project state
 
-- Active assignment: none.
-- Next step: agree on the first project outcome and record it in [PLAN](PLAN.md#project-plan).
+- No assignment is active and the [PLAN queue](PLAN.md#project-plan) is empty.
+- Agree on the first outcome using the current request. Record it in PLAN and
+  link its exact entry here when selected.

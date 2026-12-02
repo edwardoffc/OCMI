@@ -1,6 +1,6 @@
 # Project guide
 
-Apply the local rules in this entry. Read [STATE](.ocmi/memory/STATE.md), then its linked PLAN section and the dependencies needed for the current assignment. If the link is absent or stale, locate the item in [PLAN](.ocmi/memory/PLAN.md) using the [resume procedure](.ocmi/system/agent-memory.md#continuing-an-active-assignment).
+Apply the local rules in this entry. Read [STATE](.ocmi/memory/STATE.md), then its linked PLAN section and the dependencies needed for the current assignment. If the link is absent or stale, locate the item in [PLAN](.ocmi/memory/PLAN.md) using the [resume procedure](.ocmi/system/agent-memory.md#continuing-an-active-assignment). If the queue is empty, establish the first outcome from the current request.
 
 ## Plan and continue
 
@@ -24,4 +24,4 @@ Keep knowledge in AGENTS.md, source and relevant `.ocmi/memory/` topics and loca
 
 ## Close the assignment
 
-Record the result, checks, decisions, remaining work or STOP and next step. Close operations or record owners and status. Once verified and recorded, name the completed work and key check, then offer a fresh chat once with a short [handoff prompt](.ocmi/system/agent-memory.md#after-a-completed-assignment). Name AGENTS.md, STATE and the exact next PLAN bundle or the blocker for context recovery. The user decides whether to switch.
+Apply [memory acceptance](.ocmi/system/agent-memory.md#accepting-memory-updates) when a verified fact or continuation changes. Close operations or record owners and status. Find the next ready item in PLAN by heading or ID and link it from STATE, or record the blocker and its owner. Once verified and recorded, name the completed work and key check, then offer a fresh chat once with a short [handoff prompt](.ocmi/system/agent-memory.md#after-a-completed-assignment) naming AGENTS.md, STATE and that PLAN item or blocker. The user decides whether to switch.
