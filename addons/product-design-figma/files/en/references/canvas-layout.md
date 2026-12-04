@@ -1,25 +1,28 @@
 # Working pages in Figma Design
 
-## Layout
+## Preferences and language
 
-Place independent groups directly on the native Design canvas. For a new working page, use a subdued dark neutral page background by default. Follow the project's existing canvas style or the user's chosen style where applicable. Leave room to move groups and add branches. Use sections where they help navigation.
+These are defaults. Apply the current request, confirmed file preferences, then confirmed project preferences. Follow established conventions when editing an existing file. For recurring work, look for `Figma preferences` in `.ocmi/memory/DECISIONS.md` or the project's existing decision record. Save only confirmed durable overrides, with their project or file scope. Update that entry when the decision changes. Keep one-off variants scoped to the request.
 
-Show relationships on the map, user paths and outcomes on the scenarios page, and screens on the wireframe and design pages. Give each screen an editable frame sized for its target device or view. Use existing project components, tokens and styles for the interface.
+Use English for file, page, section, frame and layer names. Use the project language for visible titles, navigation, labels, scenarios and interface copy. Keep the intended language of quotations and dialogue. Ask once if the content language is unclear or serves mixed audiences, then reuse the choice for that file.
 
-By default, draw meaningful visible relationships on maps and scenario flows as smooth, editable Design vector curves directly between the related nodes. Use the same approach for relevant links between screen frames. Draw only links that help readers follow the relationships or paths. Use a shared line only where it makes a branch or sequence easier to read.
+## Structure a working file
 
-## Layout that responds to edits
+Use one main Design file by default. Start substantial files with `Start Here`, a project summary and links to the working pages. For a custom thumbnail, place a 1920 × 1080 editable `File Cover` to the left of the index, aligned at the top, with space for the index to grow right. Assign it as the thumbnail when the available tools and permissions allow. [Figma thumbnails](https://help.figma.com/hc/en-us/articles/360038511413-Set-custom-thumbnails-for-files)
 
-Use vertical Auto Layout for text cards. Set a stable card width, let text wrap and grow vertically, and set card height to Hug contents. Put neighboring cards or steps in Auto Layout columns or rows so text edits, insertions, deletions and reordering preserve gaps. Keep these groups on the open canvas. Inside screens, make labels, controls, lists and sections respond to content changes. Keep the intended viewport and use scrollable content where the screen calls for it. [Figma Auto Layout guide](https://help.figma.com/hc/en-us/articles/360040451373-Guide-to-auto-layout-in-Figma)
+- **Product Map** can combine the brief, core journeys and information architecture. Start with product purpose and a short map of the main areas. Link branches to detail sections. Include economics and the first prompt when useful. Keep delivery costs, recurring costs and client pricing distinct. Match the model to custom delivery, licensing, subscription access or transfer of the whole product.
+- **Scenarios and Criteria** is a compact catalog. Group by role when responsibilities change the flow or by goal when the same actors follow distinct paths. Record stable ID, actor, goal, outcome, criterion and evidence. Mark observed or proposed behavior. Give shared routes one home and link the roles to it. Detail important paths and variants, including where they diverge.
+- **Wireframes and Designs** group screens by journey, with device or state variants as needed. Keep screens editable and sized for their view. Use project components, tokens and styles inside the screens. **Design System** can hold foundations, components and state samples on one page with jump links. Split it as it grows.
+- **Prototype and States** can show the main path, significant alternatives and recovery. For chat products, dialogue examples can carry the scenario. Add a clickable prototype for a specific question. Link scenario IDs across screens, prototype, handoff and acceptance checks. Use an archive to keep superseded decisions and variants accessible.
 
-When a curve is part of a repeating card row, the card and curve can share a centered Auto Layout row. Verify the curve endpoints after resizing or reordering. When cards, groups or screens move freely on the canvas, adjust the endpoints manually as needed. Native connectors for freely moved nodes are available in FigJam. [Figma connector API](https://developers.figma.com/docs/plugins/api/properties/figma-createconnector/)
+Add pages when there is material for them. When a template is available and authorized, duplicate it, replace the sample content and verify that internal links point within the copy. Keep the editable layout and navigation.
 
-## Scenario coverage
+## Layout and edits
 
-Keep a compact catalog of all in-scope scenarios. Give each a stable ID, an actor and goal, an outcome, and a link to the relevant evidence or decision. Show observed behavior and proposed behavior as such. Create full flows or screen sequences for the main paths and for variants with important, distinct or high-risk outcomes. Group variants around their shared steps and show where they diverge. Link to the relevant frames, contracts and checks by ID. Keep detailed wording at its source.
+Use the native Design canvas with space between independent groups. Add section links on large pages. Default colors are canvas `#101111`, card `#1B1D1C`, border `#303831`, primary text `#F0F2ED`, secondary text `#B7BFB9`, link and marker `#C6DEC2`, open status `#E5BF87`. Pair status colors with text. Use Manrope Bold for headings, Inter for body and IBM Plex Mono Medium for IDs and statuses. Start with 24 px card insets, 24–32 px gaps and more space between sections.
 
-## Edit an existing page
+Use vertical Auto Layout with fixed card width, wrapping text, and height set to Hug contents. Group adjacent cards and steps so edits, insertion and reordering preserve gaps. Keep screen viewports fixed to their target size and let content scroll when needed. Make screen content respond to changes. [Figma Auto Layout](https://help.figma.com/hc/en-us/articles/360040451373-Guide-to-auto-layout-in-Figma)
 
-Read the current visual and inspect the target nodes before writing. Make targeted changes in place on the user's canvas. Use native editable text, shapes, frames and components. Retain existing node IDs and links, and keep manual placement, wording and styling where the requested change allows. Leave unrelated layers in place.
+Draw meaningful relationships as smooth, editable Design vectors. Use a shared line where it clarifies a branch. Center a repeated card and its curve in an Auto Layout row when it fits. Check endpoints after resizing or moving nodes. Adjust freely positioned vectors manually as needed. [FigJam connectors](https://developers.figma.com/docs/plugins/api/properties/figma-createconnector/)
 
-Move or rebuild a group only within the requested scope. For a broad edit, use a recoverable version or a draft copy of the affected group. In a draft, edit a card's text, reorder a card, insert or remove a scenario step, and lengthen a screen label as applicable. Verify that the layout responds immediately, spacing holds, and branches and links stay readable. Read back the affected layers and confirm that existing links and manual edits within the preservation scope survived.
+Inspect the visual and target layers before editing. Use native editable elements and keep unrelated layers in place. Preserve IDs, links and manual changes within the requested scope. Use a recoverable version or draft copy for broad changes. Test applicable text growth, reorder, insertion or removal, and long screen labels. Verify gaps, fixed viewports, readable branches and the preserved links and edits on readback.

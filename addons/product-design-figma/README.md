@@ -1,13 +1,17 @@
 # Product Design and Figma / Проектирование продукта и Figma
 
-Use the OCMI add-on guide to connect `product-design-figma` to the selected project for product discovery, scenarios, interface design and design-to-code work. Start with an ordinary request such as “draft the first-use scenario” or “revise this design in Figma.” OCMI opens the enabled workflow for the requested result.
+## English
 
-По руководству по дополнениям ОКПИ подключите `product-design-figma` к выбранному проекту для исследования продукта, проработки сценариев, проектирования интерфейса и работы между макетами и кодом. Достаточно обычного поручения вроде «опиши первый вход пользователя» или «обнови этот макет в Figma». ОКПИ открывает подключённую инструкцию по запрошенному результату.
+Connect `product-design-figma` to the selected project using the OCMI add-on guide. Give an ordinary request such as “draft the first-use scenario” or “revise this design in Figma.” The enabled project package routes discovery, scenarios, interface design and design-to-code work.
 
-The official Figma plugin supplies its own tools and workflows. Figma account and file access are checked separately. Local scenario, interface and handoff work can proceed when Figma access is unavailable.
+The official Figma plugin supplies the tools and workflows for Figma operations. Account and file permissions are checked separately. If Figma access is unavailable, scenarios, interface notes and handoff materials can still be prepared locally.
 
-Инструменты и инструкции Figma предоставляет официальный плагин. Доступ к аккаунту и выбранному файлу проверяется отдельно. Сценарии, описания интерфейса и материалы для передачи в разработку можно подготовить локально.
+The Canvas Layout reference linked from the skill explains the working-file defaults, the template workflow and how to keep durable project preferences.
 
-Working Design pages use spaced groups on the native canvas and a compact scenario catalog with detailed views for key paths. Cards, steps and screen contents adapt to text and order changes. Edits to existing pages preserve the user's work beyond the requested change.
+## Русский
 
-На рабочих страницах Design группы размещаются с интервалами прямо на холсте. Компактный каталог охватывает все сценарии задачи, а ключевые пути показаны подробнее. Карточки, шаги и содержимое экранов подстраиваются под правки текста и порядка. При правке страницы сохраняется работа пользователя за пределами запрошенных изменений.
+Подключите `product-design-figma` к выбранному проекту по руководству по дополнениям ОКПИ. Сформулируйте обычное поручение, например «опиши первый вход пользователя» или «обнови этот макет в Figma». Подключённый пакет направляет работу по исследованию продукта, сценариям, интерфейсам и переносу макетов в код.
+
+Инструменты и инструкции для работы в Figma предоставляет официальный плагин. Доступ к аккаунту и файлу проверяется отдельно. Если Figma недоступна, сценарии, описания интерфейса и материалы для передачи в разработку можно подготовить локально.
+
+Справка по холсту по ссылке из навыка описывает стандарт оформления, работу с шаблоном и хранение постоянных настроек проекта.

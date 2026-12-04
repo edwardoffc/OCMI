@@ -3,7 +3,7 @@
   "id": "product-design-figma",
   "name": "Product Design and Figma",
   "summary": "Design product maps, scenarios, wireframes and interfaces in a selected project.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "scope": "project",
   "compatibility": { "minimum": "0.1.6", "maximumExclusive": null },
   "dependencies": [{ "id": "figma", "kind": "plugin" }],
