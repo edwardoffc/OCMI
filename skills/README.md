@@ -1,8 +1,8 @@
 # Shared OCMI skills
 
-Choose workflows by deliverable and apply them at the relevant step using project rules and available tools. Check optional add-ons only for a matching outcome, such as product maps, user or technical scenarios, wireframes, interface copy, usability reviews or substantial design work. Use the shared workflows below for routine code work and keep any shared checks that apply.
+Choose workflows by deliverable and apply them at the relevant step using project rules and available tools. Check enabled add-ons for a matching outcome. Product Design and Figma covers product maps, scenarios and interface design. Application Architecture and Data covers system boundaries, contracts, data changes and performance of applications or test harnesses. Use the shared workflows below for routine code work and keep any shared checks that apply.
 
-Look for enabled selections in `addons/<id>/selection.json` next to this catalog. Match the ID and `home` or `project` scope, then match the task to the summary in `versions/<generation>/addon.json`. Open only the matching `SKILL.md` under the verified `workflowPath` from the add-on report. Without a local delivery location, use `versions/<generation>/files/SKILL.md` within that same add-on. Require a generation of 64 lowercase hexadecimal characters and skip missing, invalid, redirected or known failing selections.
+Look for enabled selections in `addons/<id>/selection.json` next to this catalog. Match the ID and `home` or `project` scope. Require a generation of 64 lowercase hexadecimal characters and skip missing, invalid, redirected or known failing selections. For routing, read only `id`, `scope`, `summary` and `version` from that generation's `addon.json`. Match the task to its summary. Open only the matching `SKILL.md` under the verified `workflowPath` from the add-on report. Without a local delivery location, use `versions/<generation>/files/SKILL.md` within that same add-on.
 
 | Work | Workflow |
 | --- | --- |

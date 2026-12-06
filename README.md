@@ -23,6 +23,8 @@ Agents use task-scoped tools under existing permissions. Before taking over the 
 
 The coordinator helps with shared setup, optional ToolData and add-on management for the selected home or project. Enable Product Design and Figma for a project to use its mapping, scenario, interface and prototype workflows. The official Figma plugin provides canvas access where available. Machine facts stay separate. Cloud sync and client settings remain your choice.
 
+Enable Application Architecture and Data for a project when you need to design or verify architecture, contracts, data changes or test performance.
+
 The home and project checks report which components passed and give the exact paths that need attention. To set up or update an existing project, name the project and ask the agent to use the verified release and confirm the resulting installation. [Project update instructions](https://github.com/edwardoffc/OCMI/blob/main/docs/BOOTSTRAP.md#prepare-or-adopt-only-a-requested-projecttopic)
 
 Agent reference: [bootstrap](docs/BOOTSTRAP.md), [project template](templates/project/AGENTS.md), [memory guide](docs/agent-memory.md), [coordinator guidance](docs/COORDINATOR.md). [Russian instructions](README.ru.md) are also available.
