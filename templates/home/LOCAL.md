@@ -9,6 +9,8 @@ the `home` placeholder with the selected absolute path. Use JSON escaping for Wi
 backslashes, for example `D:\\OCMI`. Keep the legacy add-on fields at their defaults
 in a fresh home and preserve their existing values on upgrade for migration and
 recovery. For new selections, follow `instructions/ADDONS.md` in the installed home.
+Record the active release by identity. Keep task staging paths in task evidence and
+put recovery copies and evidence in a separate location outside staging and the home.
 
 <!-- ocmi-home-config -->
 ```json
@@ -25,10 +27,8 @@ recovery. For new selections, follow `instructions/ADDONS.md` in the installed h
 
 - Verified OCMI home: [absolute path]
 - Selected language: [English or Russian]
-- Qualified delivery and future templates: [absolute external ZIP/extracted source location, outside home]
-- Recovery/backup and evidence: [absolute external location, owner and retention; outside home]
-- Delivery: [numbered release/tag, official asset URL, source commit]
-- Byte verification: [published SHA-256, observed SHA-256, result/date]
+- Active release: [version, tag, `sourceCommit`, archive SHA-256]
+- Recovery copies and evidence: [absolute external location, owner and retention]
 - Setup/adoption check: [copied scope, checks/limits; preserved originals if needed]
 - ToolData after setup: [not offered yet / declined / approved path and authority]
 

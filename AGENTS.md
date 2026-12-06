@@ -12,4 +12,4 @@ OCMI 0.1.6 provides plain-file project memory, shared skills, verified updates, 
 
 Use the current task's selected home/project and authority. Do not initialize machine state, import global skills or resume old work because an entry was opened. Actual host inventory and supported settings determine available skills/plugins; arbitrary folders are not automatically discovered. The base file workflow needs no optional plugin.
 
-The installed root entry comes from the selected `templates/home/AGENTS.md` and points to the relevant routine or procedure. Keep this source kit and future project templates in the qualified external delivery, outside the active home. Choose one language for optional common skills from `skills/` or `locales/ru/skills/`.
+The installed root entry comes from the selected `templates/home/AGENTS.md` and points to the relevant routine or procedure. Obtain this source kit and future project templates from a verified delivery staged for the operation outside the active home. Choose one language for optional common skills from `skills/` or `locales/ru/skills/`.

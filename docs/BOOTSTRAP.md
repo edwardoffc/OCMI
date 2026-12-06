@@ -4,11 +4,17 @@ This is the installer procedure for plain-file OCMI on Windows. Use the current 
 
 ## Verify the numbered delivery
 
-Use the official [OCMI repository](https://github.com/edwardoffc/OCMI) and [published releases](https://github.com/edwardoffc/OCMI/releases). Select the latest published numbered non-draft, non-prerelease **plain-file** delivery, never main or a private development checkout. If none can be verified, stop before destination writes. An explicitly requested source preview remains a preview. Publish a correction as a new numbered delivery; never rewrite an old tag or assets.
+Use the official [OCMI repository](https://github.com/edwardoffc/OCMI) and [published releases](https://github.com/edwardoffc/OCMI/releases). For setup, adoption or an update, select the latest published numbered non-draft, non-prerelease **plain-file** delivery unless the task already specifies a numbered release. For verification, use the release being checked. Use only published releases for installation and verification. If the required release cannot be verified, stop before destination writes. An explicitly requested source preview remains a preview. Publish a correction as a new numbered delivery and preserve old tags and assets.
 
 Read the selected release's bootstrap and external `release.json` and `SHA256SUMS` assets. `release.json` contains `product` (exactly `OCMI`), `version`, `sourceCommit` (the clean PRODUCT repository commit, never the private development commit), `archive` (ZIP filename), and `sha256` (that ZIP's SHA-256). Metadata stays outside the ZIP whose hash it describes. Pin tag and asset URLs; verify tag resolution to sourceCommit, product/version/archive consistency, and actual downloaded ZIP SHA-256 against both metadata and SHA256SUMS before copying. Missing or conflicting evidence stops installation. A checksum establishes byte identity, not independent trust.
 
-Extract safe relative paths into task-owned staging outside the home. Expect the packaged verifier `tools/Test-OcmiHome.ps1`. Reject traversal, unexpected executables and links escaping staging. Retain the verified ZIP, metadata, checksums, useful templates and recovery evidence outside the home at an approved location. Record that location and verified release identity in root `LOCAL.md` for future project adoption.
+Create a uniquely named temporary directory for this operation under the current Windows user's temp directory. Before use, check the resolved absolute local paths for redirects and confirm that staging does not overlap any selected installation, backup or evidence directory. Keep the downloaded ZIP, `release.json` and `SHA256SUMS` at the staging root. After verification, extract safe relative paths under its `source/` directory. Expect the packaged verifier `tools/Test-OcmiHome.ps1`. Reject traversal, unexpected executables and links escaping staging.
+
+An existing external directory explicitly selected for offline use can supply the same release. Require the original ZIP, metadata and checksums, retained evidence linking the official tag to the source commit, and a fresh identity and byte check. Leave the offline directory intact and stage any extraction under the operation-owned temporary directory.
+
+Retain needed originals, recovery backups and journals, verification reports and the pinned tag, asset URLs, version, source commit and ZIP SHA-256 outside temporary staging. Record the release identity and applicable recovery location in the local records. Record an offline delivery path in `LOCAL.md` only if it is an explicitly chosen durable location. To resume, download the same pinned release again or use an existing verified recovery copy of that release. Check the same commit and ZIP SHA-256 and continue with the same target and backup. If that release cannot be verified, pause the operation.
+
+After the checks, preserve the needed evidence and confirm no pending step uses the staging directory. Before recursive cleanup, resolve the exact owned staging path again and verify that it is still within the intended temp parent, outside the selected roots, and free of path redirections. Remove only that directory. Preserve it and record a cleanup HOLD if ownership, path safety or ongoing use is uncertain.
 
 ## Check PowerShell 7 before writing
 
@@ -62,9 +68,9 @@ Only the three listed root directories are allowed in the finished active home. 
 
 The exact root file allowlist is `AGENTS.md`, `LOCAL.md`, `README.md`, `VERSION.md`, `LICENSE`; any additional metadata needs a specific reviewed justification. Classify legacy root `.ocmi-home.json`, `SHA256SUMS`, `.gitignore`, `README.ru.md` and other obsolete metadata; preserve necessary originals outside home, then retire verified owned old copies after dependency/recovery checks. An unknown root file is preserved and causes cleanup HOLD until ownership and disposition are resolved.
 
-Fill LOCAL and coordinator STATE with actual facts, explicit none/unknown where appropriate, delivery identity, selected language, checks/limits and external recovery location. Coordinator memory remains portable; root LOCAL owns machine paths, tool/data/cache placements and client facts. No cloud or client configuration is implied. Shared and project skill directories are optional source libraries, not automatic discovery or a copy of installed plugins.
+Fill LOCAL and coordinator STATE with actual facts, explicit none/unknown where appropriate, delivery identity, selected language, checks/limits and external recovery location. Coordinator memory remains portable; root LOCAL owns machine paths, optional tool/data/cache placements and client facts. No cloud or client configuration is implied. Shared and project skill directories are optional source libraries, not automatic discovery or a copy of installed plugins.
 
-After an authorized home setup or update, complete the [add-on procedure](ADDONS.md#after-base-setup-or-update), starting with migration before home verification or enabled add-on updates. For a verification-only request, run the read-only checks directly.
+After an authorized home setup or update, complete the [add-on procedure](ADDONS.md#after-base-setup-or-update) with the same verified task staging. Start with migration before home verification or enabled add-on updates. For standalone add-on discovery, stage the verified release for that operation. For a verification-only request, run the read-only checks directly.
 
 ## Preserving correction of an existing home
 
@@ -97,13 +103,13 @@ An ordinary adopted project uses this layout; copy selected templates/project/RE
     system/                version, installation record and shared skills from the release
 ```
 
-For the selected project, run `Invoke-OcmiProject.ps1` from the verified external extraction with PowerShell 7. `Update` initializes a fresh project, adopts an existing canonical layout or updates an already managed installation. It reads `project-components.json` and the shared `quality-components.json` from the same archive used by verification. Specify the language on the first adoption and use a new backup directory in an existing external parent. A subsequent update reuses the installed language.
+For the selected project, run `Invoke-OcmiProject.ps1` from the verified task staging with PowerShell 7. `Update` initializes a fresh project, adopts an existing canonical layout or updates an already managed installation. It reads `project-components.json` and the shared `quality-components.json` from the same archive used by verification. Specify the language on the first adoption and use a new backup directory in an existing parent outside the project and staging. A subsequent update reuses the installed language. In the examples, `$delivery` is the absolute path of the verified staging root.
 
 ```powershell
-$tool = 'D:\verified-release\source\tools\Invoke-OcmiProject.ps1'
-& $tool -Mode Update -ProjectPath 'D:\selected\project' -Delivery 'D:\verified-release' `
+$tool = Join-Path $delivery 'source\tools\Invoke-OcmiProject.ps1'
+& $tool -Mode Update -ProjectPath 'D:\selected\project' -Delivery $delivery `
   -Language en -BackupPath 'D:\approved-backups\project-before-0.1.5'
-& $tool -Mode Verify -ProjectPath 'D:\selected\project' -Delivery 'D:\verified-release'
+& $tool -Mode Verify -ProjectPath 'D:\selected\project' -Delivery $delivery
 ```
 
 The updater adds a delimited OCMI part to `AGENTS.md` and preserves the existing local body. Keep project-specific rules outside those markers. Fresh setup creates an inactive STATE and an empty PLAN when a project has neither and is eligible for initialization. Existing project memory, human docs, project skills and source stay under their own ownership. For a project that uses another root's authoritative continuation, specify its absolute `PLAN.md` path with `-SharedContinuation` on adoption. The checker follows the bound PLAN and its adjacent STATE. This preserves a shared queue without creating another one. Projects with other legacy layouts need their existing continuation reconciled before adoption. See the [memory guide](agent-memory.md).
@@ -114,16 +120,16 @@ For existing projects, preserve original references/history outside the active r
 
 ## Personal topics and projects
 
-Check that the `personal-memory` selection is enabled, then resolve one requested destination before writing. For a conversation topic, use the selected `templates/personal/` files in `00_OCMI_Sync/personal/{topic}/`. Preserve original topic files and reconcile only the scoped entry if needed. For a new personal project, use the same project tool in `00_OCMI_Sync/personal/10-projects/{project}/`. Use the verified delivery recorded in home LOCAL.md. Create the topic or project directory only when requested.
+Check that the `personal-memory` selection is enabled, then resolve one requested destination before writing. For a conversation topic, copy the selected `templates/personal/` files from verified task staging to `00_OCMI_Sync/personal/{topic}/`. Preserve original topic files and reconcile only the scoped entry if needed. For a new personal project in `00_OCMI_Sync/personal/10-projects/{project}/`, run the project tool from verified task staging. Create the topic or project directory only when requested.
 
 The [personal topic and project workflow](agent-memory.md#personal-topics-and-projects) covers deliverables, a whole-topic move and a project split from a broader topic. Each conversion applies to the one selected topic or project.
 
 ## Verify and hand off
 
-After writing the home files, run `tools/Test-OcmiHome.ps1` from the verified external extraction in an authorized PowerShell host. Use absolute local drive paths. For `-Delivery`, use the directory containing the original downloaded archive, `release.json` and `SHA256SUMS`. The script verifies that it matches the copy in the archive, then reads the component manifest from that archive. Bootstrap's earlier repository and tag checks establish the release identity. The same command can check a selected home on demand.
+After writing the home files, run `tools/Test-OcmiHome.ps1` from the verified task staging in an authorized PowerShell host. Use absolute local drive paths. For `-Delivery`, use the staging root containing the original archive, `release.json` and `SHA256SUMS`. The script verifies that it matches the copy in the archive, then reads the component manifest from that archive. Bootstrap's earlier repository and tag checks establish the release identity. For a standalone check, stage and verify the numbered release for the selected home and run the same command.
 
 ```powershell
-& 'D:\verified-release\source\tools\Test-OcmiHome.ps1' -Home 'D:\selected\00_OCMI' -Delivery 'D:\verified-release'
+& (Join-Path $delivery 'source\tools\Test-OcmiHome.ps1') -Home 'D:\selected\00_OCMI' -Delivery $delivery
 ```
 
 Copy `exact` rows byte-for-byte. For `managed` entries keep the release text at the start and append reconciled local rules. For the localized `README.md`, adapt the agent reference line to the installed Bootstrap, coordinator and memory guides and retain the remaining release text. Fill `LOCAL.md` and coordinator `STATE.md` with their actual records. The report includes the status of each component and exact paths. The enabled ToolData check covers the configured directory binding. The personal check covers its entry and route.
@@ -145,7 +151,7 @@ The user may continue here or open a coordinator chat themselves; create no side
 Save the command's complete original JSON stdout to a new task-owned file outside installed roots. Capture the original exit code and stderr separately. For a short view, run this in PowerShell 7 using the helper from the verified extraction.
 
 ```powershell
-pwsh -NoProfile -File 'D:\verified-release\source\tools\Get-OcmiReportSummary.ps1' `
+pwsh -NoProfile -File (Join-Path $delivery 'source\tools\Get-OcmiReportSummary.ps1') `
   -ReportPath 'D:\task-evidence\home-verify.json' -ExitCode 0
 ```
 
