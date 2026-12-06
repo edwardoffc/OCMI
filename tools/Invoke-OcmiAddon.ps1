@@ -1,9 +1,9 @@
 #Requires -Version 7.0
 [CmdletBinding()]
 param(
-    [ValidateSet('Inventory', 'List', 'Verify', 'Connect', 'Disconnect', 'Update', 'Migrate')] [string] $Mode = 'List',
-    [Parameter(Mandatory)] [ValidateSet('Home', 'Project')] [string] $Scope,
-    [Parameter(Mandatory)] [string] $Root,
+    [ValidateSet('Catalog', 'Inventory', 'List', 'Verify', 'Connect', 'Disconnect', 'Update', 'Migrate')] [string] $Mode = 'List',
+    [ValidateSet('Home', 'Project')] [string] $Scope,
+    [string] $Root,
     [Parameter(Mandatory)] [string] $Delivery,
     [string] $Id,
     [string] $BindingPath,
@@ -13,7 +13,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $encoding = [Text.UTF8Encoding]::new($false, $true)
-$scopeName = $Scope.ToLowerInvariant()
+$scopeName = if ($Mode -eq 'Catalog') { 'catalog' } else { $Scope.ToLowerInvariant() }
 $rows = [Collections.Generic.List[object]]::new()
 $package = $null
 $lock = $null
@@ -40,15 +40,33 @@ function Read-AddonSetup {
         $configPath = Join-Path $Root '.ocmi/system/project-install.json'
         if ((Get-PathKind $configPath) -ne 'file') { throw 'Run the OCMI project setup first.' }
         $setup = ConvertFrom-OcmiAddonJson (Read-Text ([IO.File]::OpenRead($configPath)))
-        if ($writing -and ($setup.version -cne $release.version -or $setup.sourceCommit -cne $release.sourceCommit -or
-                $setup.archiveSHA256 -cne $release.sha256)) {
-            throw 'Update the base project from this delivery before writing add-on selections.'
+        Assert-OcmiAddonFields $setup @('schemaVersion', 'language', 'sharedContinuation', 'version', 'sourceCommit', 'archiveSHA256', 'hashes')
+        if ($setup.sourceCommit -isnot [string] -or $setup.sourceCommit -notmatch '\A[0-9a-f]{40}\z' -or
+            $setup.archiveSHA256 -isnot [string] -or $setup.archiveSHA256 -notmatch '\A[0-9a-f]{64}\z' -or
+            $setup.hashes -isnot [pscustomobject] -or
+            $setup.hashes.'.ocmi/system/VERSION.md' -isnot [string] -or
+            $setup.hashes.'.ocmi/system/VERSION.md' -notmatch '\A[0-9a-f]{64}\z') {
+            throw 'The project installation record does not establish a valid base version and delivery.'
         }
     }
-    if ($setup.language -isnot [string] -or $setup.language -cnotin @('en', 'ru')) {
-        throw 'The installed language is missing or unsupported.'
+    if ($setup.schemaVersion -isnot [long] -or $setup.schemaVersion -ne 1 -or
+        $setup.language -isnot [string] -or $setup.language -cnotin @('en', 'ru')) {
+        throw 'The setup format or installed language is unsupported.'
     }
     return $setup
+}
+
+function Read-InstalledAddonBaseVersion([string] $versionPath, $setup) {
+    if ((Get-PathKind $versionPath) -ne 'file') { throw 'The selected root has no OCMI version file.' }
+    $text = Read-Text ([IO.File]::OpenRead($versionPath))
+    $lines = [regex]::Matches($text, '(?m)^(?<version>[0-9]+\.[0-9]+\.[0-9]+)(?:[ \t].*)?$')
+    if ($lines.Count -ne 1) { throw 'The selected root does not establish one installed OCMI version.' }
+    $version = Get-OcmiAddonVersion $lines[0].Groups['version'].Value
+    if ($Scope -eq 'Project' -and ((Get-OcmiAddonVersion $setup.version) -ne $version -or
+            (Get-FileDigest $versionPath) -ne $setup.hashes.'.ocmi/system/VERSION.md')) {
+        throw 'The installed OCMI version file differs from the project installation record.'
+    }
+    return $version
 }
 
 function Read-AddonSelection([string] $path, [string] $addonId) {
@@ -347,7 +365,7 @@ function Set-AddonSelection([string] $addonId, [string] $recordPath, $saved, $ma
     if ($Mode -eq 'Update' -and (-not $saved -or -not $saved.enabled)) { return $false }
     if ($Mode -eq 'Migrate' -and ($saved -or $legacy.choice -ceq 'notConfigured')) { return $false }
     if (-not $manifest -or -not $manifest.compatible) {
-        throw 'The selected add-on is unavailable or incompatible with this delivery.'
+        throw 'The selected add-on is unavailable for this scope or incompatible with the installed OCMI version.'
     }
     if ($Mode -eq 'Migrate' -and $legacy.choice -ceq 'declined') {
         $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($recordPath))
@@ -416,7 +434,23 @@ function Get-AddonResult([string] $addonId, $saved, $manifest, $components, [str
     }
 }
 
+function Write-AddonReport([string] $status) {
+    $reportedRoot = if ($Mode -eq 'Catalog') { '' } else { $Root }
+    $json = [ordered]@{
+        status = $status; scope = $scopeName; root = $reportedRoot; mode = $Mode; version = $release.version
+        sourceCommit = $release.sourceCommit; changed = $changed; addons = $rows.ToArray(); error = $failure
+    } | ConvertTo-Json -Depth 8
+    [regex]::Replace($json, '[^\x00-\x7f]', { param($match) '\u{0:x4}' -f [int][char]$match.Value })
+}
+
 try {
+    if ($Mode -eq 'Catalog') {
+        foreach ($option in @('Scope', 'Root', 'Id', 'BindingPath', 'AvailableDependency', 'UnavailableDependency')) {
+            if ($PSBoundParameters.ContainsKey($option)) { throw 'Catalog requires only a verified delivery.' }
+        }
+    } elseif (-not $Scope -or -not $Root) {
+        throw 'Select a home or project scope and root.'
+    }
     $library = Join-Path $PSScriptRoot 'OcmiDelivery.ps1'
     $libraryStream = [IO.File]::OpenRead($library)
     try {
@@ -451,6 +485,17 @@ try {
                 throw "The delivery declares an invalid native home add-on: $nativeId."
             }
         }
+    }
+
+    if ($Mode -eq 'Catalog') {
+        foreach ($manifest in ($catalog.Values | Sort-Object id)) {
+            $rows.Add([pscustomobject]@{
+                id = $manifest.id; name = $manifest.name; summary = $manifest.summary; version = $manifest.version
+                scope = $manifest.scope; compatibility = $manifest.compatibility; dependencies = $manifest.dependencies
+            })
+        }
+        Write-AddonReport 'catalogued'
+        exit 0
     }
 
     $Root = Get-AbsolutePath $Root
@@ -489,24 +534,28 @@ try {
     $setup = Read-AddonSetup
     $language = $setup.language
     $versionPath = Join-Path $Root $relativeVersion
-    if ((Get-PathKind $versionPath) -ne 'file') { throw 'The selected root has no OCMI version file.' }
-    if ($writing) {
+    $installedVersion = Read-InstalledAddonBaseVersion $versionPath $setup
+    foreach ($manifest in $catalog.Values) {
+        $minimum = [version] $manifest.compatibility.minimum
+        $maximum = $manifest.compatibility.maximumExclusive
+        $compatible = $installedVersion -ge $minimum -and ($null -eq $maximum -or $installedVersion -lt [version] $maximum)
+        $manifest | Add-Member -NotePropertyName compatible -NotePropertyValue $compatible
+    }
+    if ($Mode -eq 'Migrate') {
         $source = (Get-ArchiveEntry 'VERSION.md').Open()
         try {
             if ((Get-FileDigest $versionPath) -ne (Get-StreamHash $source)) {
-                throw 'Complete the base update from this delivery before changing add-ons.'
+                throw 'Complete the base home setup from this delivery before migrating legacy selections.'
             }
         } finally { $source.Dispose() }
-        if ($Scope -eq 'Home') {
-            $guidePath = Join-Path $Root 'instructions/ADDONS.md'
-            $guideSource = if ($language -ceq 'ru') { 'locales/ru/docs/ADDONS.md' } else { 'docs/ADDONS.md' }
-            $source = (Get-ArchiveEntry $guideSource).Open()
-            try {
-                if ((Get-PathKind $guidePath) -ne 'file' -or (Get-FileDigest $guidePath) -ne (Get-StreamHash $source)) {
-                    throw "Complete the base home update before changing add-ons. The installed guide differs from this delivery: $guidePath."
-                }
-            } finally { $source.Dispose() }
-        }
+        $guidePath = Join-Path $Root 'instructions/ADDONS.md'
+        $guideSource = if ($language -ceq 'ru') { 'locales/ru/docs/ADDONS.md' } else { 'docs/ADDONS.md' }
+        $source = (Get-ArchiveEntry $guideSource).Open()
+        try {
+            if ((Get-PathKind $guidePath) -ne 'file' -or (Get-FileDigest $guidePath) -ne (Get-StreamHash $source)) {
+                throw "Complete the base home setup before migrating legacy selections. The installed guide differs from this delivery: $guidePath."
+            }
+        } finally { $source.Dispose() }
     }
 
     $ids = @($Id | Where-Object { $_ })
@@ -611,9 +660,5 @@ if ($failure -or $rows.selection -contains 'unverified' -or ($rows | Where-Objec
     $status = 'incomplete'
     $exitCode = 1
 }
-$json = [ordered]@{
-    status = $status; scope = $scopeName; root = $Root; mode = $Mode; version = $release.version
-    sourceCommit = $release.sourceCommit; changed = $changed; addons = $rows.ToArray(); error = $failure
-} | ConvertTo-Json -Depth 8
-[regex]::Replace($json, '[^\x00-\x7f]', { param($match) '\u{0:x4}' -f [int][char]$match.Value })
+Write-AddonReport $status
 exit $exitCode

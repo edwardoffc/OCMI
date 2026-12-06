@@ -8,4 +8,4 @@ When a decision or continuation changes, replace its current entry, preserve the
 
 For an OCMI update, use `skills/ocmi-update/SKILL.md` in the selected home.
 
-For an add-on request, use `instructions/ADDONS.md` in the selected home.
+For the first overview after setup or a request to find or manage add-ons, start with the add-on section of `instructions/COORDINATOR.md` in the selected home.

@@ -58,7 +58,7 @@ function Get-OcmiAddonVersion($value) {
     return $version
 }
 
-function Read-OcmiAddonManifest([string] $archivePath, [string] $id, [version] $releaseVersion) {
+function Read-OcmiAddonManifest([string] $archivePath, [string] $id) {
     $manifest = ConvertFrom-OcmiAddonJson (Read-Text ((Get-ArchiveEntry $archivePath).Open()))
     Assert-OcmiAddonFields $manifest @('schemaVersion', 'id', 'name', 'summary', 'version', 'scope', 'compatibility', 'dependencies', 'files', 'checks')
     if ($manifest.schemaVersion -isnot [long] -or $manifest.schemaVersion -ne 1 -or
@@ -113,14 +113,11 @@ function Read-OcmiAddonManifest([string] $archivePath, [string] $id, [version] $
         }
     }
     $null = Get-ArchiveEntry "addons/$id/README.md"
-    $compatible = $releaseVersion -ge $minimum -and ($null -eq $maximum -or $releaseVersion -lt $maximum)
-    $manifest | Add-Member -NotePropertyName compatible -NotePropertyValue $compatible
     return $manifest
 }
 
 function Read-OcmiAddonCatalog {
     $catalog = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
-    $releaseVersion = Get-OcmiAddonVersion $release.version
     foreach ($archivePath in $entries.Keys) {
         if ($archivePath -notmatch '\Aaddons[/\\]' -or $archivePath -notmatch '[/\\]addon\.json[/\\]?\z' -or
             $archivePath -cmatch '\Aaddons/[^/]+/files/') { continue }
@@ -130,7 +127,7 @@ function Read-OcmiAddonCatalog {
             throw "Invalid add-on manifest location: $archivePath."
         }
         try {
-            $catalog.Add($id, (Read-OcmiAddonManifest $archivePath $id $releaseVersion))
+            $catalog.Add($id, (Read-OcmiAddonManifest $archivePath $id))
         } catch {
             throw "Invalid add-on manifest at ${archivePath}: $($_.Exception.Message)"
         }

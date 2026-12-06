@@ -1,6 +1,10 @@
 # OCMI add-ons
 
-Add-ons extend an OCMI home or a named project. The base can be installed and verified with every add-on unselected. Use the verified external delivery from [Bootstrap](BOOTSTRAP.md) and complete the base setup or update for the selected root before managing its add-ons.
+Add-ons extend an OCMI home or a named project. The base can be installed and verified with every add-on unselected. Use the verified external delivery from [Bootstrap](BOOTSTRAP.md).
+
+## See available add-ons
+
+For current availability, verify the latest published delivery and run its `Invoke-OcmiAddon.ps1 -Mode Catalog -Delivery <delivery>`. This read-only command lists home and project packages, their versions, compatibility ranges and dependencies. It needs no installed root. Exit code `0` and status `catalogued` confirm the catalog for the report's delivery.
 
 ## Manage a selected home or project
 
@@ -18,7 +22,7 @@ $scope = @{
 
 Use `-Scope Home` with a home root. `Inventory`, `List` and `Verify` are read-only and accept an optional `-Id`. Use `Inventory` to find enabled IDs. Exit code `0` and status `inventoried` confirm the selection inventory only. Use `List` to show available add-ons and their local state, and `Verify` to check installed files or bindings and obtain any verified `workflowPath`.
 
-`Connect`, `Update` and `Disconnect` require `-Id`. `Connect` uses the installed language. For an add-on with `directoryBinding`, pass an approved absolute Windows directory using `-BindingPath` or omit it to reuse the existing binding.
+`Connect`, `Update` and `Disconnect` require `-Id`. Connect a compatible add-on to a previously set up root without updating its base. The tool checks the installed OCMI version against the package range and uses the installed language. For an add-on with `directoryBinding`, pass an approved absolute Windows directory using `-BindingPath` or omit it to reuse the existing binding.
 
 ### After base setup or update
 
@@ -28,7 +32,7 @@ Report the recorded selection, verified files or binding and external dependency
 
 Home selections live in `skills/addons/<id>/selection.json`. Project selections live in `.ocmi/system/skills/addons/<id>/selection.json`. Enabled selections refer to `versions/<generation>/files/`. Older generations can remain for recovery. Disconnect disables use and preserves user data and bindings for reconnection.
 
-Before a write, the tool checks the installed base version file and the matching home guide or project installation receipt.
+For a project, the version file must match its own installation receipt. `Migrate` uses the delivery matching the installed home guide and version file for the legacy setup transition.
 
 ## Personal memory and ToolData
 

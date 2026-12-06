@@ -53,6 +53,31 @@ function Get-StatusCounts([array] $Rows, [string] $Field) {
     return $counts
 }
 
+function Assert-CatalogReport($Report) {
+    if ($Report.scope -cne 'catalog' -or $Report.mode -cne 'Catalog' -or $Report.root -cne '' -or $Report.changed) {
+        throw 'A catalog report requires Catalog mode, catalog scope, an empty root and no changes.'
+    }
+    if ($Report.status -ceq 'unverified') {
+        if ([string]::IsNullOrWhiteSpace($Report.error) -or $Report.addons.Count -ne 0) {
+            throw 'An unverified catalog report requires an error and an empty catalog.'
+        }
+        return
+    }
+    if ($null -ne $Report.error) { throw 'A successful catalog report cannot record an error.' }
+    foreach ($row in $Report.addons) {
+        Assert-ReportFields $row @{
+            id = 'String'; name = 'String'; summary = 'String'; version = 'String'; scope = 'String'
+            compatibility = 'OrderedDictionary'; dependencies = 'Object[]'
+        }
+        if ($row.scope -cnotin @('home', 'project')) { throw 'The catalog has an invalid add-on scope.' }
+        Assert-ReportFields $row.compatibility @{ minimum = 'String'; maximumExclusive = 'String', 'Null' }
+        foreach ($dependency in $row.dependencies) {
+            Assert-ReportFields $dependency @{ id = 'String'; kind = 'String' }
+            if ($dependency.kind -cnotin @('plugin', 'tool')) { throw 'The catalog has an invalid dependency kind.' }
+        }
+    }
+}
+
 function Get-AddonSummary($Row, [bool] $Inventory) {
     $rowFields = @{ id = 'String'; selection = 'String' }
     if ($Row.selection -ceq 'unverified') {
@@ -110,12 +135,18 @@ try {
 
     $fields = @{ status = 'String'; scope = 'String'; version = 'String', 'Null'; sourceCommit = 'String', 'Null' }
     $statusCodes = @{ verified = 0; incomplete = 1; unverified = 2 }
-    if ($report -isnot [System.Collections.IDictionary] -or $report.scope -cnotin @('home', 'project')) {
-        throw 'Expected an OCMI home, project or add-on report.'
+    if ($report -isnot [System.Collections.IDictionary] -or $report.scope -cnotin @('home', 'project', 'catalog')) {
+        throw 'Expected an OCMI home, project, add-on or catalog report.'
     }
-    if ($report.Contains('addons')) {
+    $catalog = $report.scope -ceq 'catalog' -or $report.mode -ceq 'Catalog'
+    if ($catalog -or $report.Contains('addons')) {
         $fields += @{ root = 'String'; mode = 'String'; changed = 'Boolean'; addons = 'Object[]'; error = 'String', 'Null' }
         Assert-ReportFields $report $fields
+    }
+    if ($catalog) {
+        $statusCodes = @{ catalogued = 0; unverified = 2 }
+        Assert-CatalogReport $report
+    } elseif ($report.Contains('addons')) {
         $inventory = $report.mode -ceq 'Inventory'
         if ($inventory) {
             $statusCodes = @{ inventoried = 0; unverified = 2 }
