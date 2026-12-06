@@ -5,35 +5,38 @@ description: "Design a product, user flow, interface, prototype, or Figma artifa
 
 # Product Design and Figma
 
-Identify the target project, artifact, audience and outcome. Start from the available evidence. For existing work, inspect relevant decisions, behavior and design assets. Open only the methods needed for the deliverable.
+Confirm the project, artifact, audience and outcome. Use relevant evidence, decisions and design assets. Open only the matching methods.
 
-| Work | Open when needed |
+| Work | Method |
 | --- | --- |
-| Clarify a problem | [Discovery](references/methods/product-discovery.md) for evidence and decisions. [Journey mapping](references/methods/customer-journey-map.md) for experiences across channels or outside the product. |
-| Define behavior | [Product design and UX](references/methods/product-design-and-ux.md) for roles, paths and states. [Technical scenarios](references/technical-scenarios.md) for system interactions. [Acceptance scenarios](references/methods/test-scenarios.md) for observable checks. |
-| Shape an interface | [Interface design](references/methods/interface-design.md) for structure and components. [Interface copy](references/interface-copy.md) for actions, states and recovery. |
-| Validate an experience | [Usability testing](references/usability-testing.md) for a planned or authorized study. [Web accessibility](references/methods/web-accessibility.md) for targeted checks. |
-| Design or review motion | [Apple design](references/methods/apple-design.md) for gestures and transitions. [Animation review](references/methods/review-animations.md) for implemented motion. |
-| Prepare or edit a Design working page or file cover | [Canvas layout](references/canvas-layout.md) for page backgrounds, cover previews, maps, scenario catalogs and editable layouts. |
+| Evidence and decisions | [Discovery](references/methods/product-discovery.md) |
+| Journeys across channels | [Journey mapping](references/methods/customer-journey-map.md) |
+| Roles, flows and states | [Product behavior and UX](references/methods/product-design-and-ux.md) |
+| System interactions or acceptance | [Technical scenarios](references/technical-scenarios.md) or [Acceptance scenarios](references/methods/test-scenarios.md) |
+| Interface or copy | [Interface design](references/methods/interface-design.md) or [Interface copy](references/interface-copy.md) |
+| Participant study or accessibility | [Usability testing](references/usability-testing.md) or [Web accessibility](references/methods/web-accessibility.md) |
+| Gestures or motion review | [Apple design](references/methods/apple-design.md) or [Animation review](references/methods/review-animations.md) |
+| Working pages, maps or scenario catalogs | [Canvas layout](references/canvas-layout.md) |
+| Cover or thumbnail | [File cover](references/file-cover.md) |
 
-Link Figma scenario IDs to their authoritative contracts and tests in the project. Show the relevant user-visible behavior in Figma.
+Link Figma scenario IDs to the project contracts and tests. Show the user-visible behavior in Figma.
 
 ## Figma workflows
 
-For an existing file, [resolve the project and file](references/canvas-layout.md#find-the-project-and-file) before opening it. Check access to the selected file and operation. Use `figma-create-new-file` for a new file and `figma-use` before canvas operations or calling `use_figma`. Pair it with the applicable official workflow.
+Use the requested project or worktree, its `AGENTS.md`, `.ocmi/memory/STATE.md` and enabled add-on generation. Use the requested Figma link or the active link confirmed in project state or design decisions. Distinguish archives and copies by file key. Ask if the target is missing or ambiguous. Use Figma MCP and check access to the target and operation. If blocked, report it and continue authorized local work. Desktop takeover or shared mouse or keyboard input requires separate permission.
 
-| Work | Official workflow |
+Use `figma-create-new-file` for new files and `figma-use` before canvas operations or `use_figma`.
+
+| Work | Figma workflow |
 | --- | --- |
-| Composed Design layouts | `figma-generate-design`. Keep working maps on the Design canvas. |
-| Components, variants, variables | `figma-generate-library`. |
-| Separate FigJam board | `figma-use-figjam`. For supported diagrams use `figma-generate-diagram`. |
-| Code and design | `figma-code-workflows` for an authorized code-to-Figma transfer. `figma-design-to-code` for implementation from Figma and before `get_design_context`. `figma-code-connect` for mapping components to code. |
-| Native spec and motion | `figma-spec` for specs, `figma-use-motion` for canvas motion, `figma-implement-motion` for implementing it. |
-
-If Figma access is unavailable, continue authorized local design work. Report the pending Figma step and the checks performed locally.
+| Composed layouts and working maps in Design | `figma-generate-design` |
+| Components, variants, variables | `figma-generate-library` |
+| FigJam and diagrams | `figma-use-figjam` for FigJam, `figma-generate-diagram` for supported diagrams |
+| Import, implement or map code | `figma-code-workflows` for authorized imports, `figma-design-to-code` for implementation and before `get_design_context`, `figma-code-connect` for component mapping |
+| Specs or motion | `figma-spec`, `figma-use-motion` for Figma motion, `figma-implement-motion` for implementation |
 
 ## Verify and deliver
 
-Read back changed frames or components. For working-file changes, check changed page backgrounds at overview zoom and review any changed cover at thumbnail size. Cover the main path and relevant empty, error, loading and access states. For rendered web work, apply `ocmi-frontend-design`, `ocmi-impeccable`, `ocmi-browser-check` and `ocmi-code-review` at their applicable stages. Reuse shared evidence. State what was checked in the design, browser, assistive technology or participant session, and distinguish proposed checks from observed results.
+Read back changes, including page backgrounds at overview zoom and covers at thumbnail size. Check the main path and relevant empty, error, loading and access states. For rendered web work, use `ocmi-frontend-design`, `ocmi-impeccable`, `ocmi-browser-check` and `ocmi-code-review` where applicable. Name the evidence surface and separate observed results from pending checks.
 
 [Method sources](references/SOURCES.md)

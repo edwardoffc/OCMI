@@ -1,16 +1,14 @@
 # Technical and cross-system scenarios
 
-Keep user steps and visible outcomes in the product flow. Keep detailed API, event and storage rules beside the owning implementation or technical specification. Use one scenario ID to link the flow, the repository contract and the acceptance checks.
+Show user steps and visible outcomes in the product flow. Keep API, event and storage rules with the owning implementation or spec. Link the flow, contract and acceptance checks by scenario ID.
 
-For a cross-system scenario, record these details where they affect the result.
+- Record the actor, trigger, permissions and starting state.
+- Name participating systems, state owners and what confirms each change.
+- Include the expected result and consequential variants such as denial, delay, partial success, duplicate delivery or disconnect.
+- Define recovery, retry conditions and what the user sees when the outcome is unknown.
+- Give the normal path and each consequential variant an observable acceptance check.
 
-- The initiating role or process, its trigger, required permissions and starting state.
-- The participating systems, the owner of each state change and what confirms that it happened.
-- The expected result and material alternatives, such as denial, a delay, partial success, duplicate delivery or an interrupted connection.
-- The recovery action, its retry conditions and the user-visible response when the outcome is unknown.
-- One observable acceptance check for the normal path and each material alternative.
-
-Use a sequence diagram to clarify ownership and order, or a state diagram to clarify legal transitions. Include the variant that matters to the design. The examples depict a proposed submission contract.
+Use a sequence diagram for order and ownership or a state diagram for legal transitions. Show variants that affect the design. The examples show a proposed contract.
 
 ```mermaid
 sequenceDiagram
@@ -35,6 +33,4 @@ stateDiagram-v2
     Unknown --> Ready: Status lookup allows retry
 ```
 
-In Figma, label the corresponding screens or states with the scenario ID and a link to the repository. Before handoff, check that every visible branch maps to a supported behavior or an explicitly open decision. [Sequence diagrams](https://mermaid.js.org/syntax/sequenceDiagram.html) · [State diagrams](https://mermaid.js.org/syntax/stateDiagram.html)
-
-For a scenario catalog or flow on a working Design page, use [canvas layout](canvas-layout.md).
+In Figma, label screens or states with the scenario ID and repository link. Before handoff, map every visible branch to supported behavior or an open decision. For a Design catalog or flow, use [canvas layout](canvas-layout.md). [Sequence diagrams](https://mermaid.js.org/syntax/sequenceDiagram.html) · [State diagrams](https://mermaid.js.org/syntax/stateDiagram.html)

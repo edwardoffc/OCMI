@@ -23,6 +23,13 @@
       }
     },
     {
+      "target": "references/file-cover.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/file-cover.md",
+        "ru": "addons/product-design-figma/files/ru/references/file-cover.md"
+      }
+    },
+    {
       "target": "references/technical-scenarios.md",
       "sources": {
         "en": "addons/product-design-figma/files/en/references/technical-scenarios.md",
