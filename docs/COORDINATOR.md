@@ -20,7 +20,7 @@ On the first coordinator visit after home setup, give a compact overview with th
 
 Use the latest official numbered plain-file release. Verify and stage it outside the home through [Bootstrap](BOOTSTRAP.md#verify-the-numbered-delivery), independently of the delivery recorded for the installed home. From the verified extraction in PowerShell 7, run `Invoke-OcmiAddon.ps1 -Mode Catalog -Delivery <delivery>` without `-Scope` or `-Root`. On `catalogued`, use the manifest names, purposes, versions and scopes. For a selected or authorized root, run read-only `Inventory` from the same delivery for local selections and compatibility with the installed base. Show enabled selections and compatible offers separately, including newer versions of enabled add-ons. Flag dependency availability when relevant. A compatible add-on can be offered even if the installed base is unchanged.
 
-If the current release or catalog cannot be verified, report that the current catalog is unavailable. Use an existing verified delivery for local inventory when available. Distinguish a checked empty result from an unknown one. Connect or update only a compatible package for the root the user chose.
+When reporting what is new, compare against a previous verified catalog if available. If the current catalog cannot be verified, label it unavailable and use an existing verified delivery for local inventory when possible. Distinguish a checked empty result from an unknown one. Connect or update only a compatible package for the root the user chose.
 
 For add-on operations in the selected home or project, use the [add-on guide](ADDONS.md). For task-specific workflows, use the [home skills catalog](../skills/README.md) or the project catalog at `.ocmi/system/skills/README.md`.
 
