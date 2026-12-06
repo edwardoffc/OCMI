@@ -6,7 +6,7 @@ Connect `product-design-figma` to the selected project using the OCMI add-on gui
 
 The official Figma plugin supplies the tools and workflows for Figma operations. Account and file permissions are checked separately. If Figma access is unavailable, scenarios, interface notes and handoff materials can still be prepared locally.
 
-The Canvas Layout reference linked from the skill explains the working-file defaults, the template workflow and how to keep durable project preferences.
+The Canvas Layout reference covers finding the existing file, choosing a working-file style, creating readable thumbnails and preserving project preferences.
 
 ## Русский
 
@@ -14,4 +14,4 @@ The Canvas Layout reference linked from the skill explains the working-file defa
 
 Инструменты и инструкции для работы в Figma предоставляет официальный плагин. Доступ к аккаунту и файлу проверяется отдельно. Если Figma недоступна, сценарии, описания интерфейса и материалы для передачи в разработку можно подготовить локально.
 
-Справка по холсту по ссылке из навыка описывает стандарт оформления, работу с шаблоном и хранение постоянных настроек проекта.
+Справка по холсту описывает поиск существующего файла, выбор оформления рабочего пространства, читаемость обложек и постоянные настройки проекта.
