@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "product-design-figma",
   "name": "Product Design and Figma",
-  "summary": "Design product maps, scenarios, wireframes and interfaces in a selected project.",
-  "version": "1.0.4",
+  "summary": "Research products, map journeys, design UX scenarios, wireframes, interfaces and prototypes, define voice and prepare handoff in project materials or Figma.",
+  "version": "1.1.0",
   "scope": "project",
   "compatibility": { "minimum": "0.1.6", "maximumExclusive": null },
   "dependencies": [{ "id": "figma", "kind": "plugin" }],
@@ -16,10 +16,38 @@
       }
     },
     {
+      "target": "references/reconciliation.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/reconciliation.md",
+        "ru": "addons/product-design-figma/files/ru/references/reconciliation.md"
+      }
+    },
+    {
       "target": "references/canvas-layout.md",
       "sources": {
         "en": "addons/product-design-figma/files/en/references/canvas-layout.md",
         "ru": "addons/product-design-figma/files/ru/references/canvas-layout.md"
+      }
+    },
+    {
+      "target": "references/file-structure.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/file-structure.md",
+        "ru": "addons/product-design-figma/files/ru/references/file-structure.md"
+      }
+    },
+    {
+      "target": "references/working-views.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/working-views.md",
+        "ru": "addons/product-design-figma/files/ru/references/working-views.md"
+      }
+    },
+    {
+      "target": "references/linked-checks.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/linked-checks.md",
+        "ru": "addons/product-design-figma/files/ru/references/linked-checks.md"
       }
     },
     {

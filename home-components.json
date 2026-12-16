@@ -92,6 +92,20 @@
       }
     },
     {
+      "id": "placement-tool",
+      "target": "skills/tools/Resolve-OcmiPlacement.ps1",
+      "mode": "exact",
+      "when": "base",
+      "sources": { "en": "tools/Resolve-OcmiPlacement.ps1", "ru": "tools/Resolve-OcmiPlacement.ps1" }
+    },
+    {
+      "id": "placement-library",
+      "target": "skills/tools/OcmiDelivery.ps1",
+      "mode": "exact",
+      "when": "base",
+      "sources": { "en": "tools/OcmiDelivery.ps1", "ru": "tools/OcmiDelivery.ps1" }
+    },
+    {
       "id": "search-first-skill",
       "target": "skills/ocmi-search-first/SKILL.md",
       "mode": "exact",

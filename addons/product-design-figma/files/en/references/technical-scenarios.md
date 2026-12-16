@@ -33,4 +33,4 @@ stateDiagram-v2
     Unknown --> Ready: Status lookup allows retry
 ```
 
-In Figma, label screens or states with the scenario ID and repository link. Before handoff, map every visible branch to supported behavior or an open decision. For a Design catalog or flow, use [canvas layout](canvas-layout.md). [Sequence diagrams](https://mermaid.js.org/syntax/sequenceDiagram.html) · [State diagrams](https://mermaid.js.org/syntax/stateDiagram.html)
+Before handoff, map every visible branch to supported behavior or an open decision. If the project uses Figma for these screens, include the scenario ID and a permitted reference back to the project. For a Design catalog or flow, use [working views](working-views.md) and [canvas layout](canvas-layout.md). [Sequence diagrams](https://mermaid.js.org/syntax/sequenceDiagram.html) · [State diagrams](https://mermaid.js.org/syntax/stateDiagram.html)

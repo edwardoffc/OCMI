@@ -58,8 +58,10 @@ function Get-OcmiAddonVersion($value) {
     return $version
 }
 
-function Read-OcmiAddonManifest([string] $archivePath, [string] $id) {
-    $manifest = ConvertFrom-OcmiAddonJson (Read-Text ((Get-ArchiveEntry $archivePath).Open()))
+function Read-OcmiAddonManifest([string] $archivePath, [string] $id, [string] $installedText) {
+    $installed = $PSBoundParameters.ContainsKey('installedText')
+    if (-not $installed) { $installedText = Read-Text ((Get-ArchiveEntry $archivePath).Open()) }
+    $manifest = ConvertFrom-OcmiAddonJson $installedText
     Assert-OcmiAddonFields $manifest @('schemaVersion', 'id', 'name', 'summary', 'version', 'scope', 'compatibility', 'dependencies', 'files', 'checks')
     if ($manifest.schemaVersion -isnot [long] -or $manifest.schemaVersion -ne 1 -or
         $manifest.id -isnot [string] -or $manifest.id -cne $id -or
@@ -100,7 +102,7 @@ function Read-OcmiAddonManifest([string] $archivePath, [string] $id) {
             if (-not (Test-ComponentPath $source) -or -not $source.StartsWith($sourcePrefix, 'Ordinal')) {
                 throw 'Add-on sources must stay within their own delivery files directory.'
             }
-            $null = Get-ArchiveEntry $source
+            if (-not $installed) { $null = Get-ArchiveEntry $source }
         }
     }
     Assert-ComponentTargets $targets 'Add-on targets have a file and directory collision.'
@@ -112,8 +114,17 @@ function Read-OcmiAddonManifest([string] $archivePath, [string] $id) {
             throw 'Unsupported or duplicate add-on check for this scope.'
         }
     }
-    $null = Get-ArchiveEntry "addons/$id/README.md"
+    if (-not $installed) { $null = Get-ArchiveEntry "addons/$id/README.md" }
     return $manifest
+}
+
+function Get-AddonGeneration($components, [string] $language) {
+    $identity = [ordered]@{
+        language = $language
+        files = @($components | Select-Object target, digest)
+    } | ConvertTo-Json -Depth 4 -Compress
+    $stream = [IO.MemoryStream]::new($encoding.GetBytes($identity), $false)
+    try { return (Get-StreamHash $stream).ToLowerInvariant() } finally { $stream.Dispose() }
 }
 
 function Read-OcmiAddonCatalog {

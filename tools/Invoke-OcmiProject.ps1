@@ -5,7 +5,9 @@ param(
     [ValidateSet('Verify', 'Update')] [string] $Mode = 'Verify',
     [ValidateSet('en', 'ru')] [string] $Language,
     [string] $BackupPath,
-    [string] $SharedContinuation
+    [string] $SharedContinuation,
+    [string] $HomePath,
+    [string] $OperationId
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,10 +16,13 @@ $openMarker = '<!-- ocmi-project -->'
 $closeMarker = '<!-- /ocmi-project -->'
 $receiptTarget = '.ocmi/system/project-install.json'
 $report = [Collections.Generic.List[object]]::new()
+$continuation = $null
 $changes = [Collections.Generic.List[object]]::new()
 $hashes = [ordered]@{}
 $changed = 0
 $recovery = $null
+$resume = $null
+$placement = $null
 $projectLock = $null
 $locked = $false
 
@@ -59,7 +64,7 @@ function Read-ProjectManifest {
     $targets = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($row in $rows) {
         if (-not (Register-Component $row $ids $targets '^[a-z][a-z0-9_-]*$') -or
-            $row.id -eq 'project-version-label' -or
+            $row.id -in @('project-version-label','project-entry-links','continuation-route') -or
             $row.target -eq $receiptTarget -or $row.target -like "$receiptTarget/*" -or
             ($row.target -ceq 'AGENTS.md' -and $row.mode -cne 'managed') -or
             ($row.target -cne 'AGENTS.md' -and ($row.mode -cne 'exact' -or $row.target -cnotlike '.ocmi/system/*'))) {
@@ -236,11 +241,21 @@ function Test-Continuation {
     }
     $planKind = Get-PathKind $plan
     $stateKind = Get-PathKind $state
-    if ($planKind -eq 'file' -and $stateKind -eq 'file') {
-        foreach ($file in @($state,$plan)) {
-            $text = Read-Text ([IO.File]::OpenRead($file))
-            if ([string]::IsNullOrWhiteSpace($text)) { throw "Empty continuation file at $file." }
-            Add-Result ([IO.Path]::GetFileNameWithoutExtension($file)) $file 'verified' 'Existing continuation is readable.'
+    $check = & $checker -ProjectPath $ProjectPath -SharedContinuation $SharedContinuation -AsObject
+    $route = $check.route
+    if ($route.status -notin @('verified','conflict','unverified') -or
+        $check.entry.status -notin @('verified','conflict','unverified')) {
+        throw 'The continuation checker did not return both results.'
+    }
+    $script:continuation = $route
+    Add-Result 'project-entry-links' (Join-Path $ProjectPath 'AGENTS.md') $check.entry.status $check.entry.detail
+    if ($route.status -eq 'unverified' -or $SharedContinuation -or $receipt -or
+        ($planKind -eq 'file' -and $stateKind -eq 'file')) {
+        Add-Result 'continuation-route' $state $route.status $route.detail
+        if ($route.status -eq 'verified') {
+            foreach ($file in @($state,$plan)) {
+                Add-Result ([IO.Path]::GetFileNameWithoutExtension($file)) $file 'verified' 'Existing continuation is readable.'
+            }
         }
         return
     }
@@ -253,10 +268,11 @@ function Test-Continuation {
         $encoding.GetString($entryBytes) -match '(?i)\bocmi\b|\.ocmi[/\\]|(?:PLAN|STATE)\.md'
     $resumeSeeds = $null -ne $resume -and $resume.ContainsKey('.ocmi/memory/STATE.md') -and
         $resume.ContainsKey('.ocmi/memory/PLAN.md')
-    if ($SharedContinuation -or $receipt -or (-not $resumeSeeds -and ($planKind -ne 'missing' -or $stateKind -ne 'missing' -or
-        (Get-PathKind (Join-Path $ProjectPath '.ocmi')) -ne 'missing' -or $priorRoute))) {
+    if (-not $resumeSeeds -and ($planKind -ne 'missing' -or $stateKind -ne 'missing' -or
+        (Get-PathKind (Join-Path $ProjectPath '.ocmi')) -ne 'missing' -or $priorRoute)) {
         throw "The continuation needs review: $state ($stateKind), $plan ($planKind)."
     }
+    $script:continuation = $null
     $prefix = ''
     if ($Language -ceq 'ru') { $prefix = 'locales/ru/' }
     foreach ($name in @('STATE.md','PLAN.md')) {
@@ -271,8 +287,11 @@ function Test-Continuation {
     }
 }
 
+$recordedRelease = $null
 function Inspect-Project {
+    $script:recordedRelease = $null
     $report.Clear()
+    $script:continuation = $null
     $changes.Clear()
     $hashes.Clear()
     $receiptPath = Join-Path $ProjectPath $receiptTarget
@@ -280,6 +299,13 @@ function Inspect-Project {
     $receiptBytes = Read-ProjectFile $receiptPath
     if ($null -ne $receiptBytes) {
         $receipt = Read-Receipt $receiptBytes
+        if ($receipt.version -is [string] -and $receipt.version -cmatch '\A[0-9]+\.[0-9]+\.[0-9]+\z' -and
+            $receipt.sourceCommit -is [string] -and $receipt.sourceCommit -match '\A[0-9a-f]{40}\z' -and
+            $receipt.archiveSHA256 -is [string] -and $receipt.archiveSHA256 -match '\A[0-9a-f]{64}\z') {
+            $script:recordedRelease = [ordered]@{
+                version = $receipt.version; sourceCommit = $receipt.sourceCommit; sha256 = $receipt.archiveSHA256
+            }
+        }
         if ($Language -and $Language -cne $receipt.language) { throw 'Language differs from the installation record.' }
         if ($SharedContinuation -and $SharedContinuation -ine $receipt.sharedContinuation) {
             throw 'Shared continuation differs from the installation record.'
@@ -314,7 +340,7 @@ function Inspect-Project {
             Add-Expected $item
         } catch { Add-Result $row.id $path 'conflict' $_.Exception.Message }
     }
-    if ($report.status -contains 'conflict') { return }
+    if ($report.status -contains 'conflict' -or $report.status -contains 'unverified') { return }
     $record = [ordered]@{
         schemaVersion = 1; language = $Language; sharedContinuation = $SharedContinuation
         version = $package.release.version; sourceCommit = $package.release.sourceCommit
@@ -337,31 +363,55 @@ function Write-NewFile([string] $path, [byte[]] $bytes) {
 }
 
 function Get-BackupDestination {
-    $destination = Get-AbsolutePath $BackupPath
-    foreach ($root in @($ProjectPath, $Delivery)) {
-        if ((Test-WithinPath $destination $root) -or (Test-WithinPath $root $destination)) {
-            throw 'BackupPath must be separate from both the project and the delivery.'
-        }
+    if (-not $placement -or $placement.status -eq 'needsBackupLocation') {
+        throw 'Select a backup location in the home placement record or provide an explicit BackupPath.'
+    }
+    if (-not $placement.backupPath) {
+        throw 'Supply an OperationId for the configured backup location or provide an explicit BackupPath.'
+    }
+    $destination = $placement.backupPath
+    $protected = @($ProjectPath, $Delivery, $placement.home)
+    if ((Get-OcmiPlacementDirectoryKind $destination $protected) -notin @('missing', 'directory')) {
+        throw 'The backup path is redirected, blocked or overlaps an installation or delivery.'
     }
     return $destination
+}
+
+function Test-RecoveryFields($record, [string[]] $fields) {
+    if ($record -isnot [pscustomobject]) { return $false }
+    $names = @($record.PSObject.Properties.Name)
+    return $names.Count -eq $fields.Count -and @($names | Where-Object { $_ -cnotin $fields }).Count -eq 0
 }
 
 function Read-Recovery([string] $destination) {
     $journalPath = Join-Path $destination 'recovery.json'
     if ((Get-PathKind $journalPath) -ne 'file') { throw 'Existing BackupPath needs its original direct recovery.json.' }
-    $journal = Read-Text ([IO.File]::OpenRead($journalPath)) | ConvertFrom-Json
-    if ($journal.project -ine $ProjectPath -or $journal.archiveSHA256 -ine $package.release.sha256 -or
-        $journal.version -cne $package.release.version -or $journal.files -isnot [array] -or $journal.files.Count -eq 0) {
+    $json = Read-Text ([IO.File]::OpenRead($journalPath))
+    $journal = ConvertFrom-Json -InputObject $json -NoEnumerate
+    if (-not (Test-RecoveryFields $journal @('project','archiveSHA256','version','files')) -or
+        $journal.project -isnot [string] -or $journal.project -ine $ProjectPath -or
+        $journal.archiveSHA256 -isnot [string] -or $journal.archiveSHA256 -ine $package.release.sha256 -or
+        $journal.version -isnot [string] -or $journal.version -cne $package.release.version -or
+        $journal.files -isnot [array] -or $journal.files.Count -eq 0) {
         throw 'The recovery journal does not identify this project and delivery.'
     }
+    # ConvertFrom-Json silently keeps only the last occurrence of a repeated key.
+    if ([regex]::Matches($json, '"(?:[^"\\]|\\.)*"\s*:').Count -ne 4 + 4 * $journal.files.Count) {
+        throw 'The recovery journal needs unique fields.'
+    }
     $files = @{}
+    $originals = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $allowed = @($manifest.target) + @($receiptTarget, '.ocmi/memory/STATE.md', '.ocmi/memory/PLAN.md')
     foreach ($entry in $journal.files) {
-        if ($entry.target -cnotin $allowed -or $files.ContainsKey($entry.target) -or $entry.afterSHA256 -notmatch '^[a-f0-9]{64}$') {
+        if (-not (Test-RecoveryFields $entry @('target','original','beforeSHA256','afterSHA256')) -or
+            $entry.target -isnot [string] -or $entry.target -cnotin $allowed -or $files.ContainsKey($entry.target) -or
+            $entry.afterSHA256 -isnot [string] -or $entry.afterSHA256 -notmatch '\A[a-f0-9]{64}\z') {
             throw 'Invalid or duplicated target in the recovery journal.'
         }
         if ($null -ne $entry.beforeSHA256) {
-            if ($entry.beforeSHA256 -notmatch '^[a-f0-9]{64}$' -or $entry.original -notmatch '^before-[a-f0-9]{32}\.bin$' -or
+            if ($entry.beforeSHA256 -isnot [string] -or $entry.beforeSHA256 -notmatch '\A[a-f0-9]{64}\z' -or
+                $entry.beforeSHA256 -eq $entry.afterSHA256 -or $entry.original -isnot [string] -or
+                $entry.original -notmatch '\Abefore-[a-f0-9]{32}\.bin\z' -or -not $originals.Add($entry.original) -or
                 $entry.target -in @('.ocmi/memory/STATE.md', '.ocmi/memory/PLAN.md')) { throw 'Invalid original file binding.' }
             if ((Get-CurrentDigest (Join-Path $destination $entry.original)) -ne $entry.beforeSHA256) {
                 throw "Backup readback failed for $($entry.target)."
@@ -389,6 +439,12 @@ function Save-Recovery {
         return $destination
     }
     $parent = [IO.Path]::GetDirectoryName($destination)
+    if ($placement.backupSource -ne 'explicit') {
+        $anchor = $placement.backupRoot
+        if ($placement.backupSource -eq 'tooldata') { $anchor = $placement.toolDataPath }
+        if ((Get-PathKind $anchor) -ne 'directory') { throw 'The configured backup directory binding is unavailable.' }
+        if ((Get-PathKind $parent) -eq 'missing') { $null = [IO.Directory]::CreateDirectory($parent) }
+    }
     if ((Get-PathKind $parent) -ne 'directory' -or (Get-PathKind $destination) -ne 'missing') {
         throw 'BackupPath must name a new directory in an existing direct parent.'
     }
@@ -446,7 +502,7 @@ try {
     $helperPath = Join-Path $PSScriptRoot 'OcmiDelivery.ps1'
     $libraryStream = [IO.File]::OpenRead($helperPath)
     try {
-        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne 'E21E9F5EB341DB3B7ADBD581C2FD634BF78936C07A0D365AF82FC4514C0D7A18') {
+        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne '42FF426F96595AC7499CE1FBF494E30071B2CA287913C4355902958E8B036BA7') {
             throw 'The release delivery helper differs from the expected implementation.'
         }
         . $helperPath
@@ -455,6 +511,12 @@ try {
     $package = Open-OcmiDelivery $Delivery $PSCommandPath
     $entries = $package.entries
     $manifest = @(Read-ProjectManifest)
+    $checker = Join-Path $PSScriptRoot 'Test-OcmiMemoryLink.ps1'
+    if ((Get-PathKind $checker) -ne 'file') { throw 'Missing direct continuation checker.' }
+    $checkerStream = [IO.File]::OpenRead($checker)
+    if ((Get-StreamHash $checkerStream) -ne (Get-Digest (Read-EntryBytes 'tools/Test-OcmiMemoryLink.ps1'))) {
+        throw 'The continuation checker differs from the verified archive.'
+    }
     $stage = 'project'
     $target = $ProjectPath
     $ProjectPath = Get-AbsolutePath $ProjectPath
@@ -468,19 +530,24 @@ try {
         $projectLock = [Threading.Mutex]::new($false, "Global\OCMI-Project-$lockId")
         try { $locked = $projectLock.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
         if (-not $locked) { throw 'Another OCMI update is active for this project.' }
-        if ($BackupPath) {
-            $stage = 'backup'
-            $target = $BackupPath
+        $stage = 'backup'
+        $target = if ($BackupPath) { $BackupPath } else { $HomePath }
+        $placement = Resolve-OcmiBackupPlacement $HomePath $ProjectPath $Delivery $BackupPath $OperationId -AllowProjectRetry
+        if ($placement.backupPath) {
             $destination = Get-BackupDestination
-            if ((Get-PathKind $destination) -ne 'missing') { $resume = Read-Recovery $destination }
+            if ((Get-PathKind $destination) -eq 'directory') { $resume = Read-Recovery $destination }
         }
+    } else {
+        $stage = 'scope'
+        $target = $HomePath
+        $null = Resolve-OcmiBackupPlacement $HomePath $ProjectPath $Delivery -ScopeOnly
     }
     $stage = 'installation'
     $target = Join-Path $ProjectPath $receiptTarget
     Inspect-Project
-    if ($Mode -eq 'Update' -and $changes.Count -and $report.status -notcontains 'conflict') {
+    if ($Mode -eq 'Update' -and $changes.Count -and $report.status -notcontains 'conflict' -and $report.status -notcontains 'unverified') {
         $stage = 'backup'
-        $target = $BackupPath
+        $target = $placement.backupPath
         $recovery = Save-Recovery
         $stage = 'update'
         foreach ($item in $changes) {
@@ -493,12 +560,13 @@ try {
     }
     $stage = 'project-version-label'
     $target = Join-Path $ProjectPath 'AGENTS.md'
-    if (-not ($report | Where-Object { $_.path -eq $target -and $_.status -eq 'conflict' })) {
+    if (-not ($report | Where-Object { $_.id -eq 'project-entry' -and $_.status -eq 'conflict' })) {
         Test-ProjectVersionLabel $target $package.release.version
     }
 } catch {
     Add-Result $stage $target 'unverified' $_.Exception.Message
 } finally {
+    if ($checkerStream) { $checkerStream.Dispose() }
     if ($locked) { $projectLock.ReleaseMutex() }
     if ($projectLock) { $projectLock.Dispose() }
     if ($package) { $package.zip.Dispose() }
@@ -511,7 +579,8 @@ elseif (@($report | Where-Object { $_.status -ne 'verified' }).Count -gt 0) { $s
 $result = [ordered]@{
     status = $status; scope = 'project'; project = $ProjectPath; mode = $Mode
     version = $package.release.version; sourceCommit = $package.release.sourceCommit; changed = $changed
-    backup = $recovery; components = $report.ToArray()
+    recordedRelease = $recordedRelease; archiveSHA256 = $package.release.sha256
+    backup = $recovery; components = $report.ToArray(); continuation = $continuation
 }
 $json = $result | ConvertTo-Json -Depth 6
 [regex]::Replace($json, '[^\x00-\x7f]', { param($m) '\u{0:x4}' -f [int][char]$m.Value })

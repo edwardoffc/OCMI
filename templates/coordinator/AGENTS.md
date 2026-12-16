@@ -8,4 +8,8 @@ When a decision or continuation changes, replace its current entry, preserve the
 
 For an OCMI update, use `skills/ocmi-update/SKILL.md` in the selected home.
 
-For the first overview after setup or a request to find or manage add-ons, start with the add-on section of `instructions/COORDINATOR.md` in the selected home.
+Before choosing where to write persistent files or recovery copies, use the placement section of `instructions/COORDINATOR.md` and the selected home's local settings.
+
+For personal work check `../../skills/addons/personal-memory/selection.json` in the selected home. Only a valid enabled selection routes through `../personal/AGENTS.md`. Keep personal deliveries out of coordinator and Sync roots. If unavailable, leave memory and choices unchanged. The owner can still request work on specific files.
+
+For the first visit after setup and add-on requests, follow [Manage add-ons](../../instructions/COORDINATOR.md#manage-add-ons). On return, continue the requested work without repeating the welcome.

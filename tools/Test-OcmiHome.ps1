@@ -1,10 +1,20 @@
 [CmdletBinding()]
 param(
     [Alias('Home')] [string] $HomePath,
-    [string] $Delivery
+    [string] $Delivery,
+    [ValidateSet('Verify','Preview','Update','Recover')] [string] $Mode = 'Verify',
+    [string] $BackupPath,
+    [string] $OperationId,
+    [string] $PreviousDelivery,
+    [string] $PlanHash
 )
 
 $ErrorActionPreference = 'Stop'
+$projection = @{}
+$recordedRelease = $null
+$operation = [ordered]@{
+    mode = $Mode; planHash = $null; backup = $null; changed = 0; changes = @(); error = $null
+}
 $components = [Collections.Generic.List[object]]::new()
 $version = $null
 $sourceCommit = $null
@@ -27,14 +37,25 @@ function Complete-Check {
         $status = 'incomplete'
         $code = 1
     }
-    $json = [ordered]@{
+    $result = [ordered]@{
         status = $status
         scope = 'home'
         home = $HomePath
         version = $version
         sourceCommit = $sourceCommit
         components = $components.ToArray()
-    } | ConvertTo-Json -Depth 5
+    }
+    if ($Mode -ne 'Verify') {
+        if ($code -eq 0) {
+            $result.status = @{Preview = 'ready'; Update = 'updated'; Recover = 'recovered'}[$Mode]
+        }
+        $result += $operation
+    }
+    if ($Mode -eq 'Verify') {
+        $result.recordedRelease = $recordedRelease
+        $result.archiveSHA256 = $release.sha256
+    }
+    $json = $result | ConvertTo-Json -Depth 5
     # Keep JSON portable through Windows PowerShell's console encoding.
     [regex]::Replace($json, '[^\x00-\x7f]', { param($match) '\u{0:x4}' -f [int][char]$match.Value })
     exit $code
@@ -79,7 +100,16 @@ function Read-Manifest {
     return $rows
 }
 
+# Preview runs the verifier over proposed bytes without creating a shadow installation.
+function Read-HomeText([string] $path) {
+    if ($projection.ContainsKey($path)) {
+        return Read-Text ([IO.MemoryStream]::new($projection[$path], $false))
+    }
+    return Read-Text ([IO.File]::OpenRead($path))
+}
+
 function Get-RequiredFile($id, [string] $path) {
+    if ($projection.ContainsKey($path)) { return $true }
     $kind = Get-PathKind $path
     switch ($kind) {
         'file' { return $true }
@@ -91,83 +121,14 @@ function Get-RequiredFile($id, [string] $path) {
     return $false
 }
 
-function Read-LocalConfiguration([string] $path) {
-    $actual = Read-Text ([IO.File]::OpenRead($path))
-    $openMarker = '<!-- ocmi-home-config -->'
-    $closeMarker = '<!-- /ocmi-home-config -->'
-    $fence = [regex]::Match($actual, '(?m)^<!-- ocmi-home-config -->[ \t]*\n[ \t]*```json[ \t]*\n(?<json>[\s\S]*?)\n[ \t]*```[ \t]*\n<!-- /ocmi-home-config -->[ \t]*$')
-    if (-not $fence.Success -or [regex]::Matches($actual, [regex]::Escape($openMarker)).Count -ne 1 -or
-        [regex]::Matches($actual, [regex]::Escape($closeMarker)).Count -ne 1) {
-        throw 'A single marked JSON configuration is required.'
-    }
-    $config = ConvertFrom-FlatJson $fence.Groups['json'].Value
-    $required = @('schemaVersion', 'language', 'home', 'personal', 'toolData', 'toolDataPath')
-    if (@($config.PSObject.Properties.Name | Where-Object { $_ -cnotin $required }).Count -ne 0 -or
-        @($config.PSObject.Properties).Count -ne $required.Count -or
-        ($config.schemaVersion -isnot [int] -and $config.schemaVersion -isnot [long]) -or $config.schemaVersion -ne 1 -or
-        $config.language -isnot [string] -or $config.language -cnotin @('en', 'ru') -or
-        $config.home -isnot [string] -or $config.personal -isnot [string] -or $config.toolData -isnot [string] -or
-        $config.personal -cnotin @('enabled', 'declined', 'notConfigured') -or
-        $config.toolData -cnotin @('enabled', 'declined', 'notConfigured') -or
-        ($null -ne $config.toolDataPath -and $config.toolDataPath -isnot [string])) {
-        throw 'The local configuration has invalid or ambiguous fields.'
-    }
-    return $config
-}
-
-function Read-HomeAddonSelection([string] $path, [string] $id, [string] $language) {
-    $kind = Get-PathKind $path
-    if ($kind -ceq 'missing') { return $null }
-    if ($kind -cne 'file') { throw 'The selection is blocked, redirected or unreadable.' }
-
-    $record = ConvertFrom-FlatJson (Read-Text ([IO.File]::OpenRead($path)))
-    $fields = @('schemaVersion', 'id', 'scope', 'enabled', 'version', 'language', 'generation', 'bindingPath')
-    $names = @($record.PSObject.Properties.Name)
-    if ($names.Count -ne $fields.Count -or @($names | Where-Object { $_ -cnotin $fields }).Count -or
-        ($record.schemaVersion -isnot [int] -and $record.schemaVersion -isnot [long]) -or $record.schemaVersion -ne 1 -or
-        $record.id -isnot [string] -or $record.id -cne $id -or $record.scope -isnot [string] -or $record.scope -cne 'home' -or
-        $record.enabled -isnot [bool] -or $record.language -isnot [string] -or $record.language -cnotin @('en', 'ru') -or
-        ($record.enabled -and $record.language -cne $language)) {
-        throw 'The selection has invalid fields, scope or language.'
-    }
-    if ($null -eq $record.version -and $null -eq $record.generation) {
-        if ($record.enabled -or $null -ne $record.bindingPath) { throw 'An uninstalled selection must be a decline.' }
-    } else {
-        $parsedVersion = $null
-        if ($record.version -isnot [string] -or
-            $record.version -cnotmatch '\A(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\z' -or
-            -not [version]::TryParse($record.version, [ref] $parsedVersion) -or
-            $record.generation -isnot [string] -or $record.generation -cnotmatch '\A[0-9a-f]{64}\z') {
-            throw 'The selection has an invalid version or generation.'
-        }
-    }
-    if ($null -ne $record.bindingPath -and ($id -ceq 'personal-memory' -or $record.bindingPath -isnot [string] -or
-            (Get-AbsolutePath $record.bindingPath) -cne $record.bindingPath)) {
-        throw 'The selection has an invalid directory binding.'
-    }
-    return $record
-}
-
-function Get-HomeAddonChoice([string] $id, [string] $legacy, [string] $language) {
-    $source = "addons/$id/addon.json"
-    $path = Join-Path $HomePath "skills/addons/$id/selection.json"
-    $choice = [pscustomobject]@{
-        native = $entries.ContainsKey($source); valid = $true; path = $path; status = $legacy; record = $null; pending = $false
-    }
-    if (-not $choice.native) { return $choice }
+function Get-HomeAddonChoice([string] $id) {
     try {
-        $null = Get-ArchiveEntry $source
-        $choice.record = Read-HomeAddonSelection $path $id $language
-        if ($null -eq $choice.record) { $choice.pending = $legacy -cne 'notConfigured' }
-        elseif ($choice.record.enabled) { $choice.status = 'enabled' }
-        elseif ($null -eq $choice.record.generation) { $choice.status = 'declined' }
-        else { $choice.status = 'disabled' }
+        $null = Get-ArchiveEntry "addons/$id/addon.json"
+        return Get-OcmiHomeChoice $HomePath $config $id
     } catch {
-        $choice.valid = $false
-        $choice.status = $null
-        Add-Component "$id-selection" $path 'unverified' $_.Exception.Message
+        Add-Component "$id-selection" (Join-Path $HomePath "skills/addons/$id/selection.json") 'unverified' $_.Exception.Message
+        return $null
     }
-    return $choice
 }
 
 function Add-MigrationPending($choice, [string] $id) {
@@ -255,22 +216,32 @@ function Find-LinkProblem([string] $actual, [string] $path) {
         } catch {
             return $_.Exception.Message
         }
-        if (-not $linkFiles.Contains($linkPath)) {
-            if ($linkDirectories.Contains($linkPath) -or
-                ($personal.status -ceq 'enabled' -and (Test-WithinPath $linkPath $personalDirectory))) {
-                continue
-            }
-            return "A Markdown link targets an undeclared home path at $linkPath."
+        $private = $personal.status -ceq 'enabled' -and (Test-WithinPath $linkPath $personalDirectory) -and
+            $linkPath -ne $personalPath
+        $extension = $false
+        foreach ($root in $extensions) {
+            if (Test-WithinPath $linkPath $root) { $extension = $true; break }
+        }
+        $directory = $linkDirectories.Contains($linkPath)
+        if (-not ($linkFiles.Contains($linkPath) -or $directory -or $private -or $extension)) {
+            return "A Markdown link targets an undeclared or inactive home path at $linkPath."
         }
         $kind = Get-PathKind $linkPath
-        if ($kind -ne 'file') {
+        if ($projection.ContainsKey($linkPath)) { $kind = 'file' }
+        elseif ($kind -eq 'missing' -and $directory -and $projection.Count) { $kind = 'directory' }
+        $parts = $destination.Split('#', 2)
+        $fragment = $parts.Length -eq 2 -and $parts[1]
+        if ($kind -eq 'directory' -and ($directory -or $private -or $extension) -and -not $fragment) { continue }
+        if ($kind -ne 'file' -or $directory) {
             return "A Markdown link target is $kind at $linkPath."
         }
-        $parts = $destination.Split('#', 2)
-        if ($parts.Length -eq 2 -and $parts[1] -and $markdownTargets.Contains($linkPath)) {
+        if ($fragment) {
+            if ($private -or -not $linkPath.EndsWith('.md', 'OrdinalIgnoreCase')) {
+                return "The linked heading needs separate review at $linkPath."
+            }
             $markdown = $actual
             if ($linkPath -ne $path) {
-                $markdown = Read-Text ([IO.File]::OpenRead($linkPath))
+                $markdown = Read-HomeText $linkPath
             }
             if (-not (Test-MarkdownHeading $markdown ([Uri]::UnescapeDataString($parts[1])))) {
                 return "A Markdown link heading is absent in $linkPath."
@@ -294,31 +265,266 @@ function Test-ReadmeReference([string] $reference, [string] $path) {
     return $true
 }
 
-function Test-Layout([string] $path, $names) {
-    $kind = Get-PathKind $path
-    if ($kind -ne 'directory') {
-        if ($kind -eq 'missing') {
-            Add-Component 'home-layout' $path 'missing' 'The layout directory is absent.'
-        } elseif ($kind -in @('file', 'blocked')) {
-            Add-Component 'home-layout' $path 'conflict' 'Expected a layout directory.'
-        } else {
-            Add-Component 'home-layout' $path 'unverified' 'The layout directory or an ancestor is unreadable or redirects.'
+function Test-HomeRelease([string] $text, [string] $path, $release) {
+    $versionPattern = '(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)'
+    # The second label is the previous Russian LOCAL.md template's active release line.
+    $legacyLabel = '(?:Active release|\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u044e\u0449\u0438\u0439 \u0440\u0435\u043b\u0438\u0437)'
+    $content = Get-MarkdownContent $text
+    $legacyNotes = [regex]::Matches($content, "(?im)^ {0,3}[-+*][ \t]+$legacyLabel[ \t]*:[^\n]*$")
+    $markerName = 'ocmi-home-release'
+    $markerCount = [regex]::Matches($text, '(?i)<!--\s*/?\s*ocmi-home-release\b').Count
+
+    if ($markerCount) {
+        if ($markerCount -ne 2 -or $legacyNotes.Count) {
+            Add-Component 'home-release' $path 'unverified' 'Conflicting or incomplete active release markers or notes.'
+            return
         }
+        # The opening marker must sit in the document, outside any example fence or comment.
+        $opening = '(?m)^<!-- ocmi-home-release -->[ \t]*$'
+        $probe = '(?m)^ocmi-home-release$'
+        $withOpening = Get-MarkdownContent ([regex]::Replace($text, $opening, $markerName))
+        if ([regex]::Matches($withOpening, $probe).Count -ne 1 + [regex]::Matches($content, $probe).Count) {
+            Add-Component 'home-release' $path 'unverified' 'The marked home release record is misplaced or malformed.'
+            return
+        }
+        try {
+            $identity = Read-OcmiPlacementBlock $text $markerName
+        } catch {
+            Add-Component 'home-release' $path 'unverified' 'The marked home release record is malformed or ambiguous.'
+            return
+        }
+        if (-not (Test-OcmiPlacementRecord $identity @('schemaVersion', 'version', 'tag', 'sourceCommit', 'sha256')) -or
+            $identity.version -isnot [string] -or $identity.version -cnotmatch "\A$versionPattern\z" -or
+            $identity.tag -isnot [string] -or $identity.tag -cnotmatch "\Av$versionPattern\z" -or
+            $identity.sourceCommit -isnot [string] -or $identity.sourceCommit -notmatch '\A[0-9a-f]{40}\z' -or
+            $identity.sha256 -isnot [string] -or $identity.sha256 -notmatch '\A[0-9a-f]{64}\z') {
+            Add-Component 'home-release' $path 'unverified' 'The marked home release record has invalid schema or fields.'
+            return
+        }
+    } else {
+        if ($legacyNotes.Count -ne 1) {
+            $reason = if ($legacyNotes.Count) { 'Multiple active legacy release notes.' } else { 'The active home release record is missing.' }
+            Add-Component 'home-release' $path 'unverified' $reason
+            return
+        }
+        $legacyPattern = "\A- ${legacyLabel}: (?<version>$versionPattern), (?<tag>v$versionPattern), " +
+            '(?<sourceCommit>[0-9a-fA-F]{40}), (?<sha256>[0-9a-fA-F]{64})[ \t]*\z'
+        $legacy = [regex]::Match($legacyNotes[0].Value, $legacyPattern)
+        if (-not $legacy.Success -or $legacy.Groups['tag'].Value -cne ('v' + $legacy.Groups['version'].Value)) {
+            Add-Component 'home-release' $path 'unverified' 'The legacy active release note is incomplete or ambiguous.'
+            return
+        }
+        $identity = @{
+            version = $legacy.Groups['version'].Value
+            tag = $legacy.Groups['tag'].Value
+            sourceCommit = $legacy.Groups['sourceCommit'].Value
+            sha256 = $legacy.Groups['sha256'].Value
+        }
+    }
+
+    $expected = [ordered]@{
+        version = $release.version
+        tag = 'v' + $release.version
+        sourceCommit = $release.sourceCommit
+        sha256 = $release.sha256
+    }
+    if ($Mode -eq 'Verify') {
+        $script:recordedRelease = [ordered]@{
+            version = $identity.version; tag = $identity.tag
+            sourceCommit = $identity.sourceCommit; sha256 = $identity.sha256
+        }
+    }
+    $different = @($expected.Keys | Where-Object { $identity.$_ -ine $expected[$_] })
+    if ($different.Count) {
+        Add-Component 'home-release' $path 'stale' ('Fields differ from selected delivery: ' + ($different -join ', ') + '.')
+    } elseif (-not $markerCount) {
+        Add-Component 'home-release' $path 'migrationPending' 'The legacy note matches the delivery and needs migration to the marked home release record.'
+    } else {
+        Add-Component 'home-release' $path 'verified' 'The active home release record matches the selected delivery.'
+    }
+}
+
+function Find-CoordinatorProblem([string] $actual, [string] $expected) {
+    $content = Get-MarkdownContent $actual
+    $content = [regex]::Replace($content, '<!--[\s\S]*\z', '')
+    $heading = [regex]::Match($content, '(?m)^# [^\n]+').Value.TrimEnd()
+    if ($heading -cne $expected.Split("`n")[0].TrimEnd()) {
+        return 'Coordinator STATE lacks the selected heading.'
+    }
+
+    # Read the fields shared by both release templates to keep this script ASCII.
+    $fields = [regex]::Matches($expected, '(?m)^- (?<label>[^:\n]+): \[[^\n]+\][ \t]*$')
+    if ($fields.Count -ne 7) {
+        return 'The release coordinator STATE template lacks the expected fields.'
+    }
+    $currentWork = $fields[3].Groups['label'].Value
+    $shortCurrentWork = ($currentWork -split ' / ', 2)[0]
+    $operations = $fields[4].Groups['label'].Value
+    $nextStep = $fields[6].Groups['label'].Value
+    $joiner = if ($shortCurrentWork -eq 'Current work') { ' and ' } else { ' ' + [char]0x0438 + ' ' }
+    $shortOperations = ($operations -split ' ', 2)[1]
+    $combinedLabels = @(
+        if ($shortCurrentWork -eq 'Current work') { 'Current work and owned operations' }
+        $shortCurrentWork + $joiner + $operations.ToLowerInvariant()
+        $shortCurrentWork + $joiner + $shortOperations
+    )
+    $templateLabels = $fields | ForEach-Object { $_.Groups['label'].Value }
+
+    $hasCurrentWork = $false
+    $hasOperations = $false
+    $hasNextStep = $false
+    $placeholder = '^(?:\[[^\[\]]*\]|\{\{?.*?\}\}?|<[^>]*>|(?:active|pending|tbd|todo|placeholder|unknown|fill in|\u0430\u043a\u0442\u0438\u0432\u043d\u043e|\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u043e)[.!? ]*)$'
+    $noAction = '^(?:none|n/a|stop|\u043d\u0435\u0442)[.!? ]*$'
+    $entries = [regex]::Matches($content, '(?m)^ {0,3}(?:[-+*][ \t]+)?(?<label>[^:\s][^:\n]*):[ \t]*(?<value>[^\n]*)$')
+    foreach ($entry in $entries) {
+        $label = $entry.Groups['label'].Value.Trim().Trim('*', '_')
+        $isCombined = $label -in $combinedLabels
+        $isCurrentWork = $label -in @($currentWork, $shortCurrentWork)
+        if (-not $isCombined -and -not $isCurrentWork -and $label -notin $templateLabels) {
+            continue
+        }
+        $value = $entry.Groups['value'].Value.Trim(' ', "`t", '*', '_', '`')
+        if ($value -notmatch '[\p{L}\p{N}]' -or $value -match $placeholder) {
+            return 'Coordinator STATE contains an empty or placeholder field.'
+        }
+        if ((($isCurrentWork -or $isCombined) -and $hasCurrentWork) -or
+            (($label -eq $operations -or $isCombined) -and $hasOperations) -or
+            ($label -eq $nextStep -and ($hasNextStep -or $value -match $noAction))) {
+            return 'Coordinator STATE has conflicting fields or lacks a concrete next step.'
+        }
+        if ($isCurrentWork -or $isCombined) {
+            $hasCurrentWork = $true
+        }
+        if ($label -eq $operations -or $isCombined) {
+            $hasOperations = $true
+        }
+        if ($label -eq $nextStep) {
+            $hasNextStep = $true
+        }
+    }
+
+    if (-not $hasCurrentWork -or -not $hasOperations -or -not $hasNextStep) {
+        return 'Coordinator STATE must record current work or STOP, owned active operations, and a next step.'
+    }
+}
+
+function Add-HomeTarget([string] $target) {
+    $null = $linkFiles.Add($target)
+    $parent = [IO.Path]::GetDirectoryName($target)
+    while ($linkDirectories.Add($parent)) {
+        $parent = [IO.Path]::GetDirectoryName($parent)
+    }
+}
+
+function Test-HomeLayout {
+    # Only list the immediate children of manifest-owned directories.
+    foreach ($directory in $linkDirectories) {
+        if ($directory -eq $personalDirectory -or $directory -in $addonContainers -or
+            (Get-PathKind $directory) -ne 'directory') { continue }
+        try {
+            foreach ($item in [IO.Directory]::EnumerateFileSystemEntries($directory)) {
+                if ($linkFiles.Contains($item) -or $linkDirectories.Contains($item) -or
+                    $item -eq $personalDirectory -or $item -eq $addonStore) { continue }
+                if ($item -in $extensions -and (Get-PathKind $item) -eq 'directory') { continue }
+                Add-Component 'home-layout' $item 'conflict' 'Unexpected entry in a managed directory. Preserve for review.'
+            }
+        } catch {
+            Add-Component 'home-layout' $directory 'unverified' 'Cannot list this managed directory.'
+        }
+    }
+    if ('home-layout' -notin $components.id) {
+        Add-Component 'home-layout' $HomePath 'verified' 'No unexpected entries in the inspected base directories.'
+    }
+}
+
+function Test-SelectedGeneration($record, [string] $directory) {
+    $id = $record.id
+    $root = Join-Path $directory "versions/$($record.generation)"
+    $componentId = "$id-generation"
+    $path = Join-Path $root 'addon.json'
+    if (-not (Get-RequiredFile $componentId $path)) { return }
+    try {
+        $manifest = Read-OcmiAddonManifest -id $id -installedText (Read-Text ([IO.File]::OpenRead($path)))
+        if ($manifest.scope -cne 'home' -or $manifest.version -cne $record.version) {
+            Add-Component $componentId $path 'conflict' 'The installed manifest disagrees with the selected scope or version.'
+            return
+        }
+        # Hash in the same order as Connect, independent of the catalog in this base delivery.
+        $targets = @('addon.json', 'README.md') + @($manifest.files | ForEach-Object { "files/$($_.target)" })
+        $files = foreach ($target in $targets) {
+            $path = Join-Path $root $target
+            if (-not (Get-RequiredFile $componentId $path)) { return }
+            [pscustomobject]@{ target = $target; digest = Get-FileDigest $path }
+        }
+        if ((Get-AddonGeneration $files $record.language) -cne $record.generation) {
+            Add-Component $componentId $root 'stale' 'Installed files differ from the selected generation.'
+            return
+        }
+        $path = Join-Path $root 'files'
+        if ((Get-PathKind $path) -ne 'directory') {
+            Add-Component $componentId $path 'conflict' 'The selected payload directory is missing, blocked or redirected.'
+            return
+        }
+        $null = $linkDirectories.Add($path)
+        foreach ($target in $targets) { Add-HomeTarget (Join-Path $root $target) }
+        Add-Component $componentId $root 'verified' 'The installed generation matches the enabled selection.'
+    } catch {
+        Add-Component $componentId $path 'unverified' 'Cannot verify the selected generation or its manifest.'
+    }
+}
+
+function Test-HomeAddonStore {
+    $kind = Get-PathKind $addonStore
+    if ($kind -eq 'missing') { return }
+    if ($kind -ne 'directory') {
+        Add-Component 'home-layout' $addonStore 'unverified' 'The add-on store must be a direct directory.'
         return
     }
     try {
-        $layoutOk = $true
-        foreach ($entryPath in [IO.Directory]::EnumerateFileSystemEntries($path)) {
-            if (-not $names.Contains([IO.Path]::GetFileName($entryPath))) {
-                Add-Component 'home-layout' $entryPath 'conflict' 'Unexpected layout entry needs review.'
-                $layoutOk = $false
+        $directory = $addonStore
+        foreach ($directory in [IO.Directory]::EnumerateFileSystemEntries($addonStore)) {
+            $id = [IO.Path]::GetFileName($directory)
+            if ($id -ceq 'legacy-imported.json' -and (Get-PathKind $directory) -eq 'file') { continue }
+            if (-not (Test-OcmiAddonId $id) -or (Get-PathKind $directory) -ne 'directory') {
+                Add-Component 'home-layout' $directory 'conflict' 'Unexpected add-on store entry needs review.'
+                continue
+            }
+            $selection = Join-Path $directory 'selection.json'
+            $versions = Join-Path $directory 'versions'
+            $null = $addonContainers.Add($directory)
+            $null = $addonContainers.Add($versions)
+            foreach ($item in [IO.Directory]::EnumerateFileSystemEntries($directory)) {
+                if ($item -eq $selection) { continue }
+                if ($item -ne $versions -or (Get-PathKind $item) -ne 'directory') {
+                    Add-Component 'home-layout' $item 'conflict' 'Unexpected add-on entry needs review.'
+                    continue
+                }
+                foreach ($generation in [IO.Directory]::EnumerateFileSystemEntries($versions)) {
+                    if ([IO.Path]::GetFileName($generation) -cnotmatch '\A[0-9a-f]{64}\z' -or
+                        (Get-PathKind $generation) -ne 'directory') {
+                        Add-Component 'home-layout' $generation 'conflict' 'Unexpected generation entry needs review.'
+                    }
+                }
+            }
+            if (-not $config) { continue }
+            if ($id -ceq 'personal-memory') { $record = $personal.record }
+            elseif ($id -ceq 'tooldata') { $record = $toolData.record }
+            else {
+                try {
+                    $record = Read-OcmiSelection $selection $id 'home' $config.language
+                    if (-not $record) { throw 'Absent selection.' }
+                } catch {
+                    Add-Component "$id-selection" $selection 'unverified' 'A valid home selection is required.'
+                    continue
+                }
+            }
+            if ($record.enabled) {
+                $null = $linkFiles.Add($selection)
+                Test-SelectedGeneration $record $directory
             }
         }
-        if ($layoutOk) {
-            Add-Component 'home-layout' $path 'verified' 'Only declared entries are present at this level.'
-        }
     } catch {
-        Add-Component 'home-layout' $path 'unverified' 'Layout entries could not be read.'
+        Add-Component 'home-layout' $directory 'unverified' 'Cannot list the add-on store or a managed package directory.'
     }
 }
 
@@ -337,13 +543,14 @@ function Test-Component($component, [string] $language) {
             } finally {
                 $stream.Dispose()
             }
-            if ((Get-FileDigest $path) -ne $expectedHash) {
+            $digest = if ($projection.ContainsKey($path)) { Get-HomeHash $projection[$path] } else { Get-FileDigest $path }
+            if ($digest -ne $expectedHash) {
                 Add-Component $component.id $path 'stale' 'File bytes differ from the selected release.'
                 return
             }
         }
         if ($component.mode -cne 'exact' -or $path.EndsWith('.md', 'OrdinalIgnoreCase')) {
-            $actual = Read-Text ([IO.File]::OpenRead($path))
+            $actual = Read-HomeText $path
         }
         switch -CaseSensitive ($component.mode) {
             'managed' {
@@ -376,23 +583,19 @@ function Test-Component($component, [string] $language) {
             }
             'state' {
                 $expected = Read-Text ($entry.Open())
-                $content = Get-MarkdownContent $actual
-                $heading = [regex]::Match($content, '(?m)^#\s+[^\n]+')
-                $scaffold = [regex]::Matches($expected, '(?m)^- .+: \[[^\n]+\][ \t]*$')
-                $active = $heading.Success -and $heading.Value.TrimEnd() -ceq $expected.Split("`n")[0].TrimEnd() -and
-                    $content.Substring($heading.Index + $heading.Length) -match '[\p{L}\p{N}]'
-                $lines = $content.Split("`n").TrimEnd()
-                if (-not $active -or ($scaffold | Where-Object { $lines -ccontains $_.Value.TrimEnd() })) {
-                    Add-Component $component.id $path 'stale' 'Coordinator STATE lacks the selected heading or still contains unfilled scaffolding.'
+                $addition = $actual
+                $problem = Find-CoordinatorProblem $actual $expected
+                if ($problem) {
+                    Add-Component $component.id $path 'stale' $problem
                     return
                 }
             }
         }
-        if ((Get-MarkdownContent $addition) -match '(?i)(?<!`)`(?:\.{1,2}[/\\])*system[/\\][^`\r\n]+`(?!`)') {
-            Add-Component $component.id $path 'conflict' 'Appended guidance refers to the retired system directory.'
+        if ((Get-MarkdownContent $addition) -match '(?i)(?<!`)`(?:\.{1,2}[/\\])*(?:system|OCMI_Sync|legacy|machine)[/\\][^`\r\n]+`(?!`)') {
+            Add-Component $component.id $path 'conflict' 'Local guidance refers to a retired home directory.'
             return
         }
-        if ($path.EndsWith('.md', 'OrdinalIgnoreCase') -and $component.mode -cin @('exact', 'managed', 'readme')) {
+        if ($path.EndsWith('.md', 'OrdinalIgnoreCase')) {
             $problem = Find-LinkProblem $actual $path
             if ($problem) {
                 Add-Component $component.id $path 'conflict' $problem
@@ -409,7 +612,7 @@ try {
     $helperPath = Join-Path $PSScriptRoot 'OcmiDelivery.ps1'
     $libraryStream = [IO.File]::OpenRead($helperPath)
     try {
-        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne 'E21E9F5EB341DB3B7ADBD581C2FD634BF78936C07A0D365AF82FC4514C0D7A18') {
+        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne '42FF426F96595AC7499CE1FBF494E30071B2CA287913C4355902958E8B036BA7') {
             throw 'The release delivery helper differs from the expected implementation.'
         }
         . $helperPath
@@ -431,76 +634,95 @@ try {
 
 $zip = $null
 try {
+    $Delivery = Get-AbsolutePath $Delivery
+    if ((Get-OcmiPlacementDirectoryKind $HomePath @($Delivery)) -ne 'directory') {
+        throw 'Select a direct home separate from the delivery.'
+    }
     $package = Open-OcmiDelivery $Delivery $PSCommandPath
     $zip = $package.zip
     $release = $package.release
     $entries = $package.entries
+    $manifestHelper = Join-Path $PSScriptRoot 'OcmiAddonManifest.ps1'
+    $source = (Get-ArchiveEntry 'tools/OcmiAddonManifest.ps1').Open()
+    try {
+        if ((Get-PathKind $manifestHelper) -ne 'file') { throw 'The add-on manifest helper is not a direct file.' }
+        $helperStream = [IO.File]::OpenRead($manifestHelper)
+        try {
+            if ((Get-StreamHash $helperStream) -ne (Get-StreamHash $source)) {
+                throw 'The add-on manifest helper differs from the verified archive.'
+            }
+            . $manifestHelper
+        } finally { $helperStream.Dispose() }
+    } finally { $source.Dispose() }
     $manifest = @(Read-Manifest)
+    if ($release.PSObject.Properties['tag'] -and ($release.tag -isnot [string] -or $release.tag -cne ('v' + $release.version))) {
+        throw 'The release tag conflicts with the numbered delivery.'
+    }
+    if ($zip.PSObject.Properties['Comment'] -and $zip.Comment -match '\A[0-9a-f]{40}\z' -and
+        $zip.Comment -ine $release.sourceCommit) {
+        throw 'The Git archive comment conflicts with the selected product commit.'
+    }
     $version = $release.version
     $sourceCommit = $release.sourceCommit
-    Add-Component 'delivery' (Join-Path $Delivery $release.archive) 'verified' 'ZIP, version, release metadata and running verifier agree.'
+    Add-Component 'delivery' (Join-Path $Delivery $release.archive) 'verified' "Verified ZIP and tools for v$version, SHA-256 $($release.sha256)."
 } catch {
     if ($zip) { $zip.Dispose() }
     Add-Component 'delivery' $Delivery 'unverified' $_.Exception.Message
     Complete-Check
 }
 
-try {
+function Invoke-HomeInspection {
     $local = $manifest | Where-Object { $_.mode -ceq 'local' }
     $localPath = Join-Path $HomePath $local.target
     $config = $null
     if (Get-RequiredFile $local.id $localPath) {
         try {
-            $candidate = Read-LocalConfiguration $localPath
-            $boundHome = Get-AbsolutePath $candidate.home
-            if ($boundHome -ne $HomePath) {
-                Add-Component $local.id $localPath 'conflict' 'The recorded home differs from the selected home.'
-            } else {
-                $config = $candidate
-                Add-Component $local.id $localPath 'verified' 'The configuration binds the selected home and language.'
+            Test-HomeRelease (Read-HomeText $localPath) $localPath $release
+        } catch {
+            Add-Component 'home-release' $localPath 'unverified' 'The active home release could not be read.'
+        }
+        try {
+            $settings = Read-OcmiHomeSetup $HomePath
+            $config = $settings.config
+            Add-Component $local.id $localPath 'verified' 'The configuration binds the selected home and language.'
+            if ($settings.backupRoot) {
+                $kind = Get-OcmiPlacementDirectoryKind $settings.backupRoot @($HomePath, $Delivery)
+                if ($kind -eq 'directory') { $kind = 'verified' }
+                Add-Component 'backup-root' $settings.backupRoot $kind 'Checked the configured rollback root.'
             }
         } catch {
-            Add-Component $local.id $localPath 'unverified' 'A single valid OCMI home configuration is required.'
+            Add-Component $local.id $localPath 'unverified' $_.Exception.Message
         }
+    } else {
+        Add-Component 'home-release' $localPath 'unverified' 'Cannot establish the active release without LOCAL.md.'
     }
 
     $personal = $null
     $toolData = $null
     if ($config) {
-        $personal = Get-HomeAddonChoice 'personal-memory' $config.personal $config.language
-        $toolData = Get-HomeAddonChoice 'tooldata' $config.toolData $config.language
+        $personal = Get-HomeAddonChoice 'personal-memory'
+        $toolData = Get-HomeAddonChoice 'tooldata'
     }
 
-    $rootNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    $sharedNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $linkFiles = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $linkDirectories = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    $markdownTargets = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $null = $linkDirectories.Add($HomePath)
     foreach ($component in $manifest) {
-        $segments = $component.target.Split('/')
-        $null = $rootNames.Add($segments[0])
-        if ($segments[0] -ceq '00_OCMI_Sync') {
-            $null = $sharedNames.Add($segments[1])
-        }
         if ($component.when -ceq 'personal' -and $personal.status -cne 'enabled') {
             continue
         }
         $target = Join-Path $HomePath $component.target.Replace('/', '\')
-        $null = $linkFiles.Add($target)
-        $parent = [IO.Path]::GetDirectoryName($target)
-        while ($linkDirectories.Add($parent)) {
-            $parent = [IO.Path]::GetDirectoryName($parent)
-        }
-        if ($component.mode -cin @('exact', 'managed', 'readme') -and $component.target.EndsWith('.md', 'OrdinalIgnoreCase')) {
-            $null = $markdownTargets.Add($target)
-        }
+        Add-HomeTarget $target
     }
-    Test-Layout $HomePath $rootNames
-    Test-Layout (Join-Path $HomePath '00_OCMI_Sync') $sharedNames
-
     $personalDirectory = Join-Path $HomePath '00_OCMI_Sync\personal'
     $personalPath = Join-Path $personalDirectory 'AGENTS.md'
+    $addonStore = Join-Path $HomePath 'skills/addons'
+    $extensions = @('skills/local', 'instructions/local', '00_OCMI_Sync/coordinator/local') |
+        ForEach-Object { Join-Path $HomePath $_ }
+    $addonContainers = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $null = $addonContainers.Add($addonStore)
+    Test-HomeAddonStore
+    Test-HomeLayout
     if ($null -eq $config) {
         Add-Component 'personal' $personalPath 'unverified' 'The recorded personal choice could not be established.'
         Add-Component 'toolData' $localPath 'unverified' 'The recorded ToolData choice could not be established.'
@@ -519,7 +741,7 @@ try {
             }
         }
     }
-    if ($personal.valid) {
+    if ($personal) {
         if ($personal.status -ceq 'enabled') {
             $personalComponent = $manifest | Where-Object { $_.when -ceq 'personal' }
             Test-Component $personalComponent $config.language
@@ -542,44 +764,46 @@ try {
         }
         Add-MigrationPending $personal 'personal-memory'
     }
-    if ($toolData.valid) {
-        $binding = $config.toolDataPath
-        if ($toolData.record) { $binding = $toolData.record.bindingPath }
+    if ($toolData) {
         if ($toolData.status -ceq 'enabled') {
-            $toolPath = $null
-            try { $toolPath = Get-AbsolutePath $binding } catch { }
-            if (-not $toolPath) {
-                if ($toolData.record) { Add-Component 'toolData' $toolData.path 'unverified' 'Enabled ToolData requires its recorded absolute directory binding.' }
-                else { Add-Component 'toolData' $localPath 'unverified' 'Enabled ToolData requires an unambiguous absolute path in LOCAL.md.' }
-            } elseif (Test-WithinPath $toolPath $HomePath) {
-                Add-Component 'toolData' $toolPath 'conflict' 'The recorded ToolData path is inside the selected home.'
-            } elseif ($toolData.native -and ((Test-WithinPath $HomePath $toolPath) -or
-                    (Test-WithinPath $toolPath (Get-AbsolutePath $Delivery)) -or (Test-WithinPath (Get-AbsolutePath $Delivery) $toolPath))) {
-                Add-Component 'toolData' $toolPath 'conflict' 'The recorded ToolData directory overlaps the selected home or delivery.'
-            } else {
-                $kind = Get-PathKind $toolPath
-                switch ($kind) {
-                    'directory' {
-                        if ($toolData.record) { Add-Component 'toolData' $toolPath 'verified' 'Directory metadata is readable at the exact path in the add-on selection.' }
-                        else { Add-Component 'toolData' $toolPath 'verified' 'Directory metadata is readable at the exact path recorded in LOCAL.md.' }
-                    }
-                    'missing' { Add-Component 'toolData' $toolPath 'missing' 'The recorded directory is absent.' }
-                    'file' { Add-Component 'toolData' $toolPath 'conflict' 'The recorded path is a file.' }
-                    'blocked' { Add-Component 'toolData' $toolPath 'conflict' 'A recorded path ancestor is not a directory.' }
-                    default { Add-Component 'toolData' $toolPath 'unverified' 'The recorded directory or an ancestor is unreadable or redirects.' }
-                }
-            }
-        } elseif ($toolData.record) {
-            Add-Component 'toolData' $toolData.path $toolData.status 'ToolData is inactive. Its retained directory binding was not probed.'
-        } elseif ($null -ne $binding) {
-            Add-Component 'toolData' $localPath 'conflict' "ToolData is recorded as $($toolData.status), but LOCAL.md also names a path."
+            $binding = $toolData.bindingPath
+            $kind = Get-OcmiPlacementDirectoryKind $binding @($HomePath, $Delivery)
+            if ($kind -eq 'directory') { $kind = 'verified' }
+            Add-Component 'toolData' $binding $kind 'Checked the exact directory binding without inspecting its contents.'
         } else {
-            Add-Component 'toolData' $localPath $toolData.status 'The recorded choice leaves ToolData unbound.'
+            $path = if ($toolData.record) { $toolData.path } else { $localPath }
+            Add-Component 'toolData' $path $toolData.status 'Inactive ToolData. No retained binding was probed.'
         }
         Add-MigrationPending $toolData 'tooldata'
     }
+}
+
+try {
+    if ($Mode -eq 'Verify') {
+        Invoke-HomeInspection
+    } else {
+        if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Home operations require PowerShell 7.' }
+        $helper = Join-Path $PSScriptRoot 'OcmiHomeOperation.ps1'
+        if ((Get-PathKind $helper) -ne 'file') { throw 'Missing direct home operation helper.' }
+        $file = [IO.File]::OpenRead($helper)
+        try {
+            $source = (Get-ArchiveEntry 'tools/OcmiHomeOperation.ps1').Open()
+            try {
+                if ((Get-StreamHash $file) -ne (Get-StreamHash $source)) {
+                    throw 'Home operation helper differs from the verified archive.'
+                }
+            } finally { $source.Dispose() }
+            . $helper
+            Invoke-HomeOperation
+        } finally { $file.Dispose() }
+    }
 } catch {
-    Add-Component 'home' $HomePath 'unverified' 'The home checks could not be completed.'
+    if ($Mode -eq 'Verify') {
+        Add-Component 'home' $HomePath 'unverified' 'The home checks could not be completed.'
+    } else {
+        $operation.error = $_.Exception.Message
+        Add-Component 'operation' $HomePath 'unverified' $operation.error
+    }
 } finally {
     $zip.Dispose()
 }

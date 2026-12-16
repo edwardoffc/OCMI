@@ -1,11 +1,15 @@
 ---
 name: product-design-figma
-description: "Design a product, user flow, interface, prototype, or Figma artifact in a project with this add-on enabled."
+description: "Research and design a product, scenario, interface or prototype and prepare handoff locally or in Figma."
 ---
 
 # Product Design and Figma
 
-Confirm the project, artifact, audience and outcome. Use relevant evidence, decisions and design assets. Open only the matching methods.
+Start with the selected project's `AGENTS.md`, `.ocmi/memory/STATE.md`, verified add-on generation and relevant decisions. Choose the medium for each item. Follow the request, then the project's established choice. A screen can live in Figma while its scenario stays in the repository.
+
+For local work, answer in the requested format. For a lasting change, use the existing project document by default. No account, subscription, plugin or new file is required. Skip link requests and canvas checks. A local draft leaves the approved source in place.
+
+Open only the methods needed for the audience and outcome.
 
 | Work | Method |
 | --- | --- |
@@ -13,19 +17,26 @@ Confirm the project, artifact, audience and outcome. Use relevant evidence, deci
 | Journeys across channels | [Journey mapping](references/methods/customer-journey-map.md) |
 | Roles, flows and states | [Product behavior and UX](references/methods/product-design-and-ux.md) |
 | System interactions or acceptance | [Technical scenarios](references/technical-scenarios.md) or [Acceptance scenarios](references/methods/test-scenarios.md) |
-| Interface or copy | [Interface design](references/methods/interface-design.md) or [Interface copy](references/interface-copy.md) |
+| Interface notes, voice or copy | [Interface design](references/methods/interface-design.md) or [Interface copy](references/interface-copy.md) |
 | Participant study or accessibility | [Usability testing](references/usability-testing.md) or [Web accessibility](references/methods/web-accessibility.md) |
 | Gestures or motion review | [Apple design](references/methods/apple-design.md) or [Animation review](references/methods/review-animations.md) |
-| Working pages, maps or scenario catalogs | [Canvas layout](references/canvas-layout.md) |
-| Cover or thumbnail | [File cover](references/file-cover.md) |
 
-Link Figma scenario IDs to the project contracts and tests. Show the user-visible behavior in Figma.
+For handoff, link approved scenarios and screens by ID to project contracts and checks. Separate proposals, approved behavior, implementation and test results. Flag open questions.
 
 ## Figma workflows
 
-Use the requested project or worktree, its `AGENTS.md`, `.ocmi/memory/STATE.md` and enabled add-on generation. Use the requested Figma link or the active link confirmed in project state or design decisions. Distinguish archives and copies by file key. Ask if the target is missing or ambiguous. Use Figma MCP and check access to the target and operation. If blocked, report it and continue authorized local work. Desktop takeover or shared mouse or keyboard input requires separate permission.
+For work in a linked file or a move between sources, follow [reconciliation](references/reconciliation.md). Even for a single label, reuse the confirmed file link and check the target and its current edits. If the file is inaccessible, state that its current contents are unchecked, identify blocked actions and continue independent work from confirmed project materials.
 
-Use `figma-create-new-file` for new files and `figma-use` before canvas operations or `use_figma`.
+For authorized Figma operations use the available official plugin and Figma MCP. Use `figma-create-new-file` only for requested creation and `figma-use` before canvas operations or `use_figma`. Desktop takeover or shared mouse or keyboard input requires separate permission.
+
+Before **every Design canvas edit**, including a single label, component or cover, apply [canvas layout](references/canvas-layout.md). Open additional guides only for the work at hand.
+
+| When needed | Guide |
+| --- | --- |
+| Reuse a template, plan pages, build the Product Map or move a branch | [File structure](references/file-structure.md) |
+| Organize scenarios, wireframes, final screens, prototypes or handoff in Design | [Working views](references/working-views.md) |
+| Change or audit links, shared states, instances or dependencies across views | [Linked checks](references/linked-checks.md) |
+| Create or review a cover or thumbnail | [File cover](references/file-cover.md) |
 
 | Work | Figma workflow |
 | --- | --- |
@@ -37,6 +48,6 @@ Use `figma-create-new-file` for new files and `figma-use` before canvas operatio
 
 ## Verify and deliver
 
-Read back changes, including page backgrounds at overview zoom and covers at thumbnail size. Check the main path and relevant empty, error, loading and access states. For rendered web work, use `ocmi-frontend-design`, `ocmi-impeccable`, `ocmi-browser-check` and `ocmi-code-review` where applicable. Name the evidence surface and separate observed results from pending checks.
+Read back changes in the chosen medium. For affected flows, check the main path and relevant empty, error, loading and access states. For canvas changes, check affected page backgrounds at overview zoom and any changed cover at thumbnail size. For rendered web work, use `ocmi-frontend-design`, `ocmi-impeccable`, `ocmi-browser-check` and `ocmi-code-review` where applicable. Name the evidence surface and separate observed results from pending checks.
 
 [Method sources](references/SOURCES.md)

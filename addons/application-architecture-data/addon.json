@@ -3,7 +3,7 @@
   "id": "application-architecture-data",
   "name": "Application Architecture and Data",
   "summary": "Design or review software architecture, API contracts, data models and migrations, reliability, local or mobile data flows, and performance of applications and test harnesses.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "scope": "project",
   "compatibility": {
     "minimum": "0.1.6",

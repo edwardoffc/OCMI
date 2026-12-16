@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string] $ReportPath,
-    [Parameter(Mandatory)] [ValidateRange(0, 2)] [int] $ExitCode
+    [Parameter(Mandatory)] [ValidateRange(0, 2)] [int] $ExitCode,
+    [switch] $AsObject
 )
 
 $ErrorActionPreference = 'Stop'
@@ -88,12 +89,11 @@ function Get-AddonSummary($Row, [bool] $Inventory) {
     $rowFields += @{
         installedVersion = 'String', 'Null'; availableVersion = 'String', 'Null'; compatible = 'Boolean', 'Null'
     }
-    if ($Row.selection -cnotin @('enabled', 'disabled', 'notConfigured', 'migrationPending')) {
+    if ($Row.selection -cnotin @('enabled', 'declined', 'disabled', 'notConfigured', 'migrationPending')) {
         throw 'The report has an invalid add-on selection.'
     }
     if ($Inventory) {
-        $rowFields.compatible = 'Boolean'
-        Assert-ReportFields $Row $rowFields
+        Assert-ReportFields $Row $rowFields @{ comparison = 'String' }
         return $Row
     }
 
@@ -102,7 +102,10 @@ function Get-AddonSummary($Row, [bool] $Inventory) {
         workflowPath = 'String', 'Null'; files = 'OrderedDictionary'; binding = 'OrderedDictionary'
         entry = 'OrderedDictionary'; dependencies = 'Object[]'
     }
-    Assert-ReportFields $Row $rowFields @{ legacyChoice = 'String', 'Null'; operationError = 'String'; migration = 'String' }
+    Assert-ReportFields $Row $rowFields @{
+        legacyChoice = 'String', 'Null'; operationError = 'String'; migration = 'String'
+        comparison = 'String'; installedCompatible = 'Boolean', 'Null'
+    }
     foreach ($key in @('files', 'binding', 'entry')) {
         $check = $Row[$key]
         Assert-ReportFields $check @{ status = 'String'; path = 'String'; detail = 'String' }
@@ -113,7 +116,7 @@ function Get-AddonSummary($Row, [bool] $Inventory) {
         if (-not $check.path) { $check.Remove('path') }
     }
     foreach ($dependency in $Row.dependencies) {
-        Assert-ReportFields $dependency @{ id = 'String'; kind = 'String'; status = 'String' }
+        Assert-ReportFields $dependency @{ id = 'String'; kind = 'String'; status = 'String' } @{ observation = 'String' }
         if ($dependency.status -cnotin @('available', 'unavailable', 'notChecked')) {
             throw 'The report has an invalid dependency observation.'
         }
@@ -141,7 +144,10 @@ try {
     $catalog = $report.scope -ceq 'catalog' -or $report.mode -ceq 'Catalog'
     if ($catalog -or $report.Contains('addons')) {
         $fields += @{ root = 'String'; mode = 'String'; changed = 'Boolean'; addons = 'Object[]'; error = 'String', 'Null' }
-        Assert-ReportFields $report $fields
+        Assert-ReportFields $report $fields @{
+            catalogStatus = 'String'; catalogCommit = 'String', 'Null'; catalogSHA256 = 'String', 'Null'
+            filterId = 'String'
+        }
     }
     if ($catalog) {
         $statusCodes = @{ catalogued = 0; unverified = 2 }
@@ -155,6 +161,12 @@ try {
             throw 'The report has an unsupported add-on mode.'
         }
         $report.addons = @(foreach ($row in $report.addons) { Get-AddonSummary $row $inventory })
+        if ($report.mode -ceq 'Verify' -and $report.status -ceq 'verified' -and ($report.addons | Where-Object {
+            $_.selection -ceq 'migrationPending' -or ($_.selection -ceq 'enabled' -and (
+                $_.files.status -cne 'verified' -or -not $_.installedCompatible -or -not $_.installedVersion -or
+                $_.binding.status -cnotin @('verified', 'notApplicable') -or
+                $_.entry.status -cnotin @('verified', 'notApplicable')))
+        })) { throw 'A verified report contains an incomplete add-on.' }
         if ($report.status -cne 'unverified' -and
             ($report.error -or ($report.addons | Where-Object { $_.selection -ceq 'unverified' -or $_.operationError }))) {
             throw 'The add-on report status is inconsistent with its errors.'
@@ -166,7 +178,36 @@ try {
         else {
             $fields += @{ project = 'String'; mode = 'String'; changed = 'Int64'; backup = 'String', 'Null' }
         }
-        Assert-ReportFields $report $fields
+        if ($report.scope -ceq 'project' -and $report.Contains('continuation')) {
+            $fields.continuation = 'OrderedDictionary', 'Null'
+            if ($null -ne $report.continuation) {
+                Assert-ReportFields $report.continuation @{
+                    status = 'String'; detail = 'String'; readiness = 'String'
+                    state = 'String'; plan = 'String'; section = 'String'; anchor = 'String'
+                }
+                if ($report.continuation.readiness -cnotin @('readback','empty','blocked') -or
+                    $report.continuation.status -cnotin @('verified','unverified','conflict') -or
+                    ($report.status -ceq 'verified' -and ($report.continuation.status -cne 'verified' -or
+                     $report.continuation.readiness -ceq 'blocked'))) { throw 'Inconsistent continuation result.' }
+            } elseif ($report.status -ceq 'verified') { throw 'Missing continuation result.' }
+        }
+        Assert-ReportFields $report $fields @{
+            recordedRelease = 'OrderedDictionary','Null'; archiveSHA256 = 'String','Null'
+        }
+        if ($report.Contains('recordedRelease')) {
+            $record = $report.recordedRelease
+            if ($null -ne $record) {
+                $recordFields = @{version='String'; sourceCommit='String'; sha256='String'}
+                if ($report.scope -eq 'home') { $recordFields.tag = 'String' }
+                Assert-ReportFields $record $recordFields
+            }
+            if ($report.status -ceq 'verified' -and ($report.archiveSHA256 -notmatch '\A[a-f0-9]{64}\z' -or
+                $record.version -cne $report.version -or $record.sourceCommit -ine $report.sourceCommit -or
+                $record.sha256 -ine $report.archiveSHA256 -or
+                ($report.scope -eq 'home' -and $record.tag -cne ('v' + $report.version)))) {
+                throw 'Verified status conflicts with the recorded release.'
+            }
+        }
         if ($report.scope -ceq 'project' -and ($report.mode -cnotin @('Verify', 'Update') -or $report.changed -lt 0)) {
             throw 'The report has an invalid project mode or change count.'
         }
@@ -184,6 +225,7 @@ try {
             throw 'The report status is inconsistent with its component results.'
         }
         $report['counts'] = Get-StatusCounts $report.components 'status'
+        $allComponents = $report.components
         $report.components = @($report.components | Where-Object {
             $_.status -cne 'verified' -or ($report.scope -ceq 'home' -and $_.id -cin @('personal-choice', 'toolData'))
         })
@@ -201,9 +243,14 @@ try {
 
     $summary = [ordered]@{ reportPath = $resolvedPath; exitCode = $ExitCode }
     foreach ($key in $report.PSBase.Keys) { $summary[$key] = $report[$key] }
+    if ($AsObject) {
+        if ($summary.Contains('components')) { $summary.components = $allComponents }
+        return $summary
+    }
     $json = $summary | ConvertTo-Json -Depth 8 -Compress
     [regex]::Replace($json, '[^\x00-\x7f]', { param($match) '\u{0:x4}' -f [int][char]$match.Value })
 } catch {
+    if ($AsObject) { throw }
     Write-Error $_.Exception.Message -ErrorAction Continue
     exit 1
 }

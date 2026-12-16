@@ -20,4 +20,6 @@ Identify the project, decision and check. Trace the affected path in current sou
 
 Open the relevant reference and follow another for a concrete dependency. Compare options by requirements, cost and observable risk. Record significant decisions in the existing project log. Keep contracts, migrations and checks with their owning source.
 
-Reuse project checks and shared code review, data validation, documentation or CI triage as needed. Link visible Figma behavior to the contract and check by scenario ID. Route routine fixes through shared or project workflows. Use tools and environments within the assigned scope.
+Keep tests and evidence in the project so they remain available when the add-on is disabled. Link affected scenarios by ID to project contracts and test results. Include a Figma link only if the project chose that file for the scenario and you have access. Continue code work from project sources without requiring design access.
+
+Reuse project checks and shared code review, data validation, documentation or CI triage as needed. Route routine fixes through shared or project workflows. Use tools and environments within the assigned scope.

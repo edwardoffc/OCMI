@@ -1,20 +1,25 @@
 # Shared OCMI skills
 
-Choose workflows by deliverable and apply them at the relevant step using project rules and available tools. Check enabled add-ons for a matching outcome. Product Design and Figma covers product maps, scenarios and interface design. Application Architecture and Data covers system boundaries, contracts, data changes and performance of applications or test harnesses. Use the shared workflows below for routine code work and keep any shared checks that apply.
+Route by the request's meaning in the user's language. Start with project rules and `.ocmi/skills/`, honoring local overrides and applicable shared checks. Routine code edits need no design access.
 
-Look for enabled selections in `addons/<id>/selection.json` next to this catalog. Match the ID and `home` or `project` scope. Require a generation of 64 lowercase hexadecimal characters and skip missing, invalid, redirected or known failing selections. For routing, read only `id`, `scope`, `summary` and `version` from that generation's `addon.json`. Match the task to its summary. Open only the matching `SKILL.md` under the verified `workflowPath` from the add-on report. Without a local delivery location, use `versions/<generation>/files/SKILL.md` within that same add-on.
+Beside this catalog, read valid, enabled `addons/<id>/selection.json` records for the selected home or project. Skip redirects. Route each outcome using only `id`, `scope`, `version` and `summary` from that generation's `addon.json`, including unfamiliar packages and summaries in other languages. [Check the generation](#generation-check) before opening its matching `SKILL.md`. Project materials stay accessible with the workflow disabled. See “Project topics” in the memory guide for where to keep results.
 
 | Work | Workflow |
 | --- | --- |
-| Update OCMI in the selected home or projects | [OCMI update](ocmi-update/SKILL.md) |
-| Write or edit finished prose in a file | [Writing](ocmi-writing/SKILL.md), then [text-file cleanup](ocmi-text-file-clean/SKILL.md) before delivery |
-| Create or substantially revise documentation for people | [Documentation](ocmi-docs/SKILL.md), then writing and file cleanup |
-| Change or review code | [Code review](ocmi-code-review/SKILL.md) and the relevant project checks |
-| Prepare a calculation, analysis or export | [Data validation](ocmi-data-check/SKILL.md) |
-| Create a raster image | Available `imagegen` workflow, then [artifact processing](ocmi-watermarks/SKILL.md) when the generated file and configured mark type are supported |
-| Create a cover, poster or static layout | [Static design](ocmi-canvas-design/SKILL.md). Apply the relevant file workflow before delivery |
-| Create or materially revise a web screen | [Frontend design](ocmi-frontend-design/SKILL.md), [Impeccable review](ocmi-impeccable/SKILL.md) and [browser checks](ocmi-browser-check/SKILL.md) for changed interactions |
-| Edit translation files | [Localization checks](ocmi-localization/SKILL.md) using the project's formats |
-| Find an existing implementation or diagnose a failed check | [Search first](ocmi-search-first/SKILL.md) or [CI triage](ocmi-ci-triage/SKILL.md) |
+| OCMI home or project update | [OCMI update](ocmi-update/SKILL.md) |
+| Finished prose in files | For new or substantially revised docs start with [documentation](ocmi-docs/SKILL.md). Use [writing](ocmi-writing/SKILL.md) with the same sources and audience. Before delivery [clean](ocmi-text-file-clean/SKILL.md) only designated prose, separately from code review. |
+| Code changes or review | [Code review](ocmi-code-review/SKILL.md) and project checks |
+| Calculation, analysis or export | [Data validation](ocmi-data-check/SKILL.md) |
+| Raster creation | Available `imagegen`, then [artifact processing](ocmi-watermarks/SKILL.md) for supported files and configured marks |
+| Cover, poster or static layout | [Static design](ocmi-canvas-design/SKILL.md), then applicable file checks |
+| New or substantially revised web screen | Share a walkthrough across [design](ocmi-frontend-design/SKILL.md), [Impeccable](ocmi-impeccable/SKILL.md) and [browser checks](ocmi-browser-check/SKILL.md) for changed interactions. If Impeccable is unavailable, inspect the rendered screen directly. |
+| Translation files | [Localization](ocmi-localization/SKILL.md) in project formats |
+| Reuse or failure diagnosis | Share code and test references across [search](ocmi-search-first/SKILL.md) and [CI triage](ocmi-ci-triage/SKILL.md). Check causes against failure evidence. |
 
-Use a specialist tool's workflow when it fits. Record checks you could not run as unverified. Run file cleanup separately from code review, only on named deliverables.
+For code or data work that involves architecture, share contract and test evidence. Keep each criterion. Recheck affected results after changes. Use provider skills only where relevant, available and authorized. If tools are missing, report gaps and continue independent work.
+
+## Generation check
+
+Match root, `home` or `project` scope, ID, version, language and compatibility. Require exactly 64 lowercase hex characters in `generation`. Skip invalid or redirected records. Never substitute a catalog version.
+
+Use a current `Verify` result, or run the verified add-on manager with `-Mode Verify -Offline -Id <id>` for that root and scope. Require `enabled`, `installedCompatible` true, `verified` files and a manifest-declared `SKILL.md` under the verified `workflowPath`. Without a delivery, use that add-on's `versions/<generation>/files/SKILL.md` only if the selection, generation inventory and bytes still match verified evidence. If uncertain, skip the workflow, report the gap and continue.

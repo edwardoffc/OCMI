@@ -1,6 +1,6 @@
 # Interface copy
 
-Start with the user's goal, the current state and the next action. Use the project's terms and active locale. Write and review each string in its actual screen, component and state.
+Start with the user's goal, the current state and the next action. Use the project's terms and active locale. Follow approved voice examples for the audience and situation. Mark new wording as a proposal. When working from notes, identify the screen, component and state and flag any pending visual checks. When a screen is available, review each string in its component and state.
 
 | Situation | What the user needs |
 | --- | --- |

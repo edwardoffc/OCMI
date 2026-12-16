@@ -5,17 +5,25 @@ param(
     [ValidateSet('Home', 'Project')] [string] $Scope,
     [string] $Root,
     [Parameter(Mandatory)] [string] $Delivery,
+    [string] $CatalogDelivery,
+    [switch] $Offline,
+    [string] $RollbackVersion,
     [string] $Id,
     [string] $BindingPath,
+    [string] $LegacyBackup,
+    [string] $HomePath,
     [string[]] $AvailableDependency = @(),
     [string[]] $UnavailableDependency = @()
 )
 
 $ErrorActionPreference = 'Stop'
 $encoding = [Text.UTF8Encoding]::new($false, $true)
-$scopeName = if ($Mode -eq 'Catalog') { 'catalog' } else { $Scope.ToLowerInvariant() }
+$scopeName = if ($Mode -eq 'Catalog') { 'catalog' } else { ([string] $Scope).ToLowerInvariant() }
 $rows = [Collections.Generic.List[object]]::new()
 $package = $null
+$catalogPackage = $null
+$catalogStatus = 'unavailable'
+$catalogRelease = $null
 $lock = $null
 $locked = $false
 $changed = $false
@@ -25,17 +33,7 @@ $personalEntry = '00_OCMI_Sync/personal/AGENTS.md'
 
 function Read-AddonSetup {
     if ($Scope -eq 'Home') {
-        $configPath = Join-Path $Root 'LOCAL.md'
-        if ((Get-PathKind $configPath) -ne 'file') { throw 'The home needs its local setup record.' }
-        $config = Read-Text ([IO.File]::OpenRead($configPath))
-        $section = [regex]::Match($config, '(?m)^<!-- ocmi-home-config -->[ \t]*\n[ \t]*\x60{3}json[ \t]*\n(?<json>[\s\S]*?)\n[ \t]*\x60{3}[ \t]*\n<!-- /ocmi-home-config -->[ \t]*$')
-        if (-not $section.Success -or [regex]::Matches($config, '<!-- /?ocmi-home-config -->').Count -ne 2) {
-            throw 'A single marked home setup record is required.'
-        }
-        $setup = ConvertFrom-OcmiAddonJson $section.Groups['json'].Value
-        if ($setup.home -isnot [string] -or (Get-AbsolutePath $setup.home) -ine $Root) {
-            throw 'The home setup record belongs to another root.'
-        }
+        return (Read-OcmiHomeSetup $Root).config
     } else {
         $configPath = Join-Path $Root '.ocmi/system/project-install.json'
         if ((Get-PathKind $configPath) -ne 'file') { throw 'Run the OCMI project setup first.' }
@@ -69,57 +67,16 @@ function Read-InstalledAddonBaseVersion([string] $versionPath, $setup) {
     return $version
 }
 
-function Read-AddonSelection([string] $path, [string] $addonId) {
-    $kind = Get-PathKind $path
-    if ($kind -eq 'missing') { return $null }
-    if ($kind -ne 'file') { throw "The add-on selection is unreadable or has a path conflict: $path." }
-    $saved = ConvertFrom-OcmiAddonJson (Read-Text ([IO.File]::OpenRead($path)))
-    Assert-OcmiAddonFields $saved @('schemaVersion', 'id', 'scope', 'enabled', 'version', 'language', 'generation', 'bindingPath')
-    if ($saved.schemaVersion -isnot [long] -or $saved.schemaVersion -ne 1 -or
-        $saved.id -isnot [string] -or $saved.id -cne $addonId -or
-        $saved.scope -isnot [string] -or $saved.scope -cne $scopeName -or
-        $saved.enabled -isnot [bool] -or $saved.language -isnot [string] -or $saved.language -cnotin @('en', 'ru') -or
-        ($null -ne $saved.bindingPath -and $saved.bindingPath -isnot [string])) {
-        throw "Invalid add-on selection at $path."
+function Assert-LegacyBackup {
+    $originals = Get-AbsolutePath $LegacyBackup
+    if ((Get-OcmiPlacementDirectoryKind $originals @($Root, $Delivery)) -ne 'directory' -or
+        -not (Test-OcmiLegacyHome $originals)) {
+        throw 'Select the separate verified 0.1.5 originals containing VERSION.md and LOCAL.md.'
     }
-    if ($null -eq $saved.version -and $null -eq $saved.generation -and $null -eq $saved.bindingPath -and
-        -not $saved.enabled -and $scopeName -ceq 'home' -and $addonId -cin $nativeHomeIds) {
-        return $saved
+    $previous = (Read-OcmiHomeSetup $Root $originals).config
+    foreach ($field in @('language','personal','toolData','toolDataPath')) {
+        if ($previous.$field -cne $setup.$field) { throw "Legacy setup differs from the saved original at $field." }
     }
-    if ($saved.generation -isnot [string] -or $saved.generation -cnotmatch '\A[0-9a-f]{64}\z') {
-        throw "Invalid add-on generation at $path."
-    }
-    $null = Get-OcmiAddonVersion $saved.version
-    if ($addonId -ceq 'personal-memory' -and $null -ne $saved.bindingPath) {
-        throw 'Personal memory must use its standard location in the selected home.'
-    }
-    if ($null -ne $saved.bindingPath -and (Get-AbsolutePath $saved.bindingPath) -cne $saved.bindingPath) {
-        throw "The add-on binding is not a canonical absolute path: $path."
-    }
-    return $saved
-}
-
-function Get-LegacyAddonChoice([string] $addonId) {
-    if ($setup.schemaVersion -isnot [long] -or $setup.schemaVersion -ne 1) {
-        throw 'The legacy home setup format could not be established.'
-    }
-    $choice = $setup.personal
-    $path = $null
-    if ($addonId -ceq 'tooldata') {
-        $choice = $setup.toolData
-        if ($choice -ceq 'enabled') {
-            if ($setup.toolDataPath -isnot [string] -or -not $setup.toolDataPath) {
-                throw 'The legacy ToolData selection requires an absolute directory.'
-            }
-            $path = Get-AbsolutePath $setup.toolDataPath
-        } elseif ($null -ne $setup.toolDataPath) {
-            throw 'The legacy ToolData choice is disabled or unconfigured, but still has a path.'
-        }
-    }
-    if ($choice -isnot [string] -or $choice -cnotin @('enabled', 'declined', 'notConfigured')) {
-        throw "Invalid legacy home selection for $addonId."
-    }
-    return [pscustomobject]@{ choice = $choice; bindingPath = $path }
 }
 
 function Get-AddonComponents($manifest) {
@@ -134,15 +91,6 @@ function Get-AddonComponents($manifest) {
         try { $digest = Get-StreamHash $stream } finally { $stream.Dispose() }
         [pscustomobject]@{ target = $source.Key; entry = $entry; digest = $digest }
     }
-}
-
-function Get-AddonGeneration($components) {
-    $identity = [ordered]@{
-        language = $language
-        files = @($components | Select-Object target, digest)
-    } | ConvertTo-Json -Depth 4 -Compress
-    $stream = [IO.MemoryStream]::new($encoding.GetBytes($identity), $false)
-    try { return (Get-StreamHash $stream).ToLowerInvariant() } finally { $stream.Dispose() }
 }
 
 function New-Check([string] $status, [string] $path, [string] $detail) {
@@ -172,7 +120,10 @@ function Test-AddonComponents([string] $generationPath, $components, $missingCom
                 if ($null -ne $missingComponents) { $missingComponents.Add($component) }
             }
             'file' {
-                if ((Get-FileDigest $path) -ne $component.digest) {
+                $digest = Get-FileDigest $path
+                if ($null -eq $component.digest) {
+                    $component.digest = $digest
+                } elseif ($digest -ne $component.digest) {
                     return New-Check 'conflict' $path 'Managed file does not match delivery bytes.'
                 }
             }
@@ -193,23 +144,78 @@ function Test-AddonComponents([string] $generationPath, $components, $missingCom
     return New-Check 'verified' $generationPath 'Managed files match the verified delivery.'
 }
 
+function Test-AddonCompatibility($manifest) {
+    $maximum = $manifest.compatibility.maximumExclusive
+    return $installedVersion -ge [version] $manifest.compatibility.minimum -and
+        ($null -eq $maximum -or $installedVersion -lt [version] $maximum)
+}
+
+function Get-AddonComparison($saved, $manifest, $generation) {
+    if ($catalogStatus -notin @('available', 'empty')) { return 'unknown' }
+    if (-not $manifest) { return 'absent' }
+    if (-not $saved.generation) { return 'notInstalled' }
+    $direction = ([version] $manifest.version).CompareTo([version] $saved.version)
+    if ($direction -lt 0) { return 'older' }
+    if ($direction -gt 0) { return 'newer' }
+    if ($saved.generation -cne $generation) { return 'differentBytes' }
+    return 'equal'
+}
+
+function Read-SelectedGeneration($saved, $components, $generation) {
+    $state = [pscustomobject]@{ files = New-Check 'notApplicable' '' ''; manifest = $null; compatible = $null }
+    if (-not $saved.generation) { return $state }
+    $directory = Join-Path $store "$($saved.id)/versions/$($saved.generation)"
+    $path = Join-Path $directory 'addon.json'
+    try {
+        $kind = Get-PathKind $path
+        if ($kind -eq 'missing') {
+            $state.files = New-Check 'missing' $path 'The selected manifest is absent.'
+            return $state
+        }
+        if ($kind -ne 'file') { throw 'The selected manifest is not a direct file.' }
+        $local = Read-OcmiAddonManifest -id $saved.id -installedText (Read-Text ([IO.File]::OpenRead($path)))
+        if ($local.scope -cne $scopeName -or $local.version -cne $saved.version) {
+            throw 'The installed manifest disagrees with the selected scope or version.'
+        }
+        # Reconstruct the same ordered identity as Connect, even without a catalog.
+        $targets = @('addon.json', 'README.md') + @($local.files | ForEach-Object { "files/$($_.target)" })
+        $files = foreach ($target in $targets) { [pscustomobject]@{ target = $target; digest = $null } }
+        $state.files = Test-AddonComponents $directory $files
+        if ($state.files.status -ceq 'verified' -and (Get-AddonGeneration $files $saved.language) -cne $saved.generation) {
+            $state.files = New-Check 'conflict' $directory 'Installed bytes differ from the selected generation.'
+        }
+        if ($state.files.status -ne 'verified') {
+            # Only the identical catalog generation can isolate a changed file by path.
+            if ($generation -ceq $saved.generation) {
+                $detail = Test-AddonComponents $directory $components
+                if ($detail.status -ne 'verified') { $state.files = $detail }
+            }
+            return $state
+        }
+        $state.files.detail = 'Installed files match the selected generation.'
+        $state.manifest = $local
+        $state.compatible = Test-AddonCompatibility $local
+    } catch {
+        $state.files = New-Check 'conflict' $path $_.Exception.Message
+    }
+    return $state
+}
+
 function Get-AddonBinding($manifest, [string] $path) {
     if ('directoryBinding' -cnotin $manifest.checks) { return New-Check 'notApplicable' '' '' }
     if (-not $path) { return New-Check 'missing' '' 'An approved absolute directory binding is required.' }
-    if ((Test-WithinPath $path $Root) -or (Test-WithinPath $Root $path) -or
-        (Test-WithinPath $path $Delivery) -or (Test-WithinPath $Delivery $path)) {
-        return New-Check 'conflict' $path 'Select a directory separate from the OCMI root and delivery.'
-    }
-    switch (Get-PathKind $path) {
+    switch (Get-OcmiPlacementDirectoryKind $path @($Root, $Delivery, $CatalogDelivery)) {
         'directory' { return New-Check 'verified' $path 'The recorded directory is directly accessible.' }
         'missing' { return New-Check 'missing' $path 'The recorded directory is absent.' }
-        default { return New-Check 'conflict' $path 'The recorded directory is blocked, redirected or unreadable.' }
+        default { return New-Check 'conflict' $path 'The recorded directory is blocked, redirected, unreadable or overlaps the OCMI root or delivery.' }
     }
 }
 
 function Get-PersonalAddonSource([string] $template) {
     $path = "templates/$template/AGENTS.md"
     if ($language -ceq 'ru') { $path = 'locales/ru/' + $path }
+    # The catalog supplies package data only. Routing templates belong to the base.
+    $entries = $package.entries
     return Get-ArchiveEntry $path
 }
 
@@ -324,7 +330,7 @@ function Install-AddonGeneration([string] $destination, $components) {
     return $true
 }
 
-function Write-AddonSelection([string] $path, $selection, $before) {
+function Write-AddonRecord([string] $path, $selection, $before) {
     $kind = Get-PathKind $path
     if (($null -eq $before -and $kind -ne 'missing') -or ($null -ne $before -and $kind -ne 'file')) {
         throw "The selection path changed before writing: $path."
@@ -353,23 +359,40 @@ function New-AddonSelection([string] $addonId, $version, $generation, $bindingPa
     }
 }
 
-function Set-AddonSelection([string] $addonId, [string] $recordPath, $saved, $manifest, $components, [string] $generation, $legacy) {
+function Set-AddonSelection([string] $addonId, [string] $recordPath, $saved, $manifest, $components, [string] $generation, $legacy, $state, $comparison) {
     if ($Mode -eq 'Disconnect') {
         if ($saved -and $saved.enabled) {
             $before = $saved.PSObject.Copy()
             $saved.enabled = $false
-            return Write-AddonSelection $recordPath $saved $before
+            return Write-AddonRecord $recordPath $saved $before
         }
         return $false
     }
-    if ($Mode -eq 'Update' -and (-not $saved -or -not $saved.enabled)) { return $false }
+    if ($Mode -eq 'Update' -and (-not $saved -or -not $saved.enabled)) {
+        if ($RollbackVersion) { throw 'Update cannot roll back an inactive selection.' }
+        return $false
+    }
     if ($Mode -eq 'Migrate' -and ($saved -or $legacy.choice -ceq 'notConfigured')) { return $false }
     if (-not $manifest -or -not $manifest.compatible) {
         throw 'The selected add-on is unavailable for this scope or incompatible with the installed OCMI version.'
     }
+    if ($saved.generation -and $state.files.status -cne 'verified' -and
+        -not ($state.files.status -ceq 'missing' -and $comparison -ceq 'equal')) {
+        throw "Restore the selected generation before switching packages. $($state.files.detail) $($state.files.path)"
+    }
+    if ($comparison -ceq 'differentBytes') {
+        throw 'This version has different package bytes. Keep the recorded generation and resolve the reissue.'
+    }
+    if ($comparison -ceq 'older') {
+        if ($RollbackVersion -cne $manifest.version) {
+            throw "Downgrade blocked. An explicit rollback to $($manifest.version) is required."
+        }
+    } elseif ($RollbackVersion) {
+        throw 'RollbackVersion must select an older version from this catalog.'
+    }
     if ($Mode -eq 'Migrate' -and $legacy.choice -ceq 'declined') {
         $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($recordPath))
-        return Write-AddonSelection $recordPath (New-AddonSelection $addonId $null $null $null $false) $null
+        return Write-AddonRecord $recordPath (New-AddonSelection $addonId $null $null $null $false) $null
     }
     $binding = $saved.bindingPath
     if ($Mode -eq 'Migrate') { $binding = $legacy.bindingPath }
@@ -382,68 +405,82 @@ function Set-AddonSelection([string] $addonId, [string] $recordPath, $saved, $ma
     $generationInstalled = Install-AddonGeneration $destination $components
     if ($missingEntry) { Add-NativePersonalEntry $missingEntry }
     $next = New-AddonSelection $addonId $manifest.version $generation $binding $true
-    $selectionChanged = Write-AddonSelection $recordPath $next $saved
+    $selectionChanged = Write-AddonRecord $recordPath $next $saved
     return $generationInstalled -or $selectionChanged -or [bool] $missingEntry
 }
 
-function Get-AddonResult([string] $addonId, $saved, $manifest, $components, [string] $generation, $legacy) {
+function Get-AddonResult([string] $addonId, $saved, $manifest, $state, $comparison, $legacy) {
     $selection = 'notConfigured'
     $payload = $null
-    $files = New-Check 'notApplicable' '' ''
+    $description = $state.manifest ?? $manifest
     $binding = New-Check 'notApplicable' '' ''
     $entry = New-Check 'notApplicable' '' ''
     if (-not $saved -and $legacy -and $legacy.choice -cne 'notConfigured') {
         $selection = 'migrationPending'
-        if ($legacy.choice -ceq 'enabled') {
+        if ($legacy.choice -ceq 'enabled' -and $manifest) {
             $binding = Get-AddonBinding $manifest $legacy.bindingPath
             $entry = Get-AddonEntry $manifest
         }
     }
     if ($saved) {
-        $selection = 'disabled'
+        $selection = Get-OcmiSelectionStatus $saved
         if (-not $saved.enabled -and $saved.bindingPath) {
             $binding = New-Check 'notApplicable' $saved.bindingPath 'The directory binding is retained without probing it.'
         }
-        if ($saved.enabled) {
-            $selection = 'enabled'
-            $installed = Join-Path $store "$addonId/versions/$($saved.generation)"
-            if (-not $manifest -or -not $manifest.compatible -or $saved.generation -cne $generation -or
-                $saved.version -cne $manifest.version -or $saved.language -cne $language) {
-                $files = New-Check 'stale' $installed 'The active generation does not match a compatible add-on in this delivery.'
-            } else {
-                $files = Test-AddonComponents $installed $components
-                if ($files.status -ceq 'verified') { $payload = Join-Path $installed 'files' }
-            }
-            if ($manifest) {
-                $binding = Get-AddonBinding $manifest $saved.bindingPath
-                $entry = Get-AddonEntry $manifest
+        if ($saved.enabled -and $state.manifest) {
+            $binding = Get-AddonBinding $state.manifest $saved.bindingPath
+            $entry = Get-AddonEntry $state.manifest
+            if ($state.compatible -and $binding.status -in @('verified','notApplicable') -and
+                $entry.status -in @('verified','notApplicable')) {
+                $payload = Join-Path $state.files.path 'files'
             }
         }
     }
-    $dependencies = @(foreach ($dependency in $manifest.dependencies) {
+    $dependencies = @(foreach ($dependency in $description.dependencies) {
         $status = 'notChecked'
         if ($dependency.id -cin $AvailableDependency) { $status = 'available' }
         if ($dependency.id -cin $UnavailableDependency) { $status = 'unavailable' }
-        [pscustomobject]@{ id = $dependency.id; kind = $dependency.kind; status = $status }
+        $observation = if ($status -ne 'notChecked') { 'caller' } else { 'none' }
+        [pscustomobject]@{ id = $dependency.id; kind = $dependency.kind; status = $status; observation = $observation }
     })
     return [pscustomobject]@{
-        id = $addonId; name = $manifest.name; summary = $manifest.summary; selection = $selection
+        id = $addonId; name = $description.name; summary = $description.summary; selection = $selection
         legacyChoice = $legacy.choice
         installedVersion = $saved.version; availableVersion = $manifest.version; compatible = $manifest.compatible
-        workflowPath = $payload; files = $files; binding = $binding; entry = $entry; dependencies = $dependencies
+        installedCompatible = $state.compatible; comparison = $comparison
+        workflowPath = $payload; files = $state.files; binding = $binding; entry = $entry; dependencies = $dependencies
     }
 }
 
 function Write-AddonReport([string] $status) {
     $reportedRoot = if ($Mode -eq 'Catalog') { '' } else { $Root }
-    $json = [ordered]@{
+    $result = [ordered]@{
         status = $status; scope = $scopeName; root = $reportedRoot; mode = $Mode; version = $release.version
+        catalogStatus = $catalogStatus; catalogCommit = $catalogRelease.sourceCommit; catalogSHA256 = $catalogRelease.sha256
         sourceCommit = $release.sourceCommit; changed = $changed; addons = $rows.ToArray(); error = $failure
-    } | ConvertTo-Json -Depth 8
+    }
+    if ($Mode -eq 'Verify') { $result.filterId = [string] $Id }
+    $json = $result | ConvertTo-Json -Depth 8
     [regex]::Replace($json, '[^\x00-\x7f]', { param($match) '\u{0:x4}' -f [int][char]$match.Value })
 }
 
 try {
+    $writing = $Mode -in @('Connect', 'Disconnect', 'Update', 'Migrate')
+    if ($Offline -and ($writing -or $Mode -eq 'Catalog' -or $PSBoundParameters.ContainsKey('CatalogDelivery'))) {
+        throw 'Offline is only for local Inventory, List or Verify without CatalogDelivery.'
+    }
+    if ($PSBoundParameters.ContainsKey('CatalogDelivery') -and (-not $CatalogDelivery -or $Mode -eq 'Migrate')) {
+        throw 'Provide a catalog delivery only outside migration.'
+    }
+    if ($PSBoundParameters.ContainsKey('RollbackVersion') -and ($Mode -notin @('Connect','Update') -or -not $RollbackVersion)) {
+        throw 'Select a rollback version only for Connect or Update.'
+    }
+    if ($PSBoundParameters.ContainsKey('LegacyBackup') -and ($Mode -ne 'Migrate' -or -not $LegacyBackup)) {
+        throw 'Use LegacyBackup only for the first migration from 0.1.5.'
+    }
+    if ($PSBoundParameters.ContainsKey('HomePath') -and ($Scope -ne 'Project' -or -not $HomePath)) {
+        throw 'Use HomePath only with the selected project.'
+    }
     if ($Mode -eq 'Catalog') {
         foreach ($option in @('Scope', 'Root', 'Id', 'BindingPath', 'AvailableDependency', 'UnavailableDependency')) {
             if ($PSBoundParameters.ContainsKey($option)) { throw 'Catalog requires only a verified delivery.' }
@@ -454,7 +491,7 @@ try {
     $library = Join-Path $PSScriptRoot 'OcmiDelivery.ps1'
     $libraryStream = [IO.File]::OpenRead($library)
     try {
-        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne 'E21E9F5EB341DB3B7ADBD581C2FD634BF78936C07A0D365AF82FC4514C0D7A18') {
+        if ((Get-FileHash -InputStream $libraryStream -Algorithm SHA256).Hash -ne '42FF426F96595AC7499CE1FBF494E30071B2CA287913C4355902958E8B036BA7') {
             throw 'The delivery helper differs from the expected implementation.'
         }
         . $library
@@ -475,15 +512,47 @@ try {
             . $manifestHelper
         } finally { $helperStream.Dispose() }
     } finally { $source.Dispose() }
-    $catalog = Read-OcmiAddonCatalog
-    foreach ($nativeId in $nativeHomeIds) {
-        if ($catalog.ContainsKey($nativeId)) {
-            $nativeManifest = $catalog[$nativeId]
-            $expectedCheck = if ($nativeId -ceq 'personal-memory') { 'homePersonalEntry' } else { 'directoryBinding' }
-            if ($nativeManifest.scope -cne 'home' -or $nativeManifest.checks.Count -ne 1 -or
-                $nativeManifest.checks[0] -cne $expectedCheck) {
-                throw "The delivery declares an invalid native home add-on: $nativeId."
+    if ($RollbackVersion) { $null = Get-OcmiAddonVersion $RollbackVersion }
+    if ($Mode -ne 'Catalog') { $Root = Get-AbsolutePath $Root }
+    if ($CatalogDelivery) {
+        $CatalogDelivery = Get-AbsolutePath $CatalogDelivery
+        if ($Mode -ne 'Catalog' -and ((Test-WithinPath $Root $CatalogDelivery) -or (Test-WithinPath $CatalogDelivery $Root))) {
+            throw 'Select a catalog delivery separate from the selected root.'
+        }
+    } else { $CatalogDelivery = $Delivery }
+    $catalog = @{}
+    if ($Offline) {
+        $catalogStatus = 'offline'
+    } else {
+        try {
+            $catalogRelease = $release
+            if ($CatalogDelivery -ine $Delivery) {
+                $catalogRelease = $null
+                # Verify the second extraction against its ZIP, but never execute its tools.
+                $catalogTool = Join-Path $CatalogDelivery 'source/tools/Invoke-OcmiAddon.ps1'
+                $catalogPackage = Open-OcmiDelivery $CatalogDelivery $catalogTool
+                $entries = $catalogPackage.entries
+                $catalogRelease = $catalogPackage.release
             }
+            $catalogStatus = 'invalid'
+            $catalog = Read-OcmiAddonCatalog
+            foreach ($nativeId in $nativeHomeIds) {
+                if ($catalog.ContainsKey($nativeId)) {
+                    $nativeManifest = $catalog[$nativeId]
+                    $expectedCheck = if ($nativeId -ceq 'personal-memory') { 'homePersonalEntry' } else { 'directoryBinding' }
+                    if ($nativeManifest.scope -cne 'home' -or $nativeManifest.checks.Count -ne 1 -or
+                        $nativeManifest.checks[0] -cne $expectedCheck) {
+                        throw "The delivery declares an invalid native home add-on: $nativeId."
+                    }
+                }
+            }
+            $catalogStatus = if ($catalog.Count) { 'available' } else { 'empty' }
+        } catch {
+            # A bad catalog must never yield a partial set of trusted write targets.
+            $catalog = @{}
+            $failure = $_.Exception.Message
+            if ($Mode -eq 'Catalog') { throw }
+            $writing = $false
         }
     }
 
@@ -498,8 +567,6 @@ try {
         exit 0
     }
 
-    $Root = Get-AbsolutePath $Root
-    $writing = $Mode -in @('Connect', 'Disconnect', 'Update', 'Migrate')
     if ($Root.Length -le 3 -or (Get-PathKind $Root) -ne 'directory' -or
         (Test-WithinPath $Root $Delivery) -or (Test-WithinPath $Delivery $Root) -or
         (Get-PathKind (Join-Path $Root 'AGENTS.md')) -ne 'file') {
@@ -518,6 +585,8 @@ try {
     $relativeVersion = 'VERSION.md'
     $relativeStore = 'skills/addons'
     if ($Scope -eq 'Project') {
+        Resolve-OcmiBackupPlacement $HomePath $Root $Delivery -ScopeOnly
+        if ($catalogPackage) { Resolve-OcmiBackupPlacement $HomePath $Root $CatalogDelivery -ScopeOnly }
         $relativeVersion = '.ocmi/system/VERSION.md'
         $relativeStore = '.ocmi/system/skills/addons'
     }
@@ -536,12 +605,10 @@ try {
     $versionPath = Join-Path $Root $relativeVersion
     $installedVersion = Read-InstalledAddonBaseVersion $versionPath $setup
     foreach ($manifest in $catalog.Values) {
-        $minimum = [version] $manifest.compatibility.minimum
-        $maximum = $manifest.compatibility.maximumExclusive
-        $compatible = $installedVersion -ge $minimum -and ($null -eq $maximum -or $installedVersion -lt [version] $maximum)
+        $compatible = Test-AddonCompatibility $manifest
         $manifest | Add-Member -NotePropertyName compatible -NotePropertyValue $compatible
     }
-    if ($Mode -eq 'Migrate') {
+    if ($Mode -eq 'Migrate' -and $writing) {
         $source = (Get-ArchiveEntry 'VERSION.md').Open()
         try {
             if ((Get-FileDigest $versionPath) -ne (Get-StreamHash $source)) {
@@ -559,27 +626,30 @@ try {
     }
 
     $ids = @($Id | Where-Object { $_ })
-    if ($Mode -eq 'Migrate') {
+    $migrating = @{}
+    if ($Mode -eq 'Migrate' -and $writing) {
         $ids = $nativeHomeIds
-        Assert-OcmiAddonFields $setup @('schemaVersion', 'language', 'home', 'personal', 'toolData', 'toolDataPath')
+        if ($LegacyBackup) { Assert-LegacyBackup }
         foreach ($nativeId in $ids) {
             if (-not $catalog.ContainsKey($nativeId) -or -not $catalog[$nativeId].compatible) {
                 throw "The delivery lacks a compatible native home add-on: $nativeId."
             }
-            $existing = Read-AddonSelection (Join-Path $store "$nativeId/selection.json") $nativeId
-            if (-not $existing) {
-                $choice = Get-LegacyAddonChoice $nativeId
-                if ($choice.choice -ceq 'enabled') {
-                    $null = Confirm-AddonPlacement $catalog[$nativeId] $choice.bindingPath
-                }
+            $choice = Get-OcmiHomeChoice $Root $setup $nativeId -ImportLegacy:([bool] $LegacyBackup)
+            $migrating[$nativeId] = $choice
+            if ($choice.status -ceq 'enabled') {
+                $null = Confirm-AddonPlacement $catalog[$nativeId] $choice.bindingPath
             }
         }
     } elseif (-not $Id) {
         $ids = @($catalog.Values | Where-Object scope -CEQ $scopeName | ForEach-Object id)
+        if ($Scope -eq 'Home') {
+            if ($setup.personal -cne 'notConfigured') { $ids += 'personal-memory' }
+            if ($setup.toolData -cne 'notConfigured') { $ids += 'tooldata' }
+        }
         if ((Get-PathKind $store) -eq 'directory') {
             $ids += @(foreach ($directory in [IO.Directory]::EnumerateDirectories($store)) {
                 $name = [IO.Path]::GetFileName($directory)
-                if ((Test-OcmiAddonId $name) -and (Get-PathKind (Join-Path $directory 'selection.json')) -ne 'missing') { $name }
+                if (Test-OcmiAddonId $name) { $name }
             })
         }
         $ids = @($ids | Sort-Object -Unique)
@@ -591,42 +661,58 @@ try {
         }
         $recordPath = Join-Path $store "$addonId/selection.json"
         try {
-            $saved = Read-AddonSelection $recordPath $addonId
-            if (-not $saved -and -not $manifest) { throw 'This add-on is not available for the selected scope.' }
-            $hadSelection = $null -ne $saved
             $legacy = $null
-            if (-not $saved -and $manifest -and $scopeName -ceq 'home' -and $addonId -cin $nativeHomeIds) {
-                $legacy = Get-LegacyAddonChoice $addonId
+            if ($scopeName -ceq 'home' -and $addonId -cin $nativeHomeIds) {
+                $choice = if ($Mode -eq 'Migrate' -and $writing) { $migrating[$addonId] }
+                          else { Get-OcmiHomeChoice $Root $setup $addonId }
+                $saved = $choice.record
+                if (-not $saved) {
+                    $legacy = [pscustomobject]@{ choice = $choice.status; bindingPath = $choice.bindingPath }
+                    if ($choice.pending -and $writing -and $Mode -ne 'Migrate') {
+                        throw 'Finish the preserving migration before changing the legacy choice.'
+                    }
+                }
+            } else {
+                $saved = Read-OcmiSelection $recordPath $addonId $scopeName $language
+                if (-not $saved -and (Get-PathKind (Join-Path $store $addonId)) -ne 'missing') {
+                    throw "Missing selection at $recordPath. Restore the recorded choice before continuing."
+                }
             }
+            if (-not $saved -and -not $manifest -and -not $legacy) { throw 'This add-on is not available for the selected scope.' }
+            $hadSelection = $null -ne $saved
+            $components = @()
+            $generation = ''
+            if ($manifest -and ($writing -or $saved.generation)) {
+                $components = @(Get-AddonComponents $manifest)
+                $generation = Get-AddonGeneration $components $language
+            }
+            $comparison = Get-AddonComparison $saved $manifest $generation
             if ($Mode -eq 'Inventory') {
                 $selection = 'notConfigured'
                 if ($saved) {
-                    $selection = if ($saved.enabled) { 'enabled' } else { 'disabled' }
+                    $selection = Get-OcmiSelectionStatus $saved
                 } elseif ($legacy -and $legacy.choice -cne 'notConfigured') {
                     $selection = 'migrationPending'
                 }
                 $rows.Add([pscustomobject]@{
                     id = $addonId; selection = $selection; installedVersion = $saved.version
-                    availableVersion = $manifest.version; compatible = [bool] $manifest.compatible
+                    availableVersion = $manifest.version; compatible = $manifest.compatible; comparison = $comparison
                 })
                 continue
             }
-            $components = @()
-            $generation = ''
-            if ($manifest -and $manifest.compatible -and ($writing -or $saved.enabled)) {
-                $components = @(Get-AddonComponents $manifest)
-                $generation = Get-AddonGeneration $components
-            }
+            $state = Read-SelectedGeneration $saved $components $generation
             $operationError = $null
             if ($writing) {
                 try {
-                    $didChange = Set-AddonSelection $addonId $recordPath $saved $manifest $components $generation $legacy
+                    $didChange = Set-AddonSelection $addonId $recordPath $saved $manifest $components $generation $legacy $state $comparison
                     $changed = $changed -or $didChange
                 }
                 catch { $operationError = $_.Exception.Message }
-                $saved = Read-AddonSelection $recordPath $addonId
+                $saved = Read-OcmiSelection $recordPath $addonId $scopeName $language
+                $state = Read-SelectedGeneration $saved $components $generation
+                $comparison = Get-AddonComparison $saved $manifest $generation
             }
-            $result = Get-AddonResult $addonId $saved $manifest $components $generation $legacy
+            $result = Get-AddonResult $addonId $saved $manifest $state $comparison $legacy
             if ($operationError) { $result | Add-Member -NotePropertyName operationError -NotePropertyValue $operationError }
             if ($Mode -eq 'Migrate' -and $hadSelection) { $result | Add-Member -NotePropertyName migration -NotePropertyValue 'alreadyRecorded' }
             $rows.Add($result)
@@ -636,11 +722,18 @@ try {
             })
         }
     }
+    if ($writing -and $Mode -eq 'Migrate' -and $LegacyBackup -and ($migrating.Values | Where-Object pending) -and
+        $rows.selection -notcontains 'unverified' -and -not ($rows | Where-Object operationError)) {
+        # Keep proof of the one-time import outside both package directories. No choices or paths are copied.
+        $null = Write-AddonRecord (Join-Path $store 'legacy-imported.json') ([ordered]@{ schemaVersion = 1 }) $null
+        $changed = $true
+    }
 } catch {
     $failure = $_.Exception.Message
 } finally {
     if ($locked) { $lock.ReleaseMutex() }
     if ($lock) { $lock.Dispose() }
+    if ($catalogPackage) { $catalogPackage.zip.Dispose() }
     if ($package) { $package.zip.Dispose() }
 }
 
@@ -653,7 +746,7 @@ if ($failure -or $rows.selection -contains 'unverified' -or ($rows | Where-Objec
     $status = 'inventoried'
 } elseif ($rows | Where-Object {
     $_.selection -ceq 'migrationPending' -or ($_.migration -cne 'alreadyRecorded' -and
-    $_.selection -ceq 'enabled' -and ($_.files.status -cne 'verified' -or
+    $_.selection -ceq 'enabled' -and ($_.files.status -cne 'verified' -or -not $_.installedCompatible -or
         $_.binding.status -cnotin @('verified', 'notApplicable') -or $_.entry.status -cnotin @('verified', 'notApplicable'))
     )
 }) {

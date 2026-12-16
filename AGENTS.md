@@ -1,6 +1,6 @@
 # OCMI source — agent entry
 
-OCMI 0.1.6 provides plain-file project memory, shared skills, verified updates, and optional add-ons on Windows. Verify the selected release through bootstrap before installing it.
+OCMI 0.1.7 provides plain-file project memory, shared skills, verified updates, and optional add-ons on Windows. Verify the selected release through bootstrap before installing it.
 
 - Installer/source adoption: read [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md), or [Russian bootstrap](locales/ru/docs/BOOTSTRAP.md), before copying. It owns release verification, exact home/copy layout, preserving merges and coordinator startup.
 - Coordinator work: [docs/COORDINATOR.md](docs/COORDINATOR.md) and [coordinator template](templates/coordinator/AGENTS.md).

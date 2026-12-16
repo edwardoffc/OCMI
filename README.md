@@ -1,34 +1,58 @@
 # OCMI
 
-**Ready to work on Windows.** Version 0.1.6 adds a shared format for optional add-ons, including Product Design and Figma, and keeps verified home and project updates.
+[Русский](https://github.com/edwardoffc/OCMI/blob/main/README.ru.md) · Windows · PowerShell 7
 
-To set up a published version, give your agent this prompt:
+OCMI helps you pick up where you left off in a new Codex chat. The agent saves your plan, decisions and next step as plain text files in your project. You can read and edit them in any text editor.
+
+Suppose you spent yesterday working out how customers can return an order. Here’s how you might start today’s chat.
+
+> What did we decide about returns? Which questions are still open?
+
+The agent checks the notes and answers without changing the plan. Say “Continue” to resume work. If the next step depends on a decision from you, the agent explains what it needs.
+
+## Install OCMI
+
+Start by setting up your **OCMI home**, a folder for shared instructions and tools. You can use one home for several projects.
+
+Send this prompt to your agent in Codex.
 
 ```text
-Install OCMI following:
+Use this guide to set up my OCMI home in English without add-ons and verify the installation.
 https://github.com/edwardoffc/OCMI/blob/main/docs/BOOTSTRAP.md
 ```
 
-If no suitable published release can be verified, the agent must report that and stop.
+Tell the agent where to put your OCMI home. Before writing any files there, the agent checks that PowerShell 7 starts and that the archive matches the published checksum. If either check fails, setup stops.
 
-On Windows, home setup and updates, project setup and updates, and add-on commands use PowerShell 7 (`pwsh.exe`). The agent checks that it starts before writing to your OCMI home.
+### Your first project
 
-The usual assignment is the next task bundle in the project plan. When a result, decision or next step changes, the agent updates the relevant record and checks that the next chat can pick up from it. Repeating a check with the same outcome leaves current records untouched. After accepting the bundle, the agent offers a short prompt for a fresh chat. You choose whether to switch.
+Once your OCMI home is ready, you can connect your first project right away or wait until you start working on it.
 
-For personal work, open `00_OCMI_Sync` or the specific topic or project folder in Codex. Conversation topics keep facts and a next step. Personal projects live under `personal/10-projects/` and have their own plan and current work. The agent selects the destination before creating files.
+Open the project folder in Codex and send this request.
 
-Agents use suitable available skills and optional plugins. They add an AI-assistance label only when you explicitly ask. Independent tasks can run in parallel. The main agent chooses the model and effort and checks the integrated result. After an interruption, work resumes from the saved assignment and its current authority.
+> Connect this project to my existing OCMI home. Keep the project rules and verify the connection.
 
-Agents use task-scoped tools under existing permissions. Before taking over the entire desktop or shared mouse or keyboard input, the agent describes the specific action and waits for your separate, explicit approval for that step. The agent returns control when the approved step ends.
+The agent adds an OCMI section to `AGENTS.md`. You’ll find two key files in `.ocmi/memory/`.
 
-The coordinator helps with shared setup, optional ToolData and add-on management for the selected home or project. Enable Product Design and Figma for a project to use its mapping, scenario, interface and prototype workflows. The official Figma plugin provides canvas access where available. Machine facts stay separate. Cloud sync and client settings remain your choice.
+- `STATE.md` records where you left off and what to do next.
+- `PLAN.md` lists upcoming tasks in order.
 
-Enable Application Architecture and Data for a project when you need to design or verify architecture, contracts, data changes or test performance.
+## Optional add-ons
 
-The home and project checks report which components passed and give the exact paths that need attention. To set up or update an existing project, name the project and ask the agent to use the verified release and confirm the resulting installation. [Project update instructions](https://github.com/edwardoffc/OCMI/blob/main/docs/BOOTSTRAP.md#prepare-or-adopt-only-a-requested-projecttopic)
+You can connect add-ons later. Ask the agent which ones are compatible and which ones you already use.
 
-Agent reference: [bootstrap](docs/BOOTSTRAP.md), [project template](templates/project/AGENTS.md), [memory guide](docs/agent-memory.md), [coordinator guidance](docs/COORDINATOR.md). [Russian instructions](README.ru.md) are also available.
+| Add-on | Where to connect it | When to use it |
+| --- | --- | --- |
+| Product Design and Figma | Project | Map the returns process, design screens and check transitions. You can work in project documents without a Figma account. |
+| Application Architecture and Data | Project | Review an API contract or plan a data migration. |
+| Personal Memory | OCMI home | Keep personal topics and projects separate from work. |
+| ToolData | OCMI home | Point OCMI to the folder where your tools already store their data. |
 
-The installed home contains `instructions/`, shared workflows in `skills/` and `00_OCMI_Sync/` for coordination and optional personal memory. `LOCAL.md` keeps machine facts. Delivery files and backups stay outside the home. Every adopted project has the same release-owned layer in `.ocmi/system/`. Project plans, state, local guidance and source stay with the project.
+Disconnecting an add-on keeps your data intact.
 
-Projects have a short README.md and compact docs/ for people: usage/setup and useful specialist onboarding or architecture. These documents are maintained when behavior changes; .ocmi/memory/ stays separate as the agent's working memory.
+## Update to 0.1.7
+
+You can update your OCMI home and projects separately. Tell the agent which folders to update. Before updating your home, the agent shows which files will change and where it will save the originals. The rollback copy covers only the affected files. Ask separately for a full project backup.
+
+If an update stops partway through, ask the agent to resume it with the same build. It checks the journal and saved files, then reports the outcome for your home and each selected project separately.
+
+Agent reference: [Installation](docs/BOOTSTRAP.md) · [Coordinator](docs/COORDINATOR.md) · [Project memory](docs/agent-memory.md) · [Add-ons](docs/ADDONS.md)
