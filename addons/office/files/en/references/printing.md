@@ -1,0 +1,20 @@
+# PDF, printing and Office compatibility
+
+Identify the editable source and version, target editor, and whether the PDF is for screen reading, print, or both. Keep the original and export to a separate file. For a new standalone PDF without a chosen style, recommend a style and offer alternatives. For an export, keep the source style. Keep labels and qualifications legible in grayscale. Set paper size and orientation for the job, such as A4 when requested. Add a page when scaling would make important text hard to read. See [Office formatting and editing](styles.md).
+
+## Prepare the editable source
+
+- **Documents.** Check sections, margins, page numbering, and headers and footers. Keep each heading with its opening text. Repeat table headers on continuation pages and keep rows together when they fit on a fresh page. On a copy, lengthen a paragraph or row and preview again to check what moves across the page break. See [editable documents](documents.md).
+- **Spreadsheets.** Set the print area, sheets, repeated header rows and scaling in the target editor. Preview the output to confirm the last intended row and column appear and helper sheets are excluded. After conversion, restore missing print areas or select the required range in print settings. Check chart categories, series, units and data labels against source cells. If labels disappear or overlap, restore or rebuild the chart from verified values in the target editor and preview again. See [editable spreadsheets](spreadsheets.md).
+- **Presentations.** Keep an editable deck for each required editor and identify any linked chart data. Export a reading copy with the intended slide order and final state. Put essential figures, sources and qualifications on the slides or in the appendix when the PDF excludes speaker notes. Compare every PDF page with the editable slides, including labels, cropping and links. See [editable presentations](presentations.md).
+
+## Verify the export and recover from conversion changes
+
+1. Prefer PDF export from the editor that owns the editable source. If you reconstruct the PDF in another tool, label it as reconstructed and name the source and tool. Verify it against the editable source. When native export is required and the editor is unavailable, report native export as pending.
+2. Open the PDF and inspect every page at the intended size. Check page dimensions, count, orientation, margins, blank pages, clipping, table breaks, repeated headers, fonts, Cyrillic, and image quality. Select and copy a sample of text and verify key values, units and qualifications. Review the print layout in color and grayscale. Record physical printing separately from print preview and PDF review.
+3. Follow each required link, table of contents entry and bookmark to its intended destination. Check for missing or duplicate destination names, especially after a heading wraps or a section moves between tabs. On a copy, use distinct explicit targets and relink. If the exporter still duplicates a wrapped target, try a short unique bookmark near the heading or another export route. Export again and check the page and location in the intended PDF viewer. If navigation still fails, add a checked page reference after pagination is final and report the link limitation.
+4. Reopen each required editable format in its target editor. Check the appearance and the native features the recipient needs, such as fields, formulas, print areas or editable charts. If conversion turns a chart into a picture, rebuild it from the verified data in that editor or hand off the editable original with the conversion limitation.
+
+After repairing PDF navigation, reopen the copy in a second reader. Compare the page count, text and rendered pages with the export. Confirm that each bookmark still reaches the right section.
+
+Record the source version, editor or exporter, format, print settings, page count, and what passed or remains unverified. Test LibreOffice, ONLYOFFICE and ODT, ODS or ODP when delivery requires them.

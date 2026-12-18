@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "office",
+  "name": "Office",
+  "summary": "Create, revise and check editable documents, spreadsheets, forecasts and presentations in Word, Excel, PowerPoint, Google Docs, Sheets and Slides. Prepare PDFs for reading and print.",
+  "version": "1.0.0",
+  "scope": "project",
+  "compatibility": {
+    "minimum": "0.1.7",
+    "maximumExclusive": null
+  },
+  "dependencies": [],
+  "files": [
+    {
+      "target": "SKILL.md",
+      "sources": {
+        "en": "addons/office/files/en/SKILL.md",
+        "ru": "addons/office/files/ru/SKILL.md"
+      }
+    },
+    {
+      "target": "references/documents.md",
+      "sources": {
+        "en": "addons/office/files/en/references/documents.md",
+        "ru": "addons/office/files/ru/references/documents.md"
+      }
+    },
+    {
+      "target": "references/spreadsheets.md",
+      "sources": {
+        "en": "addons/office/files/en/references/spreadsheets.md",
+        "ru": "addons/office/files/ru/references/spreadsheets.md"
+      }
+    },
+    {
+      "target": "references/presentations.md",
+      "sources": {
+        "en": "addons/office/files/en/references/presentations.md",
+        "ru": "addons/office/files/ru/references/presentations.md"
+      }
+    },
+    {
+      "target": "references/printing.md",
+      "sources": {
+        "en": "addons/office/files/en/references/printing.md",
+        "ru": "addons/office/files/ru/references/printing.md"
+      }
+    },
+    {
+      "target": "references/styles.md",
+      "sources": {
+        "en": "addons/office/files/en/references/styles.md",
+        "ru": "addons/office/files/ru/references/styles.md"
+      }
+    },
+    {
+      "target": "references/examples.md",
+      "sources": {
+        "en": "addons/office/files/en/references/examples.md",
+        "ru": "addons/office/files/ru/references/examples.md"
+      }
+    }
+  ],
+  "checks": []
+}
