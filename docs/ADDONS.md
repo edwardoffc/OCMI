@@ -10,6 +10,14 @@ Run the manager from its verified extraction and pass that delivery as `-Deliver
 
 For current availability, use the latest verified published catalog and run `Invoke-OcmiAddon.ps1 -Mode Catalog -Delivery <manager-delivery>` with `-CatalogDelivery <extracted-release-directory>` if needed. This read-only command lists packages, versions, compatibility ranges and dependencies without an installed root.
 
+## Connect Office to a project
+
+Office 1.0.0 is a project add-on for OCMI 0.1.7 or later. Use its separate release as the catalog. [Office 1.0.0 release](https://github.com/edwardoffc/OCMI/releases/tag/office-v1.0.0)
+
+1. Download `office-1.0.0.zip`, `release.json` and `SHA256SUMS`. Verify the release identity and SHA-256 using [Bootstrap](BOOTSTRAP.md#verify-the-numbered-delivery). Extract the ZIP into a `source/` subfolder beside the three downloaded files.
+2. Run the verified OCMI manager with its own `-Delivery`. Pass the directory containing the three Office files as `-CatalogDelivery`. Use `-Mode Catalog` to confirm that it lists `office` version `1.0.0`.
+3. With `-Scope Project` and the selected project path in `-Root`, run `-Mode Connect -Id office`, then `-Mode Verify -Id office` with the same catalog. Confirm that Office is enabled and its files are verified. The project language determines which guide is installed.
+
 ## Manage a selected home or project
 
 Resolve the exact home or project root from the request and established bindings. Use PowerShell 7 with the tool from the verified extraction.

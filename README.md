@@ -44,8 +44,11 @@ You can connect add-ons later. Ask the agent which ones are compatible and which
 | --- | --- | --- |
 | Product Design and Figma | Project | Map the returns process, design screens and check transitions. You can work in project documents without a Figma account. |
 | Application Architecture and Data | Project | Review an API contract or plan a data migration. |
+| [Office](https://github.com/edwardoffc/OCMI/releases/tag/office-v1.0.0) | Project | Create and edit documents, spreadsheets and presentations, check calculations and prepare PDFs. Office can suggest a style for a new file. |
 | Personal Memory | OCMI home | Keep personal topics and projects separate from work. |
 | ToolData | OCMI home | Point OCMI to the folder where your tools already store their data. |
+
+Office 1.0.0 uses a separate catalog and requires OCMI 0.1.7 or later. See [how to connect Office](docs/ADDONS.md#connect-office-to-a-project).
 
 Disconnecting an add-on keeps your data intact.
 
