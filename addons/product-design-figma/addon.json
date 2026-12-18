@@ -3,7 +3,7 @@
   "id": "product-design-figma",
   "name": "Product Design and Figma",
   "summary": "Research products, map journeys, design UX scenarios, wireframes, interfaces and prototypes, define voice and prepare handoff in project materials or Figma.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "scope": "project",
   "compatibility": { "minimum": "0.1.6", "maximumExclusive": null },
   "dependencies": [{ "id": "figma", "kind": "plugin" }],
@@ -55,6 +55,55 @@
       "sources": {
         "en": "addons/product-design-figma/files/en/references/file-cover.md",
         "ru": "addons/product-design-figma/files/ru/references/file-cover.md"
+      }
+    },
+    {
+      "target": "references/examples.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples.md",
+        "ru": "addons/product-design-figma/files/ru/references/examples.md"
+      }
+    },
+    {
+      "target": "references/examples/start.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/start.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/start.svg"
+      }
+    },
+    {
+      "target": "references/examples/map.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/map.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/map.svg"
+      }
+    },
+    {
+      "target": "references/examples/map-side.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/map-side.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/map-side.svg"
+      }
+    },
+    {
+      "target": "references/examples/sections.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/sections.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/sections.svg"
+      }
+    },
+    {
+      "target": "references/examples/roles.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/roles.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/roles.svg"
+      }
+    },
+    {
+      "target": "references/examples/failures.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/failures.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/failures.svg"
       }
     },
     {

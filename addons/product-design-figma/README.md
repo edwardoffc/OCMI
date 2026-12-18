@@ -8,7 +8,11 @@ Choose where each result belongs. For example, “Keep the scenario in our produ
 
 For canvas work the skill uses the official plugin and your confirmed link. If access fails, you can continue locally and see what still needs checking. To move a decision, name its new home. The skill checks both directions and asks about conflicting edits before replacing anything. Your project keeps essential decisions even if you disable the add-on.
 
-Start with the pages you need. The Product Map links the brief to its branches. For a feature, follow one scenario ID from its criterion to the screen, prototype and project check. Wireframes and final designs are organized by function, prototypes by journey. Existing combined pages stay in place unless you ask to split them.
+A new product file starts with two pages. Start Here pairs an editable cover with cards grouped by task. Product Map connects the product to its main topics. Each branch opens a section with a heading, separate cards and a link back. You can add a participant or revise a rule on its own card. For a smaller assignment, you can ask for just one screen or a combined overview. Existing layouts stay in place unless you ask to change them.
+
+On large pages, find scenarios by role or goal, wireframes and designs by function, components by family and prototypes by journey. Follow the links from a decision to the screen, recovery path and project check. See the [offline examples](files/en/references/examples.md) for two map layouts and a complete route.
+
+Keep filled examples separate. In a clean template, add channels, roles, records and scenario IDs as the project needs them.
 
 To reuse a template, select an editable copy and say which examples to replace. The skill checks the copy’s links, components and prototype actions before and after the change. For a cover, you can request a one-time variation or save a preference for the file. The preview check and the thumbnail shown in the file browser are reported separately.
 
@@ -20,6 +24,10 @@ To reuse a template, select an editable copy and say which examples to replace. 
 
 Для работы с холстом навык использует официальный плагин и подтверждённую ссылку. Если доступ пропадёт, можно продолжить работу локально и увидеть, что осталось проверить. Для переноса решения укажите, где теперь его вести. Навык проверит переходы в обе стороны и уточнит спорные правки до замены. Основные решения останутся в проекте и после отключения дополнения.
 
-Начните с нужных листов. На карте продукта из общего брифа можно перейти к подробностям каждой ветви. По ID сценария можно проследить путь от критерия приёмки до экрана, прототипа и проверки в проекте. Каркасы и готовые экраны сгруппированы по функциям, прототипы — по маршрутам. Существующие объединённые листы останутся на месте, пока вы не попросите их разделить.
+Новый файл продукта начинается с двух листов. На Start Here рядом с редактируемой обложкой расположены карточки, сгруппированные по задачам. На Product Map от центра карты расходятся ветви по темам. Каждая ветвь ведёт к разделу с заголовком, отдельными карточками и обратной ссылкой. Можно добавить участника или изменить правило в своей карточке. Для небольшой задачи можно запросить один экран или общий обзор на одном листе. Существующая компоновка сохранится, пока вы не попросите её изменить.
+
+На больших листах ищите сценарии по роли или цели, каркасы и макеты по функции, компоненты по семейству и прототипы по маршруту. От решения по ссылкам можно перейти к экрану, восстановлению после ошибки и проверке в проекте. В [примерах для работы без сети](files/ru/references/examples.md) показаны два варианта карты и путь от роли до проверки.
+
+Храните заполненные примеры отдельно. В чистый шаблон добавляйте каналы, роли, записи и ID сценариев по мере появления материалов проекта.
 
 Чтобы взять шаблон за основу, выберите редактируемую копию и укажите, какие примеры заменить. Навык сверит ссылки, компоненты и действия прототипа в копии до и после правок. Для обложки можно заказать разовый вариант или сохранить настройку для файла. В отчёте отдельно указано, как выглядит обложка в уменьшенном размере и проверена ли миниатюра в списке файлов.

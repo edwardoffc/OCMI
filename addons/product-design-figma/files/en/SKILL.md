@@ -29,7 +29,11 @@ For work in a linked file or a move between sources, follow [reconciliation](ref
 
 For authorized Figma operations use the available official plugin and Figma MCP. Use `figma-create-new-file` only for requested creation and `figma-use` before canvas operations or `use_figma`. Desktop takeover or shared mouse or keyboard input requires separate permission.
 
-Before **every Design canvas edit**, including a single label, component or cover, apply [canvas layout](references/canvas-layout.md). Open additional guides only for the work at hand.
+Before **every Design canvas edit**, including a single label, component or cover, apply [canvas layout](references/canvas-layout.md). Resolve workspace choices in order of priority from the current request through confirmed page or cover choices, file preferences and project preferences to the defaults. Preserve manual edits outside the requested change. Use the product design system for the UI and the plugin guides for tool operations.
+
+For a new product file, read [file structure and map](references/file-structure.md), [file cover](references/file-cover.md) and the [visual examples](references/examples.md) before laying out the pages. An ordinary product brief calls for a full file even for a small product. Start with an editable cover and grouped index on `Start Here` and a connected tree on a separate `Product Map`. Simplify for an explicitly limited brief or a confirmed exception.
+
+On `Product Map`, link short branches to transparent detail sections. Give each section a heading on the canvas and arrange editable, single-topic cards in rows using the style of the `Start Here` index. Place shared links and one return link below the cards.
 
 | When needed | Guide |
 | --- | --- |

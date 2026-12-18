@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="en" width="1456" height="600" viewBox="0 0 1456 600" font-family="Inter, Arial, sans-serif" fill="#F0F2ED">
+  <title>Start Here</title>
+  <desc>The cover and the two groups of destination cards start at the same height.</desc>
+  <style>a:hover text {text-decoration:underline} g:target > rect:first-child {stroke:#C6DEC2;stroke-width:3}</style>
+  <rect width="1456" height="600" fill="#101111"/>
+  <g id="File-Cover" data-role="cover" transform="translate(32 44)" aria-label="File Cover">
+    <svg width="672" height="378" viewBox="0 0 1920 1080">
+    <rect width="1920" height="1080" rx="0" fill="#101111" stroke="#303831"/>
+    <text x="112" y="526" font-size="188" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Courts</text>
+    <text x="120" y="654" font-size="72" fill="#B7BFB9">Book a tennis court</text>
+    <g transform="translate(1240 148)">
+      <rect width="534" height="784" rx="22" fill="#245C4D"/>
+      <path d="M48 48H486V736H48Z M102 48V736 M432 48V736 M102 184H432 M102 600H432 M267 184V600 M0 392H534" fill="none" stroke="#CCE8D5" stroke-width="10"/>
+      <circle cx="408" cy="530" r="99" fill="#14392D" opacity=".55"/>
+      <circle cx="388" cy="508" r="99" fill="#D7F56D"/>
+      <path d="M297 470Q396 509 422 416 M354 600Q380 507 479 546" fill="none" stroke="#FAFFE7" stroke-width="10"/>
+    </g>
+    </svg>
+  </g>
+  <g id="index" data-role="index" transform="translate(768 44)">
+    <text x="0" y="34" font-size="40" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Courts</text>
+    <text x="0" y="70" font-size="17" fill="#B7BFB9">Players keep their original slot until they confirm a new one.</text>
+  <g id="explore" data-role="task" transform="translate(0 104)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Understand the service</text>
+  <g id="destination-1" data-role="destination" transform="translate(0 44)">
+    <rect width="318" height="140" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Product map</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Who plays and how to reschedule</text>
+    <a xlink:href="map.svg#overview"><text x="22" y="118" font-size="16" fill="#C6DEC2">Open →</text></a>
+  </g>
+  <g id="destination-2" data-role="destination" transform="translate(340 44)">
+    <rect width="318" height="140" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Scenarios</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Actions by role and success criteria</text>
+    <a xlink:href="roles.svg#roles"><text x="22" y="118" font-size="16" fill="#C6DEC2">Open →</text></a>
+  </g>
+  </g>
+  <g id="design" data-role="task" transform="translate(0 326)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Design a booking</text>
+  <g id="destination-3" data-role="destination" transform="translate(0 44)">
+    <rect width="318" height="140" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Design system</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Time slot states</text>
+    <a xlink:href="roles.svg#time-slot"><text x="22" y="118" font-size="16" fill="#C6DEC2">Open →</text></a>
+  </g>
+  <g id="destination-4" data-role="destination" transform="translate(340 44)">
+    <rect width="318" height="140" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Designs</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Time picker and conflict message</text>
+    <a xlink:href="roles.svg#SCR-08"><text x="22" y="118" font-size="16" fill="#C6DEC2">Open →</text></a>
+  </g>
+  </g>
+  </g>
+</svg>

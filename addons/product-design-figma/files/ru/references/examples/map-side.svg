@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="ru" width="2064" height="672" viewBox="0 0 2064 672" font-family="Inter, Arial, sans-serif" fill="#F0F2ED">
+  <title>Карта продукта</title>
+  <desc>Все разделы расположены сбоку от дерева. Правила занимают два ряда.</desc>
+  <style>a:hover text {text-decoration:underline} g:target > rect:first-child {stroke:#C6DEC2;stroke-width:3} g[data-role="detail"]:target > text:first-child {fill:#C6DEC2}</style>
+  <rect width="2064" height="672" fill="#101111"/>
+  <path data-from="overview" data-to="people" d="M900 260 C860 260 866 146 822 146" fill="none" stroke="#88AC94" stroke-width="3"/>
+  <path data-from="overview" data-to="rules" d="M1140 260 C1180 260 1174 146 1218 146" fill="none" stroke="#88AC94" stroke-width="3"/>
+  <path data-from="overview" data-to="journey" d="M900 306 C860 306 866 416 822 416" fill="none" stroke="#88AC94" stroke-width="3"/>
+  <g id="people" data-role="branch" transform="translate(612 86)">
+    <rect width="210" height="120" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Участники</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Смена планов</text>
+    <a xlink:href="#needs"><text x="22" y="98" font-size="16" fill="#C6DEC2">Потребности →</text></a>
+  </g>
+  <g id="rules" data-role="branch" transform="translate(1218 86)">
+    <rect width="210" height="120" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Правила</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Сохранить бронь</text>
+    <a xlink:href="#conditions"><text x="22" y="98" font-size="16" fill="#C6DEC2">Условия →</text></a>
+  </g>
+  <g id="overview" data-role="root" transform="translate(900 206)">
+    <rect width="240" height="150" rx="16" fill="#1D2C25" stroke="#48634E"/>
+    <text x="120" y="48" font-size="30" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="middle">Корты</text>
+    <text x="120" y="80" font-size="18" fill="#B7BFB9" text-anchor="middle">Перенос брони</text>
+    <a xlink:href="start.svg#index"><text x="120" y="120" font-size="16" fill="#C6DEC2" text-anchor="middle">← К оглавлению</text></a>
+  </g>
+  <g id="journey" data-role="branch" transform="translate(612 356)">
+    <rect width="210" height="120" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Путь игрока</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Выбор времени</text>
+    <a xlink:href="#steps"><text x="22" y="98" font-size="16" fill="#C6DEC2">Шаги →</text></a>
+  </g>
+  <g id="needs" data-role="detail" transform="translate(32 58)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Потребности участников</text>
+    <g data-role="row" transform="translate(0 44)">
+      <g data-role="card" transform="translate(0 0)">
+        <rect width="258" height="142" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Игрок</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">Найти новое время для</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">игры и сохранить старую</text>
+        <text x="22" y="114" font-size="17" fill="#B7BFB9">бронь до подтверждения.</text>
+      </g>
+      <g data-role="card" transform="translate(280 0)">
+        <rect width="276" height="118" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Администратор корта</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">Видеть подтверждённую</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">бронь при встрече игрока.</text>
+      </g>
+    </g>
+    <g data-role="links" transform="translate(0 208)">
+      <a xlink:href="#people"><text x="0" y="16" font-size="16" fill="#C6DEC2">← Участники</text></a>
+    </g>
+  </g>
+  <g id="conditions" data-role="detail" transform="translate(1452 58)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Правила переноса</text>
+    <g data-role="row" transform="translate(0 44)">
+      <g data-role="card" transform="translate(0 0)">
+        <rect width="270" height="142" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Сохранить бронь</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">Освободить старый слот</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">после подтверждения</text>
+        <text x="22" y="114" font-size="17" fill="#B7BFB9">новой брони.</text>
+      </g>
+      <g data-role="card" transform="translate(292 0)">
+        <rect width="285" height="142" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Свободное время</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">Если новое время заняли,</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">показать свободные слоты</text>
+        <text x="22" y="114" font-size="17" fill="#B7BFB9">для повторного выбора.</text>
+      </g>
+    </g>
+    <g data-role="row" transform="translate(0 208)">
+      <g data-role="card" transform="translate(0 0)">
+        <rect width="372" height="118" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Отменить перенос</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">Если игрок уйдёт до подтверждения,</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">сохранить прежнюю бронь.</text>
+      </g>
+    </g>
+    <g data-role="links" transform="translate(0 348)">
+      <a xlink:href="#rules"><text x="0" y="16" font-size="16" fill="#C6DEC2">← Правила</text></a>
+    </g>
+  </g>
+  <g id="steps" data-role="detail" transform="translate(32 356)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Перенос брони</text>
+    <g data-role="row" transform="translate(0 44)">
+      <g data-role="card" transform="translate(0 0)">
+        <rect width="556" height="166" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Выбор и подтверждение</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">1. Открыть текущую бронь.</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">2. Выбрать новое время.</text>
+        <text x="22" y="114" font-size="17" fill="#B7BFB9">3. Подтвердить перенос.</text>
+        <text x="22" y="138" font-size="17" fill="#B7BFB9">4. Если слот заняли, выбрать другой и повторить.</text>
+      </g>
+    </g>
+    <g data-role="links" transform="translate(0 232)">
+      <a xlink:href="#journey"><text x="0" y="16" font-size="16" fill="#C6DEC2">← Путь игрока</text></a>
+    </g>
+  </g>
+</svg>
