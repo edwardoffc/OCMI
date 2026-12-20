@@ -182,6 +182,16 @@ function Test-PlanRoute($State, $Plan, $Pipeline) {
     }
     $headingIds = @(Get-PlanId (Get-InlineText $target.Inline))
     if ($headingIds.Count -gt 1) { return Get-RouteResult unverified "Ambiguous IDs at PLAN.md#$fragment." }
+    # Auto-generated suffixes disambiguate Markdown links, not the active work ID.
+    if ($headingIds.Count -eq 1) {
+        $pattern = '^\s*' + [regex]::Escape($headingIds[0]) + '(?![\p{L}\p{N}_-])'
+        $seen = 0
+        foreach ($heading in $headings) {
+            if ((Get-InlineText $heading.Inline) -match $pattern -and ++$seen -gt 1) {
+                return Get-RouteResult conflict "Duplicate active heading ID $($headingIds[0]) in PLAN.md."
+            }
+        }
+    }
     if ($link.id -and $link.id -cne $headingIds[0]) {
         return Get-RouteResult conflict "Label $($link.id) does not match the heading at PLAN.md#$fragment."
     }

@@ -1,6 +1,6 @@
 # Version
 
-0.1.7 — plain-file OCMI for Windows.
+0.2.0 — plain-file OCMI for Windows.
 
 Ready to work on Windows / Готово к работе на Windows.
 

@@ -5,8 +5,8 @@
     "mode": "exact",
     "when": "base",
     "sources": {
-      "en": "skills/README.md",
-      "ru": "locales/ru/skills/README.md"
+      "en": "templates/base/skills.md",
+      "ru": "locales/ru/templates/base/skills.md"
     }
   },
   {
@@ -15,8 +15,8 @@
     "mode": "exact",
     "when": "base",
     "sources": {
-      "en": "skills/ocmi-update/SKILL.md",
-      "ru": "locales/ru/skills/ocmi-update/SKILL.md"
+      "en": "templates/base/update.md",
+      "ru": "locales/ru/templates/base/update.md"
     }
   },
   {

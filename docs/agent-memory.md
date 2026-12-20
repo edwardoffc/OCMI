@@ -43,9 +43,11 @@ On entering the active block, arrange its task bundles in the order their outcom
 
 Detail the nearest bundles first. Give each a stable ID, outcome, status, and acceptance for the integrated result. Give each near-term task a stable ID, expected result, status, observable acceptance, and relevant dependencies. Apply project-wide quality requirements. Record significant dependencies and opportunities to work in parallel. Keep one exact next ready bundle in PLAN or record the specific blocker. In STATE, link to the active PLAN item by heading anchor, or to the next ready bundle or blocker when idle. Keep queue status and acceptance criteria in PLAN. In STATE, record progress needed to resume and link to the relevant criteria.
 
-For new IDs use `BLOCK-`, `BUNDLE-` or `TASK-` followed by at least three digits from 0 to 9. Start each heading with its ID and name the result. Each series continues from 999 to 1000, for example `TASK-999` to `TASK-1000`. Before delivery check the type and project-wide uniqueness of each new ID, including history. Repeated references are fine. Keep existing IDs, including letters, and their links.
+By default, give `BLOCK`, `BUNDLE`, `TASK` and every other numbered project ID type its own sequence. Start each at `001` and increment by one (`002`, `003`). For an existing sequence, add one to the highest number ever used in that sequence across the project. Do not restart numbering in a new block or bundle.
 
-For ID-first headings in the expanded plan, add `-NewId BLOCK-001,BUNDLE-001,TASK-001` to the address check with your comma-separated new IDs. Each must start exactly one heading in the single PLAN. Review other declaration formats and external trackers in place. Routine continuation only needs the current item.
+For new plan headings, use `BLOCK-`, `BUNDLE-` or `TASK-` followed by at least three digits from 0 to 9. After `TASK-999` comes `TASK-1000`. Start each heading with its ID and name the result. Before delivery check the type and project-wide uniqueness of each new ID, including history. Repeated references are fine. Keep existing IDs, including letters, and their links.
+
+For new `BLOCK-`, `BUNDLE-` and `TASK-` headings in the expanded plan, add `-NewId BLOCK-001,BUNDLE-001,TASK-001` to the address check with your comma-separated new IDs. Each must start exactly one heading in the single PLAN. Check other ID types, other declaration formats and external trackers in place. Routine continuation only needs the current item.
 
 Plan checks where evidence can confirm a result or change the next action. For a meaningful check, record what to prove, how to check it, and what follows. Continue in the same chat through intermediate checks and fixes within the agreed endpoint and authority. Pause dependent work at an agreed stopping point or STOP, at an applicable limit, or when an owner decision or required approval is pending. A newly added check leaves the agreed stopping point in place. Record the reason, what remains open, and where to resume in STATE.
 
@@ -75,19 +77,15 @@ Honor new STOPs immediately. Pause affected actions on expired authority, unclea
 
 ## Personal topics and projects
 
-Check the `personal-memory` selection under `skills/addons/personal-memory/selection.json` in the selected home, even on direct entry. Check the home binding and selection without following redirects. If unsure, run the home’s read-only `skills/tools/Resolve-OcmiPlacement.ps1 -HomePath <home>`. Require a current selection and `personal` set to `enabled`. A missing, invalid or disabled selection stops automatic routing, resumption and setup. Keep the files in place. The owner can still request work on named files within existing permissions. When the selection is valid and enabled, use `00_OCMI_Sync/personal/AGENTS.md` to resolve or create one requested topic or project before writing. Ask only when ambiguity materially affects the destination or assignment. Use the selected folder's own `AGENTS.md` when opening a chat there, including outside Git. Open other topics only when relevant and authorized. Access, file visibility and synchronization depend on the client's actual settings and permissions.
+Use Invoke-OcmiPersonal.ps1 with Open to verify opt-in and the selected folder. Without confirmation skip automatic reading, writing, setup and resumption. The owner may still request work on a named file within current permissions.
 
-Use the compact personal template for conversation topics, with their purpose, facts, decisions and current next step. Start an explicitly requested project under `00_OCMI_Sync/personal/10-projects/` with the ordinary project template, including `.ocmi/memory/PLAN.md` and `.ocmi/memory/STATE.md`. A small project can start with one block and one bundle.
+Follow AGENTS.md in the selected personal folder. Check the matching topic, CONTINUATION.md and STOP. Create a project with its own STATE and PLAN on request. No-save instructions also apply to topic creation.
 
 Keep editable source and final deliverables in the selected folder by default. Use a bounded task scratch area for reproducible temporary work. If the user names a different delivery path, record that exception and check the exact destination before writing. Record delivery paths and any retained temporary files or evidence needed to resume.
 
-When the user selects an entire topic to become a project, verify the resolved source and destination within the personal store, including links and redirects, check for destination collisions and affected consumers, and verify that the source is recoverable. If a collision or unresolved consumer blocks the move, keep the existing files and record the blocker. Move the whole folder under `10-projects/`, preserving files and history. Check the destination files against the original inventory and verify the old path before changing active instructions or references. If a move fails or is interrupted, use the retained inventory and recovery copy to reconcile both paths before retrying or rolling back. Retain the move and recovery evidence.
+Use Promote for a whole topic and Split for selected files. Check names, ownership, links and recovery before changing anything. Afterwards verify originals, history and one active queue. After an interruption compare inventories and both folders before retrying.
 
-After verifying the move, preserve the original topic entry and continuation as linked history outside active instructions. Reconcile local rules before running the project updater with `-HomePath`. It preserves existing instructions. Establish one active continuation in project PLAN and STATE, carrying forward decisions, unfinished work and STOP. Update and check existing catalog entries and affected links to the project.
-
-For a split, apply the same path, collision and consumer checks before creating a project under `10-projects/` with `-HomePath`. Copy only the selected materials. Link the original discussion and transfer its relevant decisions, pending work and STOP. Keep the broader topic and its own next step in place. Point the extracted work to the project’s single continuation and check both links. Moving a project outside `personal/` or sharing it externally requires a separate assignment.
-
-Choose the applicable workflow for the deliverable using the shared catalog named by the current entry. Project-local skills stay with the project. The client discovers native skills and plugins through its own configuration.
+Use the selected home’s verified catalog, respecting project exceptions. Do not access personal topics from work without separate authority.
 
 ## Desktop control
 
@@ -97,7 +95,7 @@ Before taking desktop control, describe the specific operation and obtain separa
 
 ## Plugin results
 
-Use the selected plugin's own workflow and supported report storage. Add only verified project consequences to the existing memory; keep one report reference with its checked scope and version. Do not copy full reports into memory or create a second scanner/status ledger. Plugin permissions, storage, account data, and hooks are controlled by the client/provider: follow their actual settings and do not silently reconfigure them or move plugin data into `ToolData` or `00_OCMI_Sync`. If an optional plugin is unavailable, continue with the supported base workflow where it fits and state any capability gap.
+Use the selected plugin's own workflow and supported report storage. Add only verified project consequences to the existing memory; keep one report reference with its checked scope and version. Do not copy full reports into memory or create a second scanner/status ledger. Plugin permissions, storage, account data, and hooks are controlled by the client/provider: follow their actual settings and do not silently reconfigure them or move plugin data into `ToolData` or `OCMI Sync`. If an optional plugin is unavailable, continue with the supported base workflow where it fits and state any capability gap.
 
 ## After a completed assignment
 
@@ -111,4 +109,4 @@ Prompt with a ready bundle — `Read AGENTS.md, .ocmi/memory/STATE.md, and [PLAN
 
 Prompt when blocked — `Read AGENTS.md, .ocmi/memory/STATE.md, and [PLAN reference]. Recover context for [bundle ID and outcome] and identify what can proceed while [specific blocker] remains open.`
 
-Project storage is `AGENTS.md`, `.ocmi/memory/` and optional `.ocmi/skills/`. The verified release maintains the common section of `AGENTS.md` and `.ocmi/system/`. STATE is the current continuation; PLAN is the one queue or an entry to its authoritative tracker. Adopt earlier routes preserving history, references, decisions, WIP and STOP. Home `instructions/`, shared `skills/` and portable `00_OCMI_Sync` stay separate; machine binding lives in home `LOCAL.md`.
+Projects keep rules in AGENTS.md, memory in .ocmi/memory and local skills in .ocmi/skills. Verify .ocmi/project.json against the selected home. The autonomous base lives in .ocmi/system/base. Device paths remain in the selected home’s config/machine.json.
