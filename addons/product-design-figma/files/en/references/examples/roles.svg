@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="en" width="1336" height="634" viewBox="0 0 1336 634" font-family="Inter, Arial, sans-serif" fill="#F0F2ED">
+  <title>Scenarios and linked work</title>
+  <desc>Choose a role. Follow the decision to a screen, a retry and the check.</desc>
+  <style>a:hover text {text-decoration:underline} g:target > rect:first-child {stroke:#C6DEC2;stroke-width:3}</style>
+  <rect width="1336" height="634" fill="#101111"/>
+  <g id="roles" data-role="role-index" transform="translate(32 44)">
+    <text x="0" y="32" font-size="32" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Scenarios</text>
+    <text x="0" y="72" font-size="18" fill="#B7BFB9">Choose a role</text>
+    <a xlink:href="#S-17"><text x="0" y="122" font-size="16" fill="#C6DEC2">Player →</text></a>
+    <a xlink:href="#S-18"><text x="0" y="164" font-size="16" fill="#C6DEC2">Attendant →</text></a>
+    <a xlink:href="start.svg#index"><text x="0" y="226" font-size="16" fill="#C6DEC2">← Start Here</text></a>
+  </g>
+  <g id="S-17" data-role="decision" transform="translate(284 44)">
+    <rect width="342" height="314" rx="16" fill="#1D2C25" stroke="#48634E"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Reschedule</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">The player keeps the original slot</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">until the new time is confirmed.</text>
+    <text x="22" y="114" font-size="17" fill="#B7BFB9">Approved in the rules.</text>
+    <a xlink:href="#SCR-08"><text x="22" y="157" font-size="16" fill="#C6DEC2">Choose a time →</text></a>
+    <a xlink:href="#SCR-08A"><text x="22" y="184" font-size="16" fill="#C6DEC2">Time unavailable →</text></a>
+    <a xlink:href="#T-17A"><text x="22" y="211" font-size="16" fill="#C6DEC2">Check the booking →</text></a>
+    <a xlink:href="map.svg#conditions"><text x="22" y="238" font-size="16" fill="#C6DEC2">Booking rules →</text></a>
+    <a xlink:href="map.svg#steps"><text x="22" y="265" font-size="16" fill="#C6DEC2">← Journey steps</text></a>
+    <a xlink:href="#roles"><text x="22" y="292" font-size="16" fill="#C6DEC2">← Roles</text></a>
+  </g>
+  <g id="S-18" data-role="decision" transform="translate(284 386)">
+    <rect width="342" height="208" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Check in a player</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">The attendant finds the booking</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">by name and marks the arrival.</text>
+    <text x="22" y="114" font-size="17" fill="#B7BFB9">The slot stays occupied.</text>
+    <a xlink:href="#roles"><text x="22" y="186" font-size="16" fill="#C6DEC2">← Roles</text></a>
+  </g>
+  <g id="SCR-08" data-role="screen" transform="translate(650 44)">
+    <rect width="306" height="280" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Choose a time</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Court 2 · Saturday</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">Current booking at 10:00</text>
+    <text x="22" y="114" font-size="17" fill="#B7BFB9">Selected time at 12:00</text>
+    <a xlink:href="#SCR-08A"><text x="22" y="177" font-size="16" fill="#C6DEC2">Time unavailable →</text></a>
+    <a xlink:href="#time-slot"><text x="22" y="204" font-size="16" fill="#C6DEC2">Slot states →</text></a>
+    <a xlink:href="#S-17"><text x="22" y="231" font-size="16" fill="#C6DEC2">← Reschedule</text></a>
+    <a xlink:href="start.svg#index"><text x="22" y="258" font-size="16" fill="#C6DEC2">← Start Here</text></a>
+  </g>
+  <g id="SCR-08A" data-role="recovery" transform="translate(650 352)">
+    <rect width="306" height="244" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Time unavailable</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Someone just booked 12:00.</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">Your 10:00 booking is safe.</text>
+    <a xlink:href="#SCR-08"><text x="22" y="168" font-size="16" fill="#C6DEC2">Pick another time →</text></a>
+    <a xlink:href="#T-17A"><text x="22" y="195" font-size="16" fill="#C6DEC2">Check the booking →</text></a>
+    <a xlink:href="#S-17"><text x="22" y="222" font-size="16" fill="#C6DEC2">← Reschedule</text></a>
+  </g>
+  <g id="time-slot" data-role="component" transform="translate(980 44)">
+    <rect width="324" height="222" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Time slot</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Available times can be selected.</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">Mark the selected time with a tick.</text>
+    <text x="22" y="114" font-size="17" fill="#B7BFB9">Disable taken slots.</text>
+    <a xlink:href="#SCR-08"><text x="22" y="173" font-size="16" fill="#C6DEC2">Choose a time →</text></a>
+    <a xlink:href="start.svg#index"><text x="22" y="200" font-size="16" fill="#C6DEC2">← Start Here</text></a>
+  </g>
+  <g id="T-17A" data-role="check" transform="translate(980 294)">
+    <rect width="324" height="302" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Booking check</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Take 12:00 in another session.</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">Try to confirm. Check that 10:00</text>
+    <text x="22" y="114" font-size="17" fill="#B7BFB9">is still booked after the conflict.</text>
+    <text x="22" y="138" font-size="17" fill="#B7BFB9">Retry with 14:00. Only 14:00</text>
+    <text x="22" y="162" font-size="17" fill="#B7BFB9">should remain after confirmation.</text>
+    <a xlink:href="#SCR-08A"><text x="22" y="253" font-size="16" fill="#C6DEC2">Conflict message →</text></a>
+    <a xlink:href="#S-17"><text x="22" y="280" font-size="16" fill="#C6DEC2">← Reschedule</text></a>
+  </g>
+</svg>
