@@ -2,15 +2,19 @@
 
 ## Choose the manager and catalog
 
-OCMI 0.2.0 has no bundled catalog. Personal memory and ToolData are built in. For project add-ons, use PowerShell 7 and only the verified home's manager. Never run scripts from a catalog.
+Ask the agent “Check and connect all compatible add-ons in my OCMI home. Keep project exceptions and show the effective versions.”
 
-| Release tag | Original ZIP | Project packages |
-| --- | --- | --- |
-| [v0.1.7](https://github.com/edwardoffc/OCMI/releases/tag/v0.1.7) | `ocmi-0.1.7.zip` | `application-architecture-data` 1.0.1, `product-design-figma` 1.1.0 |
-| [office-v1.0.0](https://github.com/edwardoffc/OCMI/releases/tag/office-v1.0.0) | `office-1.0.0.zip` | `office` 1.0.0 |
-| [product-design-figma-v1.1.1](https://github.com/edwardoffc/OCMI/releases/tag/product-design-figma-v1.1.1) | `product-design-figma-1.1.1.zip` | `product-design-figma` 1.1.1 |
+Use one folder per add-on. Save all three files from a single row together. Both releases of OCMI 0.2.0 have been tested. Personal memory and ToolData are built in.
 
-Keep each ZIP with its own `release.json` and `SHA256SUMS` in a separate folder. Follow [Bootstrap](BOOTSTRAP.md#verify-the-numbered-delivery) for identity and checksum checks. All three metadata files show product version `0.1.7`. For each standalone release verify its **own tag** above against its `sourceCommit`. Stop if evidence is missing or conflicts.
+| Add-on and release | ID | Tested with OCMI | Files |
+| --- | --- | --- | --- |
+| [Office 1.0.1](https://github.com/edwardoffc/OCMI/releases/tag/office-v1.0.1) | `office` | 0.2.0 | [ZIP](https://github.com/edwardoffc/OCMI/releases/download/office-v1.0.1/office-1.0.1.zip) · [release.json](https://github.com/edwardoffc/OCMI/releases/download/office-v1.0.1/release.json) · [SHA256SUMS](https://github.com/edwardoffc/OCMI/releases/download/office-v1.0.1/SHA256SUMS) |
+| [Product Design and Figma 1.1.2](https://github.com/edwardoffc/OCMI/releases/tag/product-design-figma-v1.1.2) | `product-design-figma` | 0.2.0 | [ZIP](https://github.com/edwardoffc/OCMI/releases/download/product-design-figma-v1.1.2/product-design-figma-1.1.2.zip) · [release.json](https://github.com/edwardoffc/OCMI/releases/download/product-design-figma-v1.1.2/release.json) · [SHA256SUMS](https://github.com/edwardoffc/OCMI/releases/download/product-design-figma-v1.1.2/SHA256SUMS) |
+| [Application Architecture and Data 1.0.2](https://github.com/edwardoffc/OCMI/releases/tag/application-architecture-data-v1.0.2) | `application-architecture-data` | 0.2.0 | [ZIP](https://github.com/edwardoffc/OCMI/releases/download/application-architecture-data-v1.0.2/application-architecture-data-1.0.2.zip) · [release.json](https://github.com/edwardoffc/OCMI/releases/download/application-architecture-data-v1.0.2/release.json) · [SHA256SUMS](https://github.com/edwardoffc/OCMI/releases/download/application-architecture-data-v1.0.2/SHA256SUMS) |
+
+In `release.json`, `version` identifies the OCMI catalog (0.2.0). The package version is in `addon.json` and appears in `Catalog`. Follow [the identity and checksum checks](BOOTSTRAP.md#verify-the-numbered-delivery). For each catalog match its **own tag** (`ID-vX.Y.Z`) and commit to `tag` and `sourceCommit`. Match the ZIP name `ID-X.Y.Z.zip` and its SHA-256 against both verification files. Stop on missing or conflicting evidence.
+
+Use PowerShell 7 and the verified home's manager. Never run code from a catalog. Add-ons provide instructions. Figma actions require the plugin and permission to access the files.
 
 Set `$root` to the absolute home folder and `$catalog` to one verified folder containing the three files. Run `Catalog` once per folder, changing `$catalog` each time.
 
@@ -20,7 +24,7 @@ $tool = Join-Path $root 'base/tools/Invoke-OcmiLibrary.ps1'
 & $tool -HomePath $root -Mode List -Brief
 ```
 
-For **all compatible add-ons**, compare results by ID for the target language. Choose the newest compatible version per ID across verified folders. These three sources give three packages, with Figma 1.1.1. Keep equal or newer installed defaults. Stop on different contents for the same ID and version. Review dependencies and get approval for changes affecting inheriting projects. Connecting Figma supplies instructions only. Using them requires the `figma` plugin and permission to access the relevant files.
+Compare each ID with the table and the home selection. Keep equal or newer versions. Stop if the same ID and version have different contents. Confirm changes affecting projects that inherit the home selection.
 
 ## Connect Office to a project
 

@@ -24,7 +24,7 @@ If you want the full setup, say so up front.
 
 > Install OCMI with all compatible add-ons and a personal space.
 
-OCMI 0.2.0 has **three compatible add-ons**. The agent checks [all three catalogs](docs/ADDONS.md) and reports what was connected. Application Architecture and Data comes from the OCMI 0.1.7 archive, used only as a catalog. Office and Product Design and Figma come from separate releases. Working in Figma requires the plugin and file access.
+OCMI 0.2.0 has **three compatible add-ons**. The agent checks [all three catalogs](docs/ADDONS.md) and reports what was connected. Each add-on has its own release. Connect it once in the home for projects and personal work. Working in Figma requires the plugin and file access.
 
 Open **00_OCMI Sync** inside your home for personal work with the default layout. To check an existing setup, open the home and ask “Is everything working?” After an interruption ask the agent to [resume or roll back](docs/BOOTSTRAP.md#managed-operation-and-recovery) using the saved recovery information.
 
@@ -44,7 +44,7 @@ Each numbered series starts independently at `001`, then `002`, `003`. Start wit
 
 The base includes no add-on catalog. Install a compatible add-on once per home and language. Connected projects inherit it unless you choose an exception. Ask which add-ons are available for a project and which have passed verification.
 
-Separate catalogs include guidance for product design and Figma, application architecture and data, and [Office](https://github.com/edwardoffc/OCMI/releases/tag/office-v1.0.0) documents, spreadsheets and presentations. See [how to connect Office](docs/ADDONS.md#connect-office-to-a-project).
+Separate catalogs include guidance for product design and Figma, application architecture and data, and [Office](https://github.com/edwardoffc/OCMI/releases/tag/office-v1.0.1) documents, spreadsheets and presentations. See [how to connect Office](docs/ADDONS.md#connect-office-to-a-project).
 
 ## Personal storage
 

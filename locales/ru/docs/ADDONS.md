@@ -2,15 +2,19 @@
 
 ## Выбор менеджера и каталога
 
-В поставке ОКПИ 0.2.0 нет каталога. Личная память и ToolData уже встроены. Для дополнений проекта используйте PowerShell 7 и только менеджер из проверенного дома. Не запускайте скрипты из каталога.
+Можно попросить агента «Проверь и подключи все совместимые дополнения в моём доме ОКПИ. Сохрани исключения проектов и покажи итоговые версии».
 
-| Тег выпуска | Исходный ZIP | Пакеты для проектов |
-| --- | --- | --- |
-| [v0.1.7](https://github.com/edwardoffc/OCMI/releases/tag/v0.1.7) | `ocmi-0.1.7.zip` | `application-architecture-data` 1.0.1, `product-design-figma` 1.1.0 |
-| [office-v1.0.0](https://github.com/edwardoffc/OCMI/releases/tag/office-v1.0.0) | `office-1.0.0.zip` | `office` 1.0.0 |
-| [product-design-figma-v1.1.1](https://github.com/edwardoffc/OCMI/releases/tag/product-design-figma-v1.1.1) | `product-design-figma-1.1.1.zip` | `product-design-figma` 1.1.1 |
+Для каждого дополнения выделите отдельную папку. Скачайте в неё все три файла из одной строки. Оба выпуска ОКПИ 0.2.0 проверены. Личная память и ToolData уже встроены.
 
-Для каждого выпуска храните ZIP, `release.json` и `SHA256SUMS` в отдельной папке. Проверьте выпуск и контрольные суммы по [инструкции](BOOTSTRAP.md#проверка-номерной-поставки). Во всех трёх файлах метаданных указана версия продукта `0.1.7`. Для отдельных выпусков Office и Figma сверьте **собственный тег** каждого из таблицы с его `sourceCommit`. Если данных нет или они расходятся, остановитесь.
+| Дополнение и выпуск | ID | Проверено с ОКПИ | Файлы |
+| --- | --- | --- | --- |
+| [Office 1.0.1](https://github.com/edwardoffc/OCMI/releases/tag/office-v1.0.1) | `office` | 0.2.0 | [ZIP](https://github.com/edwardoffc/OCMI/releases/download/office-v1.0.1/office-1.0.1.zip) · [release.json](https://github.com/edwardoffc/OCMI/releases/download/office-v1.0.1/release.json) · [SHA256SUMS](https://github.com/edwardoffc/OCMI/releases/download/office-v1.0.1/SHA256SUMS) |
+| [Продуктовый дизайн и Figma 1.1.2](https://github.com/edwardoffc/OCMI/releases/tag/product-design-figma-v1.1.2) | `product-design-figma` | 0.2.0 | [ZIP](https://github.com/edwardoffc/OCMI/releases/download/product-design-figma-v1.1.2/product-design-figma-1.1.2.zip) · [release.json](https://github.com/edwardoffc/OCMI/releases/download/product-design-figma-v1.1.2/release.json) · [SHA256SUMS](https://github.com/edwardoffc/OCMI/releases/download/product-design-figma-v1.1.2/SHA256SUMS) |
+| [Архитектура приложений и данные 1.0.2](https://github.com/edwardoffc/OCMI/releases/tag/application-architecture-data-v1.0.2) | `application-architecture-data` | 0.2.0 | [ZIP](https://github.com/edwardoffc/OCMI/releases/download/application-architecture-data-v1.0.2/application-architecture-data-1.0.2.zip) · [release.json](https://github.com/edwardoffc/OCMI/releases/download/application-architecture-data-v1.0.2/release.json) · [SHA256SUMS](https://github.com/edwardoffc/OCMI/releases/download/application-architecture-data-v1.0.2/SHA256SUMS) |
+
+В `release.json` поле `version` относится к каталогу ОКПИ (0.2.0). Версия дополнения записана в `addon.json` и выводится командой `Catalog`. [Проверьте происхождение и контрольные суммы](BOOTSTRAP.md#проверка-номерной-поставки). Для каждого каталога сверяйте **собственный тег** вида `ID-vX.Y.Z` и его коммит с `tag` и `sourceCommit`. Сверьте имя ZIP `ID-X.Y.Z.zip` и его SHA-256 с обоими файлами проверки. При отсутствии данных или расхождении остановитесь.
+
+Используйте PowerShell 7 и менеджер проверенного дома. Не выполняйте код из каталога. Файлы дополнения содержат инструкции. Для действий в Figma нужны плагин и разрешение на доступ к файлам.
 
 Укажите абсолютные пути к дому в `$root` и к проверенной папке с тремя файлами в `$catalog`. Запустите `Catalog` для каждой папки по очереди, меняя `$catalog`.
 
@@ -20,7 +24,7 @@ $tool = Join-Path $root 'base/tools/Invoke-OcmiLibrary.ps1'
 & $tool -HomePath $root -Mode List -Brief
 ```
 
-Чтобы подключить **все совместимые дополнения**, сравните результаты по ID для нужного языка. Выберите для каждого ID самую новую совместимую версию из проверенных каталогов. Из этих трёх выпусков получится три пакета, включая Figma 1.1.1. Сохраните текущую версию дома, если она та же или новее. При разном содержимом одного ID и версии остановитесь. Проверьте зависимости и согласуйте изменения для всех проектов, наследующих выбор дома. Пакет Figma содержит только инструкции. Для работы нужны плагин `figma` и доступ к нужным файлам.
+Для каждого ID сравните результаты с таблицей и выбором дома. Сохраните ту же или более новую версию. При расхождении содержимого одной версии остановитесь. Согласуйте изменения для проектов, которые наследуют выбор дома.
 
 ## Как подключить Office к проекту
 
