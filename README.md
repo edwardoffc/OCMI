@@ -24,7 +24,7 @@ If you want the full setup, say so up front.
 
 > Install OCMI with all compatible add-ons and a personal space.
 
-OCMI 0.2.0 has **three compatible add-ons**. The agent checks [all three catalogs](docs/ADDONS.md) and reports what was connected. Each add-on has its own release. Connect it once in the home for projects and personal work. Working in Figma requires the plugin and file access.
+OCMI 0.2.1 has **three compatible add-ons**. The agent checks [all three catalogs](docs/ADDONS.md) and reports what was connected. Each add-on has its own release. Connect it once in the home for projects and personal work. Working in Figma requires the plugin and file access.
 
 Open **00_OCMI Sync** inside your home for personal work with the default layout. To check an existing setup, open the home and ask “Is everything working?” After an interruption ask the agent to [resume or roll back](docs/BOOTSTRAP.md#managed-operation-and-recovery) using the saved recovery information.
 
@@ -48,12 +48,16 @@ Separate catalogs include guidance for product design and Figma, application arc
 
 ## Personal storage
 
-OCMI 0.2.0 revision 2 offers an optional `00_OCMI Sync` folder. Open it in File Explorer. Drop photos, PDFs, spreadsheets or other files directly into the folder or your own subfolders. Use `00_Inbox` for unsorted files. Adding a file creates no task or memory entry.
+OCMI 0.2.1 offers an optional `00_OCMI Sync` folder. Open it in File Explorer. Drop photos, PDFs, spreadsheets or other files directly into the folder or your own subfolders. Use `00_Inbox` for unsorted files. Adding a file creates no task or memory entry.
 
 Ask the agent to “Check my personal folder for changes and show me anything that needs a decision.” Before moving to another device, [choose what to copy and for how long](docs/TRANSFER.md). A cloud client can send files independently. Use ToolData separately for tools that need it.
 
 ## Already using OCMI?
 
-Keep the originals. For the first 0.2.0 release, ask the agent to [verify a separate copy](docs/BOOTSTRAP.md#original-020-personal-folder). Check projects and the return path before replacing an installation.
+You can [update directly to 0.2.1](docs/BOOTSTRAP.md#update-from-020) from any verified 0.2.0 installation, including the original release and its corrections. Only the verified 0.2.1 installer is needed.
+
+> Check my existing installation with the 0.2.1 installer. Show me what will change and how I can return to 0.2.0 offline. Wait for my approval.
+
+Pause work and syncing while updating. Keep the installer, approved plan hash and private recovery files. If your personal folder needs conversion, review the proposed separate copy first.
 
 [Installation](docs/BOOTSTRAP.md) · [Coordinator](docs/COORDINATOR.md) · [Project memory](docs/agent-memory.md) · [Add-ons](docs/ADDONS.md)

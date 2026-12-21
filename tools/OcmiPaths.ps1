@@ -280,7 +280,9 @@ function Resolve-OcmiLayout {
         }
         $layout[$name] = $info.Path
         $underHome = $name -in 'Base', 'Config', 'Addons' -or
-            ($name -eq 'Store' -and $info.Path.Equals($defaultStore, [StringComparison]::OrdinalIgnoreCase))
+            ($name -eq 'Store' -and ($info.Path.Equals($defaultStore, [StringComparison]::OrdinalIgnoreCase) -or
+                ($info.Path.Equals("$($homeInfo.Path)\OCMI Sync", 'OrdinalIgnoreCase') -and
+                 [IO.File]::Exists((Assert-OcmiPath "$($homeInfo.Path)\config\home.json")))))
         foreach ($other in $roots.Keys) {
             if ($underHome -and $other -eq 'Home') {
                 continue

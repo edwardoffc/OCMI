@@ -64,7 +64,7 @@ function Assert-OcmiIdentity($Release, $Expected) {
     }
 }
 
-function Get-OcmiBinding([string]$HomePath, [string]$ProjectPath, [switch]$ResumingMerge) {
+function Get-OcmiBinding([string]$HomePath, [string]$ProjectPath, [switch]$ResumingMerge, $Origin) {
     $root = Assert-OcmiPath -Path $HomePath
     if (!$ResumingMerge -and [IO.File]::Exists((Assert-OcmiPath "$root\config\reconcile.json"))) {
         throw 'Resume the pending personal reconciliation.'
@@ -75,11 +75,12 @@ function Get-OcmiBinding([string]$HomePath, [string]$ProjectPath, [switch]$Resum
     Assert-OcmiId $machine.homeId
     $release = $settings.release
     Assert-OcmiIdentity $release $release
+    if ($Origin) { Assert-OcmiIdentity $release $Origin }
     if ($settings.homeId -cne $machine.homeId -or $machine.homePath -isnot [string] -or
         !$machine.homePath.Equals($root, 'OrdinalIgnoreCase') -or $settings.language -isnot [string] -or
         $settings.language -cnotin 'en','ru' -or $settings.baseHash -isnot [string] -or
         $settings.baseHash -cnotmatch '\A[0-9a-f]{64}\z' -or
-        $release.version -cne '0.2.0' -or $release.tag -cne 'v0.2.0-r2' -or
+        (!$Origin -and ($release.version -cne '0.2.1' -or $release.tag -cne 'v0.2.1')) -or
         $release.sha256 -cnotmatch '\A[0-9a-f]{64}\z' -or $release.sourceCommit -cnotmatch '\A[0-9a-f]{40}\z') {
         throw 'Wrong home, language or release.'
     }
@@ -175,13 +176,25 @@ function Read-OcmiConnectedProject($Path, $Id, $Settings, [switch]$AllowOriginal
     if (![IO.File]::Exists($entry)) { throw 'Missing project entry.' }
     $project = Read-OcmiRecord "$Path\.ocmi\project.json" project 'projectId language mode release plan exceptions'
     Assert-OcmiId $project.projectId
-    # Only a portable project may carry a verified receipt from the initial release.
+    # Only a portable project may carry a verified receipt from an earlier 0.2.0 build.
     # Working projects and home files continue to require the exact selected build.
-    if ($AllowOriginal -and $project.release.tag -ceq 'v0.2.0' -and $Settings.release.tag -ceq 'v0.2.0-r2') {
+    if ($AllowOriginal -and $project.release.tag -ceq 'v0.2.0' -and $Settings.release.tag -cin '0.2.0','v0.2.1','v0.2.0-r2') {
         Assert-OcmiIdentity $project.release @{
             version='0.2.0'; tag='v0.2.0'
             sourceCommit='ec8a7e2a33bf3a25b172de03b9234152afe37803'
             sha256='b5f29e16af729bc339ede4371fe49acde0be80a1440171e77d0bb284012e3c44'
+        }
+    } elseif ($AllowOriginal -and $project.release.tag -ceq 'v0.2.0-r2' -and $Settings.release.tag -cin '0.2.0','v0.2.1','v0.2.0-r2') {
+        Assert-OcmiIdentity $project.release @{
+            version='0.2.0'; tag='v0.2.0-r2'
+            sourceCommit='8bed337ac0f33fe8db4e30389be12a88890646fb'
+            sha256='c1658c0041e703caf0642f8071ebeea785312d225ff36f2fca7c06bfd996f096'
+        }
+    } elseif ($AllowOriginal -and $project.release.tag -ceq '0.2.0' -and $Settings.release.tag -ceq 'v0.2.1') {
+        Assert-OcmiIdentity $project.release @{
+            version='0.2.0'; tag='0.2.0'
+            sourceCommit='15e4c5a4248a11e6c7ec1d4230cf9680dd39dcd8'
+            sha256='bf0fa79efa38e5e3aee658e9a765580005619facbb6478b4c794023fdd446890'
         }
     } else { Assert-OcmiIdentity $project.release $Settings.release }
     if ($project.projectId -cne $Id -or $project.mode -isnot [string] -or $project.mode -cne 'connected' -or

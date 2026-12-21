@@ -1,0 +1,62 @@
+[
+  {
+    "release": {
+      "version": "0.2.0",
+      "tag": "v0.2.0",
+      "sourceCommit": "ec8a7e2a33bf3a25b172de03b9234152afe37803",
+      "sha256": "b5f29e16af729bc339ede4371fe49acde0be80a1440171e77d0bb284012e3c44"
+    },
+    "en": {
+      "baseHash": "aa387c9afd2df3bd0a7565c7bc5dadffa55c72bab15837b499570f5f1fdb06ee",
+      "readme": "f67f532f22aee4eb87cec1e28ccba64a9680df9d48a30b4ecb99837aebe836b8",
+      "prefix": 1137,
+      "agents": "1acfe6613f59a2f3f09177e8dfa980de1dc60f7d7dda67ec96258988d872933e"
+    },
+    "ru": {
+      "baseHash": "8682c0d7821332f309ecb4a1b5fd9ddd5494a1de6534751dc2f11c4e0f9c44df",
+      "readme": "2c15df38bf33e2ab07d87da66bd374d8c9202bc289b96d1da3635ff6ea5123f9",
+      "prefix": 2070,
+      "agents": "5bfffd1d17bc7189c74e1182aaf335f45d16e4ecdd07de6fb6425f602d92da13"
+    }
+  },
+  {
+    "release": {
+      "version": "0.2.0",
+      "tag": "v0.2.0-r2",
+      "sourceCommit": "8bed337ac0f33fe8db4e30389be12a88890646fb",
+      "sha256": "c1658c0041e703caf0642f8071ebeea785312d225ff36f2fca7c06bfd996f096"
+    },
+    "en": {
+      "baseHash": "85adfa059f6e38065ba76d2d4baeabef5f7ecfccf90c1e33f6ac25dfcde7fcf6",
+      "readme": "f67f532f22aee4eb87cec1e28ccba64a9680df9d48a30b4ecb99837aebe836b8",
+      "prefix": 1137,
+      "agents": "1acfe6613f59a2f3f09177e8dfa980de1dc60f7d7dda67ec96258988d872933e"
+    },
+    "ru": {
+      "baseHash": "969f6298241f66370761db4585e0784dc9c626c0c779e5eba09743b9aa2d7baf",
+      "readme": "2c15df38bf33e2ab07d87da66bd374d8c9202bc289b96d1da3635ff6ea5123f9",
+      "prefix": 2070,
+      "agents": "5bfffd1d17bc7189c74e1182aaf335f45d16e4ecdd07de6fb6425f602d92da13"
+    }
+  },
+  {
+    "release": {
+      "version": "0.2.0",
+      "tag": "0.2.0",
+      "sourceCommit": "15e4c5a4248a11e6c7ec1d4230cf9680dd39dcd8",
+      "sha256": "bf0fa79efa38e5e3aee658e9a765580005619facbb6478b4c794023fdd446890"
+    },
+    "en": {
+      "baseHash": "fc9d799dadea58dafb9023a7259df8cd59a62a56f3a4fc8255ee41b82684dec6",
+      "readme": "f67f532f22aee4eb87cec1e28ccba64a9680df9d48a30b4ecb99837aebe836b8",
+      "prefix": 1137,
+      "agents": "1acfe6613f59a2f3f09177e8dfa980de1dc60f7d7dda67ec96258988d872933e"
+    },
+    "ru": {
+      "baseHash": "204e1630be01531a638374dd9f96c270ce363561f2962222ef0cd3bc5851cc6a",
+      "readme": "2c15df38bf33e2ab07d87da66bd374d8c9202bc289b96d1da3635ff6ea5123f9",
+      "prefix": 2070,
+      "agents": "5bfffd1d17bc7189c74e1182aaf335f45d16e4ecdd07de6fb6425f602d92da13"
+    }
+  }
+]

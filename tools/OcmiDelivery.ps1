@@ -151,10 +151,10 @@ function Assert-OcmiRevision($Release, $Stream, [string] $VersionText) {
     $fields = @($Release.PSObject.Properties.Name)
     if ($fields.Count -ne 6 -or
         @($fields | Where-Object { $_ -cnotin 'product','version','tag','sourceCommit','sha256','archive' }).Count -or
-        $Release.version -cne '0.2.0' -or $Release.tag -cne 'v0.2.0-r2' -or
-        $Release.archive -cne 'ocmi-0.2.0-r2.zip' -or
-        $VersionText -cnotmatch '(?m)^0\.2\.0 — revision 2 \(v0\.2\.0-r2\) for Windows\.$') {
-        throw 'Expected the OCMI 0.2.0 revision 2 release.'
+        $Release.version -cne '0.2.1' -or $Release.tag -cne 'v0.2.1' -or
+        $Release.archive -cne 'ocmi-0.2.1.zip' -or
+        $VersionText -cnotmatch '(?m)^0\.2\.1 — OCMI for Windows\.$') {
+        throw 'Expected the OCMI 0.2.1 Windows release.'
     }
     # git archive writes the 40-byte commit as the ZIP end record comment.
     # This cross-check does not replace independent verification of the tag.
@@ -194,8 +194,8 @@ function Open-OcmiDelivery([string] $Delivery, [string] $scriptPath, [switch] $A
         if ($lines.Count -ne 1 -or $lines[0].Groups['version'].Value -cne $release.version) {
             throw 'VERSION.md in the ZIP does not establish the selected release version.'
         }
-        if (!$ArchiveOnly -or $release.tag -eq 'v0.2.0-r2' -or
-            $release.archive -eq 'ocmi-0.2.0-r2.zip' -or $versionText.Contains('v0.2.0-r2')) {
+        if (!$ArchiveOnly -or $release.tag -eq 'v0.2.1' -or
+            $release.archive -eq 'ocmi-0.2.1.zip' -or $versionText.Contains('0.2.1 — OCMI for Windows.')) {
             Assert-OcmiRevision $release $archiveStream $versionText
         }
         # A previous release is a read-only baseline. Never load its scripts.

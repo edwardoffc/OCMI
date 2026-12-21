@@ -4,7 +4,7 @@
 
 Ask the agent “Check and connect all compatible add-ons in my OCMI home. Keep project exceptions and show the effective versions.”
 
-Use one folder per add-on. Save all three files from a single row together. Both releases of OCMI 0.2.0 have been tested. Personal memory and ToolData are built in.
+Use one folder per add-on. Save all three files from a single row together. These packages work with OCMI 0.2.0 and 0.2.1. Personal memory and ToolData are built in.
 
 | Add-on and release | ID | Tested with OCMI | Files |
 | --- | --- | --- | --- |

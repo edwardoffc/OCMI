@@ -1,10 +1,14 @@
 ---
 name: ocmi-update
-description: Verify the selected OCMI home and preserve existing installations.
+description: Verify the selected OCMI home or update a verified 0.2.0 installation to 0.2.1.
 ---
 
 # Verify the home
 
-On request, obtain the exact numbered release recorded in the home. Follow its bootstrap to verify the tag, commit, ZIP and checksums before running its tools. Run `Test-OcmiInstallation.ps1 -Full` with the verified delivery, selected home, language and current bindings. On a repeat request verify the existing setup. Never replay Apply or Resume on a completed installation. Report discrepancies. Do not replace an existing home with a fresh install. Preserve existing files and wait for an authorized migration procedure.
+Read the selected home's release and current bindings. Use the 0.2.1 kit and its `docs/BOOTSTRAP.md`. Verify the official tag `v0.2.1`, source commit and `ocmi-0.2.1.zip` against `release.json` and `SHA256SUMS` before running tools. For an installed 0.2.1 run `Test-OcmiInstallation.ps1 -Full` with the verified delivery, home, language and current bindings. Report discrepancies and preserve existing files. Never replay Apply or Resume to check a completed installation.
 
-For 0.2.0 check the revision tag in `config/home.json` too. Store format 2 requires `v0.2.0-r2`. For an original personal folder follow Bootstrap to verify a separate copy. Keep the original files intact.
+## Update from 0.2.0
+
+Use only the verified 0.2.1 updater for the original release and its corrections. Keep the installed records intact. Pause work and syncing. Run `Invoke-OcmiUpdate.ps1` from the kit's `source/tools` with `-Delivery`, the existing `-HomePath` (the autonomous project's `.ocmi\system` when applicable), a vacant private `-RecoveryPath` on the same disk outside home, project and store, and `-Mode Preview`. Require `preview` and review the separate conversion for format 1. Preserve the original and verify the copy before switching. Confirm format 2 support on both devices.
+
+Follow Bootstrap for approval and offline recovery. Keep one private recovery set, the verified 0.2.1 kit and an independently protected record of the arguments and approved `planHash`. With the same paths and `-PlanHash`, choose Apply once, Resume after interruption or Rollback to return. Require `verified` and a full installation check after updating, or `reversed` and a check of restored files after rollback. Stop on unexpected changes. Preserve later edits and all recovery evidence.
