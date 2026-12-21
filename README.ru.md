@@ -14,7 +14,7 @@
 
 ## Установка
 
-Откройте в Codex [инструкцию этого выпуска](locales/ru/docs/BOOTSTRAP.md) или дайте агенту [ссылку на неё](https://github.com/edwardoffc/OCMI/blob/main/locales/ru/docs/BOOTSTRAP.md). Достаточно обычной просьбы.
+Для новой установки, обновления и восстановления без сети используйте проверенный [комплект ОКПИ 0.2.1](https://github.com/edwardoffc/OCMI/releases/tag/v0.2.1). Откройте в Codex [инструкцию этого выпуска](locales/ru/docs/BOOTSTRAP.md) или дайте агенту [ссылку на неё](https://github.com/edwardoffc/OCMI/blob/v0.2.1/locales/ru/docs/BOOTSTRAP.md). Достаточно обычной просьбы.
 
 > Установи ОКПИ.
 
@@ -59,5 +59,7 @@
 > Проверь мою установку средствами 0.2.1. Покажи, что изменится и как вернуться к 0.2.0 без сети. Дождись моего согласия.
 
 На время обновления приостановите работу и синхронизацию. Сохраните установщик, хеш согласованного плана и закрытую папку восстановления. Если личную папку нужно преобразовать, сначала проверьте план создания отдельной копии.
+
+Только если нужна именно версия 0.2.0, выберите [выпуск с тегом 0.2.0](https://github.com/edwardoffc/OCMI/releases/tag/0.2.0) и архив [ocmi-windows-0.2.0.zip](https://github.com/edwardoffc/OCMI/releases/download/0.2.0/ocmi-windows-0.2.0.zip). Следуйте [инструкции 0.2.0](https://github.com/edwardoffc/OCMI/blob/0.2.0/locales/ru/docs/BOOTSTRAP.md). Этот архив заменил первую сборку и прежнее исправление. Для перехода на 0.2.1 скачивать 0.2.0 не нужно.
 
 [Установка](locales/ru/docs/BOOTSTRAP.md) · [Координатор](locales/ru/docs/COORDINATOR.md) · [Память проекта](locales/ru/docs/agent-memory.md) · [Дополнения](locales/ru/docs/ADDONS.md)

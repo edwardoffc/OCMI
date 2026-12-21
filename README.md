@@ -14,7 +14,7 @@ The agent checks the notes and answers without changing the plan. Say “Continu
 
 ## Install OCMI
 
-Open this [setup guide](docs/BOOTSTRAP.md) in Codex or send the agent its [online link](https://github.com/edwardoffc/OCMI/blob/main/docs/BOOTSTRAP.md). Ask in your own words.
+For new installations, updates and offline recovery, use the verified [OCMI 0.2.1 kit](https://github.com/edwardoffc/OCMI/releases/tag/v0.2.1). Open this [setup guide](docs/BOOTSTRAP.md) in Codex or send the agent its [online link](https://github.com/edwardoffc/OCMI/blob/v0.2.1/docs/BOOTSTRAP.md). Ask in your own words.
 
 > Install OCMI.
 
@@ -59,5 +59,7 @@ You can [update directly to 0.2.1](docs/BOOTSTRAP.md#update-from-020) from any v
 > Check my existing installation with the 0.2.1 installer. Show me what will change and how I can return to 0.2.0 offline. Wait for my approval.
 
 Pause work and syncing while updating. Keep the installer, approved plan hash and private recovery files. If your personal folder needs conversion, review the proposed separate copy first.
+
+Only if you specifically need 0.2.0, use [release tag 0.2.0](https://github.com/edwardoffc/OCMI/releases/tag/0.2.0), [ocmi-windows-0.2.0.zip](https://github.com/edwardoffc/OCMI/releases/download/0.2.0/ocmi-windows-0.2.0.zip) and the [0.2.0 guide](https://github.com/edwardoffc/OCMI/blob/0.2.0/docs/BOOTSTRAP.md). This archive supersedes the original and the earlier correction. Updating to 0.2.1 requires no 0.2.0 download.
 
 [Installation](docs/BOOTSTRAP.md) · [Coordinator](docs/COORDINATOR.md) · [Project memory](docs/agent-memory.md) · [Add-ons](docs/ADDONS.md)

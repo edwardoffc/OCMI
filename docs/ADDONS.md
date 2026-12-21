@@ -4,6 +4,8 @@
 
 Ask the agent “Check and connect all compatible add-ons in my OCMI home. Keep project exceptions and show the effective versions.”
 
+For new installations, updates and offline recovery, use the verified [OCMI 0.2.1 kit](https://github.com/edwardoffc/OCMI/releases/tag/v0.2.1) and [its setup guide](https://github.com/edwardoffc/OCMI/blob/v0.2.1/docs/BOOTSTRAP.md). Each add-on below has its own release. Catalog version 0.2.0 does not require an OCMI 0.2.0 installation.
+
 Use one folder per add-on. Save all three files from a single row together. These packages work with OCMI 0.2.0 and 0.2.1. Personal memory and ToolData are built in.
 
 | Add-on and release | ID | Tested with OCMI | Files |

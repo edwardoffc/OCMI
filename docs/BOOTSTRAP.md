@@ -14,6 +14,10 @@ The agent checks the release and compatibility, selects commands and verifies th
 
 ## Verify the numbered delivery
 
+For new installations, updates and offline recovery, use the verified [OCMI 0.2.1 kit](https://github.com/edwardoffc/OCMI/releases/tag/v0.2.1) and [its setup guide](https://github.com/edwardoffc/OCMI/blob/v0.2.1/docs/BOOTSTRAP.md).
+
+Only if you specifically need 0.2.0, use [release tag 0.2.0](https://github.com/edwardoffc/OCMI/releases/tag/0.2.0), [ocmi-windows-0.2.0.zip](https://github.com/edwardoffc/OCMI/releases/download/0.2.0/ocmi-windows-0.2.0.zip) and the [0.2.0 guide](https://github.com/edwardoffc/OCMI/blob/0.2.0/docs/BOOTSTRAP.md). This archive supersedes the original and the earlier correction. Updating to 0.2.1 requires no 0.2.0 download.
+
 Use the official [OCMI repository](https://github.com/edwardoffc/OCMI) and [published releases](https://github.com/edwardoffc/OCMI/releases). For these procedures select the published **plain-file** release 0.2.1 by version, even if another release has a newer publication date. Exclude drafts, prereleases and add-on catalogs. If the request specifies a different version, use its own guide. If it cannot be verified, stop before destination writes. An explicitly requested source preview remains a preview.
 
 Read the selected release's bootstrap and external `release.json` and `SHA256SUMS` assets. `release.json` contains `product` (exactly `OCMI`), `version`, `tag`, `sourceCommit` (the release commit in the OCMI repository), `archive` (ZIP filename), and `sha256` (that ZIP's SHA-256). Metadata stays outside the ZIP whose hash it describes. Pin the `v0.2.1` tag and asset URLs. Verify tag resolution to sourceCommit, product/version/archive consistency, and actual downloaded ZIP SHA-256 against both metadata and SHA256SUMS before copying. Missing or conflicting evidence stops installation. A checksum confirms byte identity. Verify the source independently.
