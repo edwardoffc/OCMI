@@ -79,7 +79,7 @@ function Get-OcmiBinding([string]$HomePath, [string]$ProjectPath, [switch]$Resum
         !$machine.homePath.Equals($root, 'OrdinalIgnoreCase') -or $settings.language -isnot [string] -or
         $settings.language -cnotin 'en','ru' -or $settings.baseHash -isnot [string] -or
         $settings.baseHash -cnotmatch '\A[0-9a-f]{64}\z' -or
-        $release.version -cne '0.2.0' -or $release.tag -cne 'v0.2.0' -or
+        $release.version -cne '0.2.0' -or $release.tag -cne 'v0.2.0-r2' -or
         $release.sha256 -cnotmatch '\A[0-9a-f]{64}\z' -or $release.sourceCommit -cnotmatch '\A[0-9a-f]{40}\z') {
         throw 'Wrong home, language or release.'
     }
@@ -170,12 +170,20 @@ function Assert-OcmiRegistry($Machine, $Layout) {
     }
 }
 
-function Read-OcmiConnectedProject($Path, $Id, $Settings) {
+function Read-OcmiConnectedProject($Path, $Id, $Settings, [switch]$AllowOriginal) {
     $entry = Assert-OcmiPath "$Path\AGENTS.md"
     if (![IO.File]::Exists($entry)) { throw 'Missing project entry.' }
     $project = Read-OcmiRecord "$Path\.ocmi\project.json" project 'projectId language mode release plan exceptions'
     Assert-OcmiId $project.projectId
-    Assert-OcmiIdentity $project.release $Settings.release
+    # Only a portable project may carry a verified receipt from the initial release.
+    # Working projects and home files continue to require the exact selected build.
+    if ($AllowOriginal -and $project.release.tag -ceq 'v0.2.0' -and $Settings.release.tag -ceq 'v0.2.0-r2') {
+        Assert-OcmiIdentity $project.release @{
+            version='0.2.0'; tag='v0.2.0'
+            sourceCommit='ec8a7e2a33bf3a25b172de03b9234152afe37803'
+            sha256='b5f29e16af729bc339ede4371fe49acde0be80a1440171e77d0bb284012e3c44'
+        }
+    } else { Assert-OcmiIdentity $project.release $Settings.release }
     if ($project.projectId -cne $Id -or $project.mode -isnot [string] -or $project.mode -cne 'connected' -or
         $project.language -isnot [string] -or $project.language -cne $Settings.language -or
         $project.exceptions -isnot [array]) { throw 'Unsupported project binding.' }

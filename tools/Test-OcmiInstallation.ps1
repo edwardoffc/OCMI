@@ -127,7 +127,7 @@ try {
             $context=@{release=$binding.Settings.release;language=$snapshot.store.language}
             foreach ($item in $snapshot.store.items) {
                 if ($item.kind -ceq 'project') {
-                    Assert-ProjectPins (Read-OcmiConnectedProject "$storeRoot\$($item.path)" $item.id $context)
+                    Assert-ProjectPins (Read-OcmiConnectedProject "$storeRoot\$($item.path)" $item.id $context -AllowOriginal)
                 }
             }
             Add-Check 'personal'

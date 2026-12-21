@@ -109,7 +109,7 @@ try {
             $receipt=Assert-OcmiPath "$location\.ocmi\project.json"
             $receiptHash=(Get-FileHash -LiteralPath $receipt).Hash
             $context=@{release=$binding.Settings.release;language=$store.language}
-            $binding.Project=Read-OcmiConnectedProject $location $PersonalItemId $context
+            $binding.Project=Read-OcmiConnectedProject $location $PersonalItemId $context -AllowOriginal
         } elseif ($isProjectChange) { throw 'Topic inherits the home selection.' }
         if ($Language -and $Language -ine $store.language) { throw 'Use the personal language.' }
         $Language=$store.language

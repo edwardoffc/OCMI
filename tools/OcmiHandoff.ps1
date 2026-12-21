@@ -21,10 +21,26 @@ function Resolve-OcmiTransferPath($Binding,$Path) {
 function Get-OcmiSnapshot($Root,$Binding,$ExpectedId) {
     $store=Read-OcmiStore $Root $ExpectedId
     $files=@(Get-OcmiPortableInventory $Root $store)
+    Assert-OcmiRoles $Root $binding $store $files
+    $again=Read-OcmiStore $Root $store.storeId
+    if ((Get-OcmiTransferHash $store) -cne (Get-OcmiTransferHash $again)) { throw 'Store changed during review.' }
+    [ordered]@{store=$store;files=$files;hash=(Get-OcmiTransferHash $files)}
+}
+
+function Assert-OcmiRoles($Root,$Binding,$Store,$Files,[switch]$Original) {
+    # Only the two original public entry points in each language are trusted.
+    $pinned=if ($Original -and $store.language -ceq 'ru') {
+        @{'AGENTS.md'='2F0A3C53B0D02D483AB3130E30CEE333CECB02C783B404C2677C6BF574648EAC'
+          'README.md'='D7DC759545FAB7E211443EE6EE21B2732E1AC540DC2CFECAF56D758ECA1315AC'}
+    } elseif ($Original) {
+        @{'AGENTS.md'='DB23BD80F396856CDC146C50C49330E54C2A2B356BE8763AA401D86B0B364E87'
+          'README.md'='D8D5614B8D0ECDAE71D4F6FF49A31B20E768A28195BD669D27E3766200F62AA1'}
+    }
     $type=if ($store.language -ceq $Binding.Settings.language) { 'store' } else { 'other' }
     foreach ($file in 'AGENTS.md','README.md') {
         $template=Assert-OcmiPath "$($Binding.Layout.Base)\templates\$type\$file"
-        if (($files | Where-Object path -CEQ $file).sha256 -ine (Get-FileHash -LiteralPath $template).Hash) {
+        $expected=if ($Original) { $pinned[$file] } else { (Get-FileHash -LiteralPath $template).Hash }
+        if (($files | Where-Object path -CEQ $file).sha256 -ine $expected) {
             throw 'Untrusted store entry. Inspect outside the active workspace.'
         }
     }
@@ -43,7 +59,7 @@ function Get-OcmiSnapshot($Root,$Binding,$ExpectedId) {
         }
         if ($item.kind -eq 'project') {
             $context=@{release=$Binding.Settings.release;language=$store.language}
-            $project=Read-OcmiConnectedProject $dir $item.id $context
+            $project=Read-OcmiConnectedProject $dir $item.id $context -AllowOriginal
             if ($project.plan -isnot [string]) { throw 'Unresolved external queue.' }
         }
         if ($item.files | Where-Object path -CEQ '.ocmi/facts.json') {
@@ -61,9 +77,6 @@ function Get-OcmiSnapshot($Root,$Binding,$ExpectedId) {
             }
         }
     }
-    $again=Read-OcmiStore $Root $store.storeId
-    if ((Get-OcmiTransferHash $store) -cne (Get-OcmiTransferHash $again)) { throw 'Store changed during review.' }
-    [ordered]@{store=$store;files=$files;hash=(Get-OcmiTransferHash $files)}
 }
 
 function Save-OcmiCommonState($Binding,$Snapshot) {

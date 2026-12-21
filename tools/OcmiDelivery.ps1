@@ -111,221 +111,6 @@ function ConvertFrom-FlatJson([string] $json) {
     } finally { $document.Dispose() }
 }
 
-function Get-OcmiPlacementDirectoryKind([string] $path, [string[]] $separateFrom) {
-    $path = Get-AbsolutePath $path
-    if ($path.Length -le 3) { return 'conflict' }
-    foreach ($root in $separateFrom) {
-        if (-not $root) { continue }
-        $root = Get-AbsolutePath $root
-        if ((Test-WithinPath $path $root) -or (Test-WithinPath $root $path)) { return 'conflict' }
-    }
-    $kind = Get-PathKind $path
-    if ($kind -cin @('directory', 'missing')) { return $kind }
-    return 'conflict'
-}
-
-function Read-OcmiPlacementBlock([string] $text, [string] $name, [switch] $Optional) {
-    $markers = [regex]::Matches($text, '(?m)^[ \t]*<!--[ \t]*/?[ \t]*' + $name + '\b')
-    if ($Optional -and $markers.Count -eq 0) { return $null }
-    $pattern = '(?m)^<!-- ' + $name + ' -->[ \t]*\n[ \t]*\x60{3}json[ \t]*\n(?<json>[\s\S]*?)\n[ \t]*\x60{3}[ \t]*\n<!-- /' + $name + ' -->[ \t]*$'
-    $block = [regex]::Match($text, $pattern)
-    if ($markers.Count -ne 2 -or -not $block.Success) { throw "A single marked $name record is required." }
-    return ConvertFrom-FlatJson $block.Groups['json'].Value
-}
-
-function Test-OcmiPlacementRecord($record, [string[]] $fields) {
-    $names = @($record.PSObject.Properties.Name)
-    return $names.Count -eq $fields.Count -and @($names | Where-Object { $_ -cnotin $fields }).Count -eq 0 -and
-        ($record.schemaVersion -is [int] -or $record.schemaVersion -is [long]) -and $record.schemaVersion -eq 1
-}
-
-function Read-OcmiHomeSetup([string] $HomePath, [string] $SourcePath = $HomePath) {
-    $path = Join-Path $SourcePath 'LOCAL.md'
-    if ((Get-PathKind $path) -ne 'file') { throw "A direct local setup record is required at $path." }
-    $local = Read-Text ([IO.File]::OpenRead($path))
-    $setup = Read-OcmiPlacementBlock $local 'ocmi-home-config'
-    $fields = @('schemaVersion', 'language', 'home', 'personal', 'toolData', 'toolDataPath')
-    $states = @('enabled', 'declined', 'notConfigured')
-    if (-not (Test-OcmiPlacementRecord $setup $fields) -or $setup.home -isnot [string] -or
-        (Get-AbsolutePath $setup.home) -ine $HomePath -or $setup.language -isnot [string] -or
-        $setup.language -cnotin @('en', 'ru') -or $setup.personal -isnot [string] -or $setup.toolData -isnot [string] -or
-        $setup.personal -cnotin $states -or $setup.toolData -cnotin $states -or
-        ($null -ne $setup.toolDataPath -and $setup.toolDataPath -isnot [string])) {
-        throw "Invalid setup fields, language or home binding in $path."
-    }
-    $placement = Read-OcmiPlacementBlock $local 'ocmi-placement' -Optional
-    if ($placement -and (-not (Test-OcmiPlacementRecord $placement @('schemaVersion', 'backupRoot')) -or
-            ($null -ne $placement.backupRoot -and $placement.backupRoot -isnot [string]))) {
-        throw "Invalid placement record in $path."
-    }
-    $backupRoot = if ($null -ne $placement.backupRoot) { Get-AbsolutePath $placement.backupRoot }
-    return [pscustomobject]@{ config = $setup; backupRoot = $backupRoot }
-}
-
-function Test-OcmiLegacyHome([string] $path) {
-    $version = Join-Path $path 'VERSION.md'
-    if ((Get-PathKind $version) -ne 'file' -or
-        (Get-PathKind (Join-Path $path 'instructions/ADDONS.md')) -ne 'missing') { return $false }
-    $lines = [regex]::Matches((Read-Text ([IO.File]::OpenRead($version))), '(?m)^(\d+\.\d+\.\d+)(?:[ \t].*)?$')
-    return $lines.Count -eq 1 -and $lines[0].Groups[1].Value -ceq '0.1.5'
-}
-
-function Read-OcmiSelection([string] $path, [string] $id, [string] $scopeName, [string] $language) {
-    $kind = Get-PathKind $path
-    if ($kind -eq 'missing') { return $null }
-    if ($kind -ne 'file') { throw "The selection is blocked, redirected or unreadable at $path." }
-    $record = ConvertFrom-FlatJson (Read-Text ([IO.File]::OpenRead($path)))
-    $fields = @('schemaVersion', 'id', 'scope', 'enabled', 'version', 'language', 'generation', 'bindingPath')
-    if (-not (Test-OcmiPlacementRecord $record $fields) -or $record.id -isnot [string] -or $record.id -cne $id -or
-        $record.scope -isnot [string] -or $record.scope -cne $scopeName -or $record.enabled -isnot [bool] -or
-        $record.language -isnot [string] -or $record.language -cnotin @('en', 'ru') -or
-        ($record.enabled -and $record.language -cne $language)) {
-        throw "Invalid selection fields, scope or language at $path."
-    }
-    if ($null -eq $record.version -and $null -eq $record.generation -and $null -eq $record.bindingPath -and
-        -not $record.enabled -and $scopeName -ceq 'home' -and $id -cin @('personal-memory','tooldata')) {
-        return $record
-    }
-    $parsed = $null
-    if ($record.version -isnot [string] -or $record.version -cnotmatch '\A(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\z' -or
-        -not [version]::TryParse($record.version, [ref] $parsed) -or $record.generation -isnot [string] -or
-        $record.generation -cnotmatch '\A[0-9a-f]{64}\z') {
-        throw "Invalid selection version or generation at $path."
-    }
-    if (($id -ceq 'tooldata' -and $null -eq $record.bindingPath) -or
-        ($null -ne $record.bindingPath -and ($id -ceq 'personal-memory' -or $record.bindingPath -isnot [string] -or
-            (Get-AbsolutePath $record.bindingPath) -cne $record.bindingPath))) {
-        throw "Invalid directory binding at $path."
-    }
-    return $record
-}
-
-function Get-OcmiSelectionStatus($record) {
-    if (-not $record) { return 'notConfigured' }
-    if ($record.enabled) { return 'enabled' }
-    if ($null -eq $record.generation) { return 'declined' }
-    return 'disabled'
-}
-
-function Get-OcmiHomeChoice([string] $HomePath, $setup, [string] $id, [switch] $ImportLegacy) {
-    $directory = Join-Path $HomePath "skills/addons/$id"
-    $path = Join-Path $directory 'selection.json'
-    $saved = Read-OcmiSelection $path $id 'home' $setup.language
-    $status = Get-OcmiSelectionStatus $saved
-    $binding = $saved.bindingPath
-    $pending = $false
-    if (-not $saved) {
-        # A selection can disappear after Disconnect. Never infer consent from an old LOCAL field.
-        if ((Get-PathKind $directory) -ne 'missing') {
-            throw "Missing selection at $path. Restore the recorded choice before continuing."
-        }
-        $status = if ($id -ceq 'personal-memory') { $setup.personal } else { $setup.toolData }
-        $pending = $status -cne 'notConfigured'
-        if ($pending -and (Get-PathKind (Join-Path $HomePath 'skills/addons/legacy-imported.json')) -ne 'missing') {
-            throw "Legacy migration already recorded. Restore the missing selection at $path."
-        }
-        if ($pending -and -not $ImportLegacy -and -not (Test-OcmiLegacyHome $HomePath)) {
-            throw "Missing selection at $path. Restore it or supply the verified 0.1.5 originals for first migration."
-        }
-        if ($id -ceq 'tooldata') {
-            if ($status -ceq 'enabled') { $binding = Get-AbsolutePath $setup.toolDataPath }
-            elseif ($null -ne $setup.toolDataPath) { throw 'Inactive legacy ToolData must have a null binding.' }
-        }
-    }
-    return [pscustomobject]@{
-        path = $path; status = $status; record = $saved; bindingPath = $binding; pending = $pending
-    }
-}
-
-function Resolve-OcmiBackupPlacement([string] $HomePath, [string] $ProjectPath, [string] $Delivery,
-    [string] $BackupPath, [string] $OperationId, [switch] $AllowProjectRetry, [switch] $ScopeOnly, [switch] $AllowHomeRetry) {
-    if ($OperationId -and ($OperationId -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_-]{0,99}\z' -or
-            -not (Test-RelativePath $OperationId))) { throw 'OperationId must be a single safe identifier.' }
-    if ($Delivery) {
-        $Delivery = Get-AbsolutePath $Delivery
-        if ((Get-OcmiPlacementDirectoryKind $Delivery) -ne 'directory') { throw 'Select a direct delivery directory.' }
-    }
-    $personal = $toolData = $settings = $null
-    if ($HomePath) {
-        $HomePath = Get-AbsolutePath $HomePath
-        if ((Get-OcmiPlacementDirectoryKind $HomePath @($Delivery)) -ne 'directory') {
-            throw 'Select an existing home separate from the delivery.'
-        }
-        $settings = Read-OcmiHomeSetup $HomePath
-        $personal = Get-OcmiHomeChoice $HomePath $settings.config 'personal-memory'
-        $toolData = Get-OcmiHomeChoice $HomePath $settings.config 'tooldata'
-    }
-    if ($ProjectPath) {
-        $ProjectPath = Get-AbsolutePath $ProjectPath
-        if ((Get-OcmiPlacementDirectoryKind $ProjectPath @($Delivery)) -ne 'directory') {
-            throw 'Select an existing project separate from the delivery.'
-        }
-        if ($ProjectPath -match '\\00_OCMI_Sync\\personal(?:\\|$)' -or
-            ($HomePath -and (Test-WithinPath $ProjectPath $HomePath))) {
-            if (-not $HomePath -or $personal.status -cne 'enabled' -or $personal.pending -or
-                [IO.Path]::GetDirectoryName($ProjectPath) -ine (Join-Path $HomePath '00_OCMI_Sync/personal/10-projects')) {
-                throw 'A personal project requires its selected home, enabled personal memory and a direct child of 10-projects.'
-            }
-        } elseif ($HomePath -and (Test-WithinPath $HomePath $ProjectPath)) {
-            throw 'The selected project contains the home.'
-        }
-    }
-    if ($ScopeOnly) { return }
-    $separateFrom = @($HomePath, $ProjectPath, $Delivery)
-    $result = [pscustomobject]@{
-        status = 'needsBackupLocation'; home = $HomePath; project = $ProjectPath; toolDataPath = $null
-        backupRoot = $null; backupPath = $null; backupSource = $null
-        personal = $personal.status; toolData = $toolData.status; language = $settings.config.language
-        migrationPending = [bool] ($personal.pending -or $toolData.pending)
-    }
-    if ($BackupPath) {
-        $result.backupPath = Get-AbsolutePath $BackupPath
-        $result.backupRoot = [IO.Path]::GetDirectoryName($result.backupPath)
-        $result.backupSource = 'explicit'
-    } elseif ($HomePath) {
-        if ($settings.backupRoot) {
-            $result.backupRoot = $settings.backupRoot
-            $result.backupSource = 'configured'
-            if ((Get-OcmiPlacementDirectoryKind $result.backupRoot $separateFrom) -ne 'directory') {
-                throw 'The configured backup root must be an existing directory separate from home, project and delivery.'
-            }
-        } else {
-            if ($toolData.status -ceq 'enabled') { $result.toolDataPath = $toolData.bindingPath }
-            if (-not $result.toolDataPath) { return $result }
-            if ((Get-OcmiPlacementDirectoryKind $result.toolDataPath $separateFrom) -ne 'directory') {
-                throw 'The recorded ToolData binding must be an existing directory separate from home, project and delivery.'
-            }
-            $result.backupRoot = Join-Path $result.toolDataPath 'OCMI_Backups'
-            $result.backupSource = 'tooldata'
-            if ((Get-OcmiPlacementDirectoryKind $result.backupRoot $separateFrom) -notin @('directory', 'missing')) {
-                throw 'The ToolData backup root is blocked, redirected or overlaps a selected root.'
-            }
-        }
-        if ($OperationId) {
-            $scope = 'home'
-            if ($ProjectPath) {
-                $stream = [IO.MemoryStream]::new($encoding.GetBytes($ProjectPath.ToUpperInvariant()), $false)
-                try { $key = (Get-StreamHash $stream).Substring(0, 16) } finally { $stream.Dispose() }
-                $scope = 'projects/' + [IO.Path]::GetFileName($ProjectPath) + '-' + $key
-            }
-            $result.backupPath = Join-Path (Join-Path $result.backupRoot $scope) $OperationId
-        }
-    } else { return $result }
-    if ($result.backupPath) {
-        $kind = Get-OcmiPlacementDirectoryKind $result.backupPath $separateFrom
-        if ($kind -eq 'conflict' -or ($result.backupSource -eq 'explicit' -and
-            (Get-PathKind $result.backupRoot) -ne 'directory')) {
-            throw 'Select a direct backup directory with an existing parent separate from home, project and delivery.'
-        }
-        if ($kind -eq 'directory' -and -not ((($AllowProjectRetry -and $ProjectPath) -or ($AllowHomeRetry -and $HomePath -and -not $ProjectPath)) -and
-            (Get-PathKind (Join-Path $result.backupPath 'recovery.json')) -eq 'file')) {
-            throw 'The operation directory is occupied. Use a new destination or resume through the matching updater.'
-        }
-    }
-    $result.status = 'resolved'
-    return $result
-}
-
 function Read-Delivery {
     $metadataPath = Join-Path $Delivery 'release.json'
     $sumsPath = Join-Path $Delivery 'SHA256SUMS'
@@ -362,6 +147,27 @@ function Read-Delivery {
     return $release
 }
 
+function Assert-OcmiRevision($Release, $Stream, [string] $VersionText) {
+    $fields = @($Release.PSObject.Properties.Name)
+    if ($fields.Count -ne 6 -or
+        @($fields | Where-Object { $_ -cnotin 'product','version','tag','sourceCommit','sha256','archive' }).Count -or
+        $Release.version -cne '0.2.0' -or $Release.tag -cne 'v0.2.0-r2' -or
+        $Release.archive -cne 'ocmi-0.2.0-r2.zip' -or
+        $VersionText -cnotmatch '(?m)^0\.2\.0 — revision 2 \(v0\.2\.0-r2\) for Windows\.$') {
+        throw 'Expected the OCMI 0.2.0 revision 2 release.'
+    }
+    # git archive writes the 40-byte commit as the ZIP end record comment.
+    # This cross-check does not replace independent verification of the tag.
+    $tail = [byte[]]::new(62)
+    $null = $Stream.Seek(-$tail.Length, [IO.SeekOrigin]::End)
+    if ($Stream.Read($tail,0,$tail.Length) -ne $tail.Length -or
+        [BitConverter]::ToString($tail,0,4) -cne '50-4B-05-06' -or
+        $tail[20] -ne 40 -or $tail[21] -ne 0 -or
+        [Text.Encoding]::ASCII.GetString($tail,22,40) -cne $Release.sourceCommit) {
+        throw 'The ZIP commit differs from the release identity.'
+    }
+}
+
 function Open-OcmiDelivery([string] $Delivery, [string] $scriptPath, [switch] $ArchiveOnly) {
     $zip = $null
     $archiveStream = $null
@@ -387,6 +193,10 @@ function Open-OcmiDelivery([string] $Delivery, [string] $scriptPath, [switch] $A
         $lines = [regex]::Matches($versionText, '(?m)^(?<version>[0-9]+\.[0-9]+\.[0-9]+)(?:[ \t].*)?$')
         if ($lines.Count -ne 1 -or $lines[0].Groups['version'].Value -cne $release.version) {
             throw 'VERSION.md in the ZIP does not establish the selected release version.'
+        }
+        if (!$ArchiveOnly -or $release.tag -eq 'v0.2.0-r2' -or
+            $release.archive -eq 'ocmi-0.2.0-r2.zip' -or $versionText.Contains('v0.2.0-r2')) {
+            Assert-OcmiRevision $release $archiveStream $versionText
         }
         # A previous release is a read-only baseline. Never load its scripts.
         if ($ArchiveOnly) { return [pscustomobject]@{ release = $release; zip = $zip; entries = $entries } }

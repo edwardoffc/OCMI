@@ -1,6 +1,6 @@
 # OCMI setup and migration
 
-This is the installer procedure for plain-file OCMI on Windows. Use the current user request, verified release and exact selected destinations. The stable entry is `docs/BOOTSTRAP.md` in the product repository. For 0.2.0 follow [fresh setup](#fresh-home-for-020) after verification. For an existing installation see [migration](#migrate-from-017).
+This is the installer procedure for plain-file OCMI on Windows. Use the current user request, verified release and exact selected destinations. The stable entry is `docs/BOOTSTRAP.md` in the product repository. For 0.2.0 follow [fresh setup](#fresh-home-for-020) after verification. For an existing installation see [personal folder conversion](#original-020-personal-folder).
 
 ## Guide the first setup
 
@@ -16,7 +16,7 @@ The agent checks the release and compatibility, selects commands and verifies th
 
 Use the official [OCMI repository](https://github.com/edwardoffc/OCMI) and [published releases](https://github.com/edwardoffc/OCMI/releases). For setup, adoption or an update, select the latest published numbered non-draft, non-prerelease **plain-file** delivery unless the task already specifies a numbered release. For verification, use the release being checked. Use only published releases for installation and verification. If the required release cannot be verified, stop before destination writes. An explicitly requested source preview remains a preview. Publish a correction as a new numbered delivery and preserve old tags and assets.
 
-Read the selected release's bootstrap and external `release.json` and `SHA256SUMS` assets. `release.json` contains `product` (exactly `OCMI`), `version`, `sourceCommit` (the release commit in the OCMI repository), `archive` (ZIP filename), and `sha256` (that ZIP's SHA-256). Metadata stays outside the ZIP whose hash it describes. Pin the `v<version>` tag and asset URLs. Verify tag resolution to sourceCommit, product/version/archive consistency, and actual downloaded ZIP SHA-256 against both metadata and SHA256SUMS before copying. Missing or conflicting evidence stops installation. A checksum establishes byte identity, not independent trust.
+Read the selected release's bootstrap and external `release.json` and `SHA256SUMS` assets. `release.json` contains `product` (exactly `OCMI`), `version`, `tag`, `sourceCommit` (the release commit in the OCMI repository), `archive` (ZIP filename), and `sha256` (that ZIP's SHA-256). Metadata stays outside the ZIP whose hash it describes. Pin the `v0.2.0-r2` tag and asset URLs. Verify tag resolution to sourceCommit, product/version/archive consistency, and actual downloaded ZIP SHA-256 against both metadata and SHA256SUMS before copying. Missing or conflicting evidence stops installation. A checksum establishes byte identity, not independent trust.
 
 Create a uniquely named temporary directory for this operation under the current Windows user's temp directory. Before use, check the resolved absolute local paths for redirects and confirm that staging does not overlap any selected installation, backup or evidence directory. Keep the downloaded ZIP, `release.json` and `SHA256SUMS` at the staging root. After verification, extract safe relative paths under its `source/` directory. Expect the packaged verifier `tools/Test-OcmiInstallation.ps1`. Reject traversal, unexpected executables and links escaping staging.
 
@@ -25,6 +25,8 @@ An existing external directory explicitly selected for offline use can supply th
 Retain needed originals, recovery backups and journals, verification reports and the pinned tag, asset URLs, version, source commit and ZIP SHA-256 outside temporary staging. Record the release identity and applicable recovery location in the local records. Record an offline delivery path in private device notes only if it is an explicitly chosen durable location. To resume, download the same pinned release again or use an existing verified recovery copy of that release. Check the same commit and ZIP SHA-256 and continue with the same target and backup. If that release cannot be verified, pause the operation.
 
 After the checks, preserve the needed evidence and confirm no pending step uses the staging directory. Before recursive cleanup, resolve the exact owned staging path again and verify that it is still within the intended temp parent, outside the selected roots, and free of path redirections. Remove only that directory. Preserve it and record a cleanup HOLD if ownership, path safety or ongoing use is uncertain.
+
+For this build require `version` equal to `0.2.0`, `tag` equal to `v0.2.0-r2` and `archive` equal to `ocmi-0.2.0-r2.zip`. The original tag `v0.2.0` has its own checksum. Catalogs use [separate tags](ADDONS.md).
 
 ## Fresh home for 0.2.0
 
@@ -35,7 +37,7 @@ $installer = Join-Path $delivery 'source/tools/Invoke-OcmiBase.ps1'
 $settings = @{ Delivery = $delivery; HomePath = $root; Language = $language }
 ```
 
-For personal storage add `Personal = $true` to the settings before preview. This selects `OCMI Sync` inside the home. To select an empty external folder also set `StorePath`. Set `ToolDataPath` or `BackupRoot` only for approved separate paths. Neither is created by setup. With no ToolData binding, verify the tool's normal paths before use. Keep the same arguments for a repeat or verification.
+For personal storage add `Personal = $true` to the settings before preview. This selects `00_OCMI Sync` inside the home. To select an empty external folder also set `StorePath`. Set `ToolDataPath` or `BackupRoot` only for approved separate paths. Neither is created by setup. With no ToolData binding, verify the tool's normal paths before use. Keep the same arguments for a repeat or verification.
 
 Require `status` equal to `verified` before opening the new AGENTS.md. The [manifest](../base-components.json) selects the localized entry, base and optional personal files. Device bindings stay in `config/machine.json`. Use the [resolver](../tools/Resolve-OcmiBase.ps1) with `-HomePath` and optionally a registered `-ProjectPath` to locate the base. Project-only lookup stays local. Lookup does not check the complete installation.
 
@@ -97,33 +99,29 @@ if ($newProject.status -ne 'registrationRequired') { throw 'Check project' }
 
 Verify the home again. If registration stopped, check the project and its binding and finish only the missing step. Keep the existing ID on repeat requests. To disable Office here only use OptOut with this project path. To restore the home default use Inherit. See [add-on controls](ADDONS.md).
 
-## Migrate from 0.1.7
+## Original 0.2.0 personal folder
 
-For setup or repair **on 0.1.7**, use the [0.1.7 instructions](https://github.com/edwardoffc/OCMI/blob/v0.1.7/docs/BOOTSTRAP.md) from that verified release. For migration to 0.2.0, close all writers and verify both deliveries separately. Set `$legacy` to the staged 0.1.7 folder including its extracted `source/`, `$delivery` to the staged 0.2.0 folder, `$root` to the old home, `$projects` to an ordered list of selected external project paths (pilot first, at least one), and `$recovery` to a separate private local directory.
+The first release reads format 1. Use revision 2 on both devices for format 2. The original reader stops at the new inventory. Keep the original home intact. Never run an old installer over the new one.
 
-`Prepare` writes a proposed result in recovery that may contain personal material. It leaves the originals in place. Before this step add any additional verified catalog directories to `$move.CatalogDelivery` and recorded refusals to `$move.Declined` (for example `2:figma` for project three).
-
-```powershell
-$migrate = Join-Path $delivery 'source/tools/Invoke-OcmiMigration.ps1'
-$move = @{
-    HomePath = $root
-    ProjectPath = $projects
-    Delivery = $delivery
-    LegacyDelivery = $legacy
-    RecoveryPath = $recovery
-    OperationId = [guid]::NewGuid().ToString()
-}
-```
-
-After checking the arguments, prepare and read the plan.
+Close files and pause external syncing. Set `$root` to a separate verified revision 2 home with no personal folder binding. Set `$source` to the original `OCMI Sync` folder. The default destination `00_OCMI Sync` next to `base` must be absent. Keep any existing folder. To choose a separate path set `Destination` before preview.
 
 ```powershell
-$prepared = & $migrate -Mode Prepare @move | ConvertFrom-Json
-$review = & $migrate -Mode Preview @move | ConvertFrom-Json
-$review.space
-$review.plan | ConvertTo-Json -Depth 24
+$convert = Join-Path $root 'base/tools/Invoke-OcmiConvertStore.ps1'
+$copy = @{ HomePath = $root; SourcePath = $source }
+$review = & $convert @copy -Mode Preview | ConvertFrom-Json
+$review
 ```
 
-Review paths, hashes, permissions, capacity, retained items and package access changes per project. Check local skills, project rules, shared queues and active consumers. Resolve conflicts before applying. Preserve disabled stores. Save the exact arguments and preview hash separately from the journal. After approval run `& $migrate -Mode Apply @move -PlanHash $review.planHash -StopAfter project0`. Expect a deliberate interruption after the pilot. Check it against the plan. Keep the roots closed.
+Verify the ID, revision, section changes and destination. This copies every file, including secrets and hidden documents. Use private local storage outside cloud folders. Only after owner approval make the copy and check the result.
 
-To continue use `Resume` with the saved arguments and approved hash, omitting the stop option. To reverse use `Rollback` with the same inputs. Reuse the operation ID. Preserve later edits separately and agree on what to restore. Never substitute unverified originals. After `verified` run the installation check above. After `reversed` repeat the original home, project and add-on checks with 0.1.7. Check links, decisions and continuation. Keep the plan, journal and originals until checks pass and the owner authorizes cleanup.
+```powershell
+$result = & $convert @copy -Mode Convert -Reviewed -ApprovedHash $review.hash | ConvertFrom-Json
+$handoff = Join-Path $root 'base/tools/Invoke-OcmiHandoff.ps1'
+$attach = @{ HomePath = $root; StorePath = $result.destination; StoreId = $result.storeId }
+$check = & $handoff @attach -Mode Preview | ConvertFrom-Json
+if ($check.hash -cne $result.snapshot) { throw 'Changed copy' }
+```
+
+Check your files, permissions, projects and links. IDs and revisions survive conversion. Document text stays intact, so links between renamed sections may need repair. If interrupted, keep the source and unfinished copy for inspection. Before attachment you can return to the old home directly. After attachment preserve later edits separately first.
+
+After review and separate approval to attach, run `& $handoff @attach -Mode Attach -Reviewed -ApprovedHash $check.hash`. Open the personal folder and verify continuation. For a second device follow the [transfer guide](TRANSFER.md).

@@ -3,6 +3,8 @@
 
 Follow local rules. For a question read only its source. For prior decisions start with `.ocmi/memory/DECISIONS.md` when present. If it answers the question, stop without loading home settings, skills or the queue. Leave the queue unchanged.
 
+For a new document, spreadsheet or presentation, check the add-on **before the first design suggestion**, including planning questions and no-save requests. For a connected project add `-ProjectPath $project`. For an autonomous project use its own `.ocmi/system` home. Run `base/tools/Invoke-OcmiLibrary.ps1 -HomePath $homePath -Mode Verify -Id office` in the selected home. On `verified`, read `workflowPath`. If style is open, offer two or three visual treatments and explain which best fits the task. Respect a chosen style, required template or delegated choice. Honor disabled choices and local rules.
+
 {{queue}} For an assignment check scope, status, STOP, owner, current authority, WIP and unfinished checks. Open only the linked section and needed dependencies. An empty queue starts no work. Preserve pending work across interruptions. Verify the outcome and update changed facts and the next step in their owning records.
 
 Even at STOP keep one active PLAN link in STATE for the current item. Use plain IDs for dependencies and History for past links. After edits check STATE and PLAN with the verified base’s `tools/Test-OcmiMemoryLink.ps1` per its guide.

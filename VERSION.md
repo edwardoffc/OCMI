@@ -1,7 +1,7 @@
 # Version
 
-0.2.0 — plain-file OCMI for Windows.
+0.2.0 — revision 2 (v0.2.0-r2) for Windows.
 
 Ready to work on Windows / Готово к работе на Windows.
 
-This is the source version. Published release identity, source commit and archive checksums must be verified through the release assets; this file alone does not establish publication or installation.
+Verify the tag, source commit and checksums of ocmi-0.2.0-r2.zip before installation. This file alone does not establish publication or installation.

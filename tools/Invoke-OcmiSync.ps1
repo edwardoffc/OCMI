@@ -20,7 +20,7 @@ try {
     $binding=Get-OcmiBinding $HomePath
     $bound=$binding.Machine.store
     if (!$bound -or $binding.Settings.personal -cne 'enabled') { throw 'Enable a verified personal folder first.' }
-    if ($bound.path -ieq "$HomePath\OCMI Sync") { throw 'Choose an external folder.' }
+    if ($bound.path -ieq "$HomePath\00_OCMI Sync") { throw 'Choose an external folder.' }
     $state=Assert-OcmiPath "$HomePath\config\sync.json"
     $old=$null
     if ([IO.File]::Exists($state)) {
@@ -32,7 +32,7 @@ try {
     $permit=[ordered]@{kind='sync';schemaVersion=1;homeId=$binding.Settings.homeId;storeId=$bound.storeId
         revision=$null;hash=$null;writer=$false}
     if ($Mode -eq 'Status') {
-        [ordered]@{registered=[bool]$old;writer=[bool]$old.writer;lastHash=$old.hash} | ConvertTo-Json -Compress
+        [ordered]@{externalClient='Files can sync before OCMI runs. Keep local-only data outside the client folder.';registered=[bool]$old;writer=[bool]$old.writer;lastHash=$old.hash} | ConvertTo-Json -Compress
         return
     }
     if ($Mode -ne 'Wait') {

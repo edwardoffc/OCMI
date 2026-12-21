@@ -36,6 +36,14 @@ function Invoke-OcmiTopic {
                     $_.path.Split('/')[-1].Normalize().Contains($Name.Normalize(), [StringComparison]::OrdinalIgnoreCase))
             )
         })
+        if (!$found.Count -and !$Kind -and !$ItemId) {
+            $tree=Get-OcmiFolderTree $Root -MetadataOnly
+            $matches=@($tree.files.psbase.Keys | Where-Object {
+                $_ -cnotin '.ocmi/store.json','AGENTS.md','README.md' -and
+                $_.Split('/')[-1].Normalize().Contains($Name.Normalize(),[StringComparison]::OrdinalIgnoreCase)
+            })
+            if ($matches.Count) { return [pscustomobject]@{status='files';paths=$matches} }
+        }
         if (!$found.Count) { throw 'Item not found.' }
         if ($found.Count -gt 1) { throw "Ambiguous name. Choose an ID: $($found.id -join ', ')" }
         return [pscustomobject]@{status='found'; itemId=$found[0].id; path=$found[0].path}
@@ -80,8 +88,8 @@ function Invoke-OcmiTopic {
         $id = $Mode -eq 'Promote' ? $item.id : [guid]::NewGuid().ToString()
         $docs = [ordered]@{}
         $entry = $ru ?
-            'Сначала проверьте включение личной памяти и привязку через AGENTS.md родительского хранилища OCMI Sync. Без них работайте только с явно указанными файлами и остановитесь. Используйте только проверенные навыки выбранного дома в рамках текущего разрешения. Учитывайте локальные настройки проекта.' :
-            'First check personal opt-in and binding through AGENTS.md at the enclosing OCMI Sync root. Otherwise work only on explicitly named files and stop. Use only verified skills from the selected home within current permissions. Respect local project overrides.'
+            'Сначала проверьте включение личной памяти и привязку через AGENTS.md родительского хранилища 00_OCMI Sync. Без них работайте только с явно указанными файлами и остановитесь. Используйте только проверенные навыки выбранного дома в рамках текущего разрешения. Учитывайте локальные настройки проекта.' :
+            'First check personal opt-in and binding through AGENTS.md at the enclosing 00_OCMI Sync root. Otherwise work only on explicitly named files and stop. Use only verified skills from the selected home within current permissions. Respect local project overrides.'
         if ($Kind -eq 'topic') {
             $route = $ru ?
                 'Откройте CONTINUATION.md. Учитывайте STOP. Исключите работу, переданную проектам по записям PROJECTS/. Храните редактируемые результаты рядом с FACTS.md.' :

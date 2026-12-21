@@ -252,7 +252,7 @@ function Resolve-OcmiLayout {
     if ($homeInfo.IsFile) {
         throw "A directory is required for Home: '$($homeInfo.Path)'."
     }
-    $defaultStore = [IO.Path]::Combine($homeInfo.Path, 'OCMI Sync')
+    $defaultStore = [IO.Path]::Combine($homeInfo.Path, '00_OCMI Sync')
     if ($Personal -and -not $StorePath) {
         $StorePath = $defaultStore
     }

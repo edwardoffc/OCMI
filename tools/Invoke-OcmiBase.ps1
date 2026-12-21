@@ -35,10 +35,10 @@ function Add-BaseComponent($Files, $Target, $Source) {
 
 function Get-BaseFiles {
     $manifest = Read-OcmiJson (Read-ComponentBytes 'base-components.json')
-    Assert-OcmiFields $manifest 'kind schemaVersion version common localized quality personal'
+    Assert-OcmiFields $manifest 'kind schemaVersion version tag common localized quality personal'
     if ($manifest.kind -isnot [string] -or $manifest.kind -cne 'base' -or
         $manifest.schemaVersion -isnot [long] -or $manifest.schemaVersion -ne 1 -or
-        $manifest.version -isnot [string] -or $manifest.version -cne $identity.version -or
+        $manifest.version -isnot [string] -or $manifest.version -cne $identity.version -or $manifest.tag -cne $identity.tag -or
         $manifest.quality -isnot [string] -or $manifest.quality -cne 'quality-components.json') {
         throw 'Incompatible base manifest.'
     }
@@ -83,7 +83,7 @@ function Get-BaseFiles {
         if (!$homeFiles.Contains($target)) { throw "Missing $target." }
     }
     if ($Personal -and $storeFiles.Count -ne 2) { throw 'Missing personal entry.' }
-    foreach ($name in 'OcmiPaths.ps1','OcmiBinding.ps1','OcmiStore.ps1') {
+    foreach ($name in 'OcmiPaths.ps1','OcmiBinding.ps1','OcmiStore.ps1','OcmiFolder.ps1') {
         if ((Get-FileDigest "$PSScriptRoot\$name") -ne (Get-ByteHash $homeFiles["base/tools/$name"])) {
             throw "Running $name differs from delivery."
         }
@@ -114,7 +114,7 @@ function New-BaseRecords($id = [guid]::NewGuid().ToString(),
     if ($Personal) {
         $store = [ordered]@{ storeId = $storeId; path = $layout.Store }
         Add-Record $storeFiles '.ocmi/store.json' ([ordered]@{
-            kind = 'store'; schemaVersion = 1; storeId = $store.storeId; language = $Language
+            kind = 'store'; schemaVersion = 2; loose = @(); folders = @($sections.Values); storeId = $store.storeId; language = $Language
             revision = $revision; parents = @(); sections = $sections
             items = @(); deletions = @(); wishes = @(); references = @()
         })
@@ -154,7 +154,7 @@ function Assert-InstalledRecords {
     if ($index.homeId -cne $settings.homeId) { throw 'Wrong library owner.' }
     Assert-OcmiLibraryIndex $index $settings.homeId
     if ($Personal) {
-        $store = Read-OcmiRecord "$($layout.Store)\.ocmi\store.json" store 'storeId language revision parents sections items deletions wishes references'
+        $store = Read-OcmiStore $layout.Store $binding.Machine.store.storeId
         Assert-OcmiId $store.storeId
         Assert-OcmiId $store.revision
         if ($store.storeId -cne $binding.Machine.store.storeId) { throw 'Wrong store binding.' }
@@ -211,9 +211,16 @@ function Write-Stage($Stage, $Files) {
     Assert-Files $Stage $Files
 }
 
-function Publish-Stage($Stage, $Destination) {
-    Assert-Vacant $Destination
+function Assert-StageDestination($Stage, $Destination) {
     $null = Assert-OcmiPath -Path $Stage
+    if ([IO.Path]::GetDirectoryName($Stage) -ieq $Destination) {
+        $entries=[IO.Directory]::GetFileSystemEntries((Assert-OcmiPath $Destination))
+        if ($entries.Count -ne 1 -or $entries[0] -ine $Stage) { throw 'Destination changed while staging.' }
+    } else { Assert-Vacant $Destination }
+}
+
+function Publish-Stage($Stage, $Destination) {
+    Assert-StageDestination $Stage $Destination
     if (![IO.Directory]::Exists($Destination)) {
         [IO.Directory]::Move($Stage, $Destination)
         return
@@ -235,11 +242,15 @@ function Install-FreshBase {
     if ($Personal) { Assert-Vacant $layout.Store }
     New-BaseRecords
     $suffix = '.stage-' + [guid]::NewGuid().ToString('N')
-    $stage = $layout.Home + $suffix
-    $nested = $Personal -and $layout.Store.Equals("$($layout.Home)\OCMI Sync", 'OrdinalIgnoreCase')
-    $storeStage = if ($nested) { "$stage\OCMI Sync" } else { $layout.Store + $suffix }
+    # Inherit the chosen directory's ACL before writing a single staged file.
+    $stage = if ([IO.Directory]::Exists($layout.Home)) { "$($layout.Home)\$suffix" } else { $layout.Home + $suffix }
+    $nested = $Personal -and $layout.Store.Equals("$($layout.Home)\00_OCMI Sync", 'OrdinalIgnoreCase')
+    $storeStage = if ($nested) { "$stage\00_OCMI Sync" } elseif ($Personal -and [IO.Directory]::Exists($layout.Store)) { "$($layout.Store)\$suffix" } else { $layout.Store + $suffix }
     Write-Stage $stage $homeFiles
-    if ($Personal) { Write-Stage $storeStage $storeFiles }
+    if ($Personal) {
+        Write-Stage $storeStage $storeFiles
+        foreach ($name in $sections.Values) { $null=[IO.Directory]::CreateDirectory("$storeStage\$name") }
+    }
     Assert-BaseTree "$stage\base"
     # Confirm the staged entry can resolve all of its local destinations.
     foreach ($page in 'AGENTS.md','README.md','base/COORDINATOR.md','base/skills/README.md') {
@@ -252,7 +263,7 @@ function Install-FreshBase {
             }
         }
     }
-    Assert-Vacant $layout.Home
+    Assert-StageDestination $stage $layout.Home
     if ($Personal -and !$nested) { Publish-Stage $storeStage $layout.Store }
     Publish-Stage $stage $layout.Home
 }
@@ -260,18 +271,14 @@ function Install-FreshBase {
 $Language = $Language.ToLowerInvariant()
 $layout = Resolve-OcmiLayout -HomePath $HomePath -SourcePath $Delivery -Personal:$Personal `
     -StorePath $StorePath -ToolDataPath $ToolDataPath -BackupRoot $BackupRoot
-$sections = if ($Language -eq 'ru') {
-    [ordered]@{ profile='Профиль'; topics='Темы'; projects='Проекты'; materials='Материалы'; tasks='Задачи'; archive='Архив' }
-} else {
-    [ordered]@{ profile='Profile'; topics='Topics'; projects='Projects'; materials='Materials'; tasks='Tasks'; archive='Archive' }
-}
+$sections = Get-OcmiSections $Language
 $package = Open-OcmiDelivery $Delivery $PSCommandPath
 try {
     $entries = $package.entries
     $release = $package.release
-    if ($release.version -cne '0.2.0') { throw 'This entry requires OCMI 0.2.0.' }
+    if ($release.version -cne '0.2.0' -or $release.tag -cne 'v0.2.0-r2') { throw 'This entry requires OCMI 0.2.0.' }
     $identity = [ordered]@{
-        version = $release.version; tag = "v$($release.version)"
+        version = $release.version; tag = $release.tag
         sourceCommit = $release.sourceCommit.ToLowerInvariant(); sha256 = $release.sha256.ToLowerInvariant()
     }
     $homeFiles = [ordered]@{}

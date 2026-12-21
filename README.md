@@ -26,7 +26,7 @@ If you want the full setup, say so up front.
 
 OCMI 0.2.0 has **three compatible add-ons**. The agent checks [all three catalogs](docs/ADDONS.md) and reports what was connected. Application Architecture and Data comes from the OCMI 0.1.7 archive, used only as a catalog. Office and Product Design and Figma come from separate releases. Working in Figma requires the plugin and file access.
 
-Open **OCMI Sync** inside your home for personal work with the default layout. To check an existing setup, open the home and ask “Is everything working?” After an interruption ask the agent to [resume or roll back](docs/BOOTSTRAP.md#managed-operation-and-recovery) using the saved recovery information.
+Open **00_OCMI Sync** inside your home for personal work with the default layout. To check an existing setup, open the home and ask “Is everything working?” After an interruption ask the agent to [resume or roll back](docs/BOOTSTRAP.md#managed-operation-and-recovery) using the saved recovery information.
 
 ### Your first project
 
@@ -48,10 +48,12 @@ Separate catalogs include guidance for product design and Figma, application arc
 
 ## Personal storage
 
-Personal memory and ToolData are built in and optional. You can keep private topics and projects in OCMI Sync and specify where tools store their data separately. Review private files before moving the folder to another device. OCMI runs no sync service. See [privacy and transfer](docs/ADDONS.md#personal-memory-and-tooldata).
+OCMI 0.2.0 revision 2 offers an optional `00_OCMI Sync` folder. Open it in File Explorer. Drop photos, PDFs, spreadsheets or other files directly into the folder or your own subfolders. Use `00_Inbox` for unsorted files. Adding a file creates no task or memory entry.
 
-## Moving from 0.1.7
+Ask the agent to “Check my personal folder for changes and show me anything that needs a decision.” Before moving to another device, [choose what to copy and for how long](docs/TRANSFER.md). A cloud client can send files independently. Use ToolData separately for tools that need it.
 
-Keep the original home, projects and verified deliveries. Ask for a [migration preview](docs/BOOTSTRAP.md#migrate-from-017) for the home and named projects. Review the recovery copy, personal settings and add-on choices before approving changes. Verify the home and each project afterwards. If interrupted, keep the journal and use the same operation and delivery to resume or roll back. A recovery copy covers the operation only. Back up the full project separately.
+## Already using OCMI?
+
+Keep the originals. For the first 0.2.0 release, ask the agent to [verify a separate copy](docs/BOOTSTRAP.md#original-020-personal-folder). Check projects and the return path before replacing an installation.
 
 [Installation](docs/BOOTSTRAP.md) · [Coordinator](docs/COORDINATOR.md) · [Project memory](docs/agent-memory.md) · [Add-ons](docs/ADDONS.md)

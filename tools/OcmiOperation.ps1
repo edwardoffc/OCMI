@@ -214,6 +214,11 @@ function New-OpPlan {
             [ordered]@{area=$area; path=$name; owner=$area; before=$before; after=$after; restore=$source}
         }
     }
+    if ($Personal -and !$FromLanguage) {
+        foreach ($name in $sections.Values) {
+            $missing[(Assert-OcmiPath "$($layout.Store)\$name")] = $true
+        }
+    }
     $parent = $vault
     while (![IO.Directory]::Exists($parent)) { $parent = [IO.Path]::GetDirectoryName($parent) }
     $parents[$parent] = Get-OpDirectory $parent

@@ -2,15 +2,24 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$HomePath,
-    [ValidateSet('Status','Enable','Disable','Open','Find','Create','Archive','Restore','Promote','Split','Refresh')]
+    [ValidateSet('Status','Enable','Disable','Open','Find','Create','Archive','Restore','Promote','Split','Refresh','Scan')]
     [string]$Mode='Status',
-    [string]$StorePath,[string]$ItemId,[string]$LinkId,[string]$Kind,[string]$Name,[string[]]$Files
+    [string]$StorePath,[string]$ItemId,[string]$LinkId,[string]$Kind,[string]$Name,[string[]]$Files,
+    [hashtable]$Moves=@{},[string[]]$Forget=@(),[string]$ApprovedHash,[switch]$Rebuild,
+    [switch]$ClientReady,[switch]$SoleWriter,[string]$LinkFile
 )
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/OcmiPaths.ps1"
 . "$PSScriptRoot/OcmiBinding.ps1"
 . "$PSScriptRoot/OcmiStore.ps1"
 . "$PSScriptRoot/OcmiTopics.ps1"
+. "$PSScriptRoot/OcmiFactPolicy.ps1"
+. "$PSScriptRoot/OcmiHandoff.ps1"
+if (($Rebuild -or $Moves.Count -or $Forget.Count -or $ApprovedHash) -and ($Mode -notin 'Scan','Refresh' -or $ItemId)) {
+    throw 'Use whole-folder Scan or Refresh for reviewed decisions.'
+}
+
+if ($LinkFile -and $Mode -ne 'Scan') { throw 'Choose one Markdown file during Scan.' }
 
 function Set-PersonalStatus($Status) {
     if ($binding.Settings.personal -ceq $Status) { return }
@@ -19,7 +28,7 @@ function Set-PersonalStatus($Status) {
 }
 
 function Enable-SelectedStore {
-    $place=if ($binding.Machine.store) {$binding.Machine.store.path} elseif ($StorePath) {$StorePath} else {"$HomePath\OCMI Sync"}
+    $place=if ($binding.Machine.store) {$binding.Machine.store.path} elseif ($StorePath) {$StorePath} else {"$HomePath\00_OCMI Sync"}
     $layout=Resolve-OcmiLayout -HomePath $HomePath -StorePath $place -Personal
     if ($StorePath -and $layout.Store -ine (ConvertTo-OcmiLocalPath $StorePath)) { throw 'Different store already selected.' }
     foreach ($other in @($binding.Layout.Backup,$binding.Layout.ToolData)+@($binding.Machine.projects | ForEach-Object {$_.path})) {
@@ -45,7 +54,9 @@ function Enable-SelectedStore {
         foreach ($file in 'AGENTS.md','README.md') {
             [IO.File]::Copy((Assert-OcmiPath "$HomePath\base\templates\store\$file"),"$stage\$file")
         }
-        $record=[ordered]@{kind='store';schemaVersion=1;storeId=$storeId;language=$binding.Settings.language
+        $sections=Get-OcmiSections $binding.Settings.language
+        foreach ($name in $sections.Values) { $null=[IO.Directory]::CreateDirectory("$stage\$name") }
+        $record=[ordered]@{kind='store';schemaVersion=2;loose=@();folders=@($sections.Values);storeId=$storeId;language=$binding.Settings.language
             revision=[guid]::NewGuid().ToString();parents=@();sections=(Get-OcmiSections $binding.Settings.language)
             items=@();deletions=@();wishes=@();references=@()}
         Write-OcmiRecord "$stage\.ocmi\store.json" $record -Create
@@ -83,18 +94,44 @@ try {
         [ordered]@{status=$binding.Settings.personal} | ConvertTo-Json -Compress
         return
     }
-    if ($Mode -eq 'Refresh') { Assert-OcmiWriter $binding $ItemId } else { Assert-OcmiWriter $binding }
+    $whole=$Mode -eq 'Scan' -or ($Mode -eq 'Refresh' -and !$ItemId)
+    if ($whole -and [IO.File]::Exists((Assert-OcmiPath "$HomePath\config\sync.json"))) {
+        if (!$SoleWriter -or !$ClientReady -or ($Mode -eq 'Refresh' -and !$ApprovedHash)) {
+            throw 'Confirm client readiness, sole writer and the Scan hash before updating shared files.'
+        }
+        Assert-OcmiWriter $binding -ReviewFolder
+    } elseif ($Mode -eq 'Refresh') { Assert-OcmiWriter $binding $ItemId } else { Assert-OcmiWriter $binding }
     $root=Assert-OcmiPath $binding.Layout.Store
-    $store=Read-OcmiStore $root $binding.Machine.store.storeId
+    $missing=$false
+    $baseline=(Get-FileHash -LiteralPath (Assert-OcmiPath "$root\.ocmi\store.json")).Hash
+    $store=Read-OcmiStore $root $binding.Machine.store.storeId -Rebuild:$Rebuild -Missing ([ref]$missing)
+    $type=if ($store.language -ceq $binding.Settings.language) {'store'} else {'other'}
+    foreach ($file in 'AGENTS.md','README.md') {
+        $entry=Assert-OcmiPath "$root\$file"
+        $template=Assert-OcmiPath "$HomePath\base\templates\$type\$file"
+        if ((Get-FileHash -LiteralPath $entry).Hash -cne (Get-FileHash -LiteralPath $template).Hash) { throw 'Review the changed personal entry.' }
+    }
     if ($Mode -eq 'Open') {
         $result=[ordered]@{status='verified';storeId=$store.storeId;language=$store.language;revision=$store.revision
-            path=$root;base=$binding.Layout.Base}
+            path=$root;base=$binding.Layout.Base;index=(Get-OcmiIndexStatus $root $store)}
+    } elseif ($whole) {
+        $result=Invoke-OcmiIndexReview $root $binding $store $Mode $Moves $Forget $ApprovedHash $missing $baseline $LinkFile
     } elseif ($Mode -eq 'Refresh') {
         Assert-OcmiId $ItemId
         $item=$store.items | Where-Object id -CEQ $ItemId
         if (!$item) { throw 'Missing item.' }
         $current=@(Get-OcmiItemFiles "$root\$($item.path)")
-        if ((ConvertTo-Json -InputObject $item.files -Compress) -cne (ConvertTo-Json -InputObject $current -Compress)) {
+        if ('.ocmi/facts.json' -cin $item.files.path -and '.ocmi/facts.json' -cnotin $current.path) {
+            throw 'Recover verified facts before refreshing.'
+        }
+        $before=$item.files
+        $item.files=$current
+        $headers=foreach ($file in 'AGENTS.md','README.md') {
+            @{path=$file;sha256=(Get-FileHash -LiteralPath "$root\$file").Hash}
+        }
+        Assert-OcmiRoles $root $binding $store $headers
+        if (!(Test-OcmiFileRows $before $current) -or
+            !(Test-OcmiDirectoryList $store.folders (Get-OcmiFolderTree $root -MetadataOnly).folders)) {
             Save-OcmiStore -Root $root -Store $store -ChangedId $ItemId
         }
         $result=[ordered]@{status='verified';itemId=$item.id;revision=$item.revision}
@@ -104,6 +141,7 @@ try {
             if ($PSBoundParameters.ContainsKey($key)) { $options[$key]=$PSBoundParameters[$key] }
         }
         $result=Invoke-OcmiTopic @options
+        if ($Mode -eq 'Find') { $result|Add-Member -NotePropertyName index -NotePropertyValue (Get-OcmiIndexStatus $root $store) }
     }
     ConvertTo-Json -InputObject $result -Depth 8 -Compress
 } finally {

@@ -62,7 +62,7 @@ Use `-Mode` and supply `-Id` for every change. Use `-ProjectPath` for a connecte
 
 ### After base setup or update
 
-Verify the home separately. When moving from 0.1.7, include the verified original delivery and any separate catalogs required for the selected projects in the [migration](BOOTSTRAP.md). Allow for recovery storage before Prepare. Review the preview, including disabled choices and pins. After migration check each project's effective selection. Preserve originals and resolve conflicts before changing versions.
+Verify the home separately. Connect packages with the current library. Check each package and each project exception. Leave old installers outside the home.
 
 ### Read the report
 
@@ -74,7 +74,7 @@ For `unavailable`, check language and version. For `globallyDisabled`, `disabled
 
 Both options are built in. Check `base/tools/Invoke-OcmiPersonal.ps1 -HomePath $root -Mode Status`. With permission use `Enable` for a new store or the saved binding, then `Open` to verify access. `Disable` leaves the folder intact. Keep missing or unexpected stores closed until the binding is resolved.
 
-Review private and hidden files before transfer. Exclude credentials, work documents, device settings and backups. Follow the selected store's `README.md` for Preview, Prepare and Attach. Compare the store ID and hash on both devices. Keep one writer. If copies diverge, preserve both and reconcile offline. No cloud client has been qualified.
+Before transfer, [select files and permission duration](TRANSFER.md). Review hidden files too. Only a complete copy can be attached. Verify the ID and hash on both devices. Keep one writer. Preserve divergent copies and reconcile offline.
 
 At setup, `-ToolDataPath` records an approved directory. Check each tool's actual settings and permissions before use. Without a binding, check its supported defaults.
 

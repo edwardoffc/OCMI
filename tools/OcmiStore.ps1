@@ -9,7 +9,7 @@ function Write-OcmiRecord($Path,$Record,[switch]$Create) {
     [IO.File]::Move($stage,$dest,!$Create)
 }
 
-function Assert-OcmiWriter($Binding,[string]$Refreshing) {
+function Assert-OcmiWriter($Binding,[string]$Refreshing,[switch]$ReviewFolder) {
     $state=Assert-OcmiPath "$($Binding.Layout.Config)\sync.json"
     if (![IO.File]::Exists($state)) { return }
     $permit=Read-OcmiRecord $state sync 'homeId storeId revision hash writer'
@@ -20,6 +20,7 @@ function Assert-OcmiWriter($Binding,[string]$Refreshing) {
     Assert-OcmiLocalContent $path
     $check=Read-OcmiStore $path $permit.storeId
     if ($check.revision -cne $permit.revision) { throw 'Review the next external revision before continuing.' }
+    if ($ReviewFolder) { return }
     if ($Refreshing) {
         Assert-OcmiId $Refreshing
         $entry=$check.items | Where-Object id -CEQ $Refreshing
@@ -33,21 +34,34 @@ function Assert-OcmiWriter($Binding,[string]$Refreshing) {
     }
 }
 
-function Get-OcmiSections($Language) {
-    if ($Language -ceq 'ru') {
-        return [ordered]@{profile='Профиль'; topics='Темы'; projects='Проекты'; materials='Материалы'; tasks='Задачи'; archive='Архив'}
-    }
-    if ($Language -cne 'en') { throw 'Unsupported personal language.' }
-    return [ordered]@{profile='Profile'; topics='Topics'; projects='Projects'; materials='Materials'; tasks='Tasks'; archive='Archive'}
-}
+. "$PSScriptRoot/OcmiFolder.ps1"
 
-function Assert-OcmiStore($Store) {
-    Assert-OcmiFields $Store 'kind schemaVersion storeId language revision parents sections items deletions wishes references'
+function Assert-OcmiStore($Store,[switch]$Original) {
+    $keys='kind schemaVersion storeId language revision parents sections items deletions wishes references'
+    if (!$Original) { $keys+=' loose folders' }
+    Assert-OcmiFields $Store $keys
     Assert-OcmiId $Store.storeId
     Assert-OcmiId $Store.revision
-    if ($Store.kind -cne 'store' -or $Store.schemaVersion -ne 1 -or $Store.language -isnot [string]) { throw 'Invalid personal format.' }
-    $sections=Get-OcmiSections $Store.language
-    Assert-OcmiFields $Store.sections 'profile topics projects materials tasks archive'
+    if ($Store.kind -isnot [string] -or $Store.kind -cne 'store' -or $Store.schemaVersion -isnot [int] -and $Store.schemaVersion -isnot [long] -or
+        $Store.schemaVersion -ne $(if ($Original) {1} else {2}) -or $Store.language -isnot [string]) {
+        throw 'Invalid personal format.'
+    }
+    $sections=Get-OcmiSections $Store.language -Original:$Original
+    Assert-OcmiFields $Store.sections ($sections.Keys -join ' ')
+    if (!$Original) {
+        Assert-OcmiUserFiles $Store.loose
+        if ($Store.folders -isnot [array]) { throw 'Missing folder inventory.' }
+        $unique=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($name in $Store.folders) {
+            Assert-OcmiRelativeName $name
+            if ($name -match '^\.ocmi(/|$)' -or !$unique.Add($name.Normalize())) { throw 'Ambiguous directory.' }
+        }
+        foreach ($row in $Store.loose) {
+            if ($row.path -match '^(\.ocmi(/|$)|AGENTS\.md$|README\.md$)' -or !$unique.Add($row.path.Normalize())) {
+                throw 'Ambiguous ordinary file.'
+            }
+        }
+    }
     foreach ($key in $sections.Keys) {
         if ($Store.sections[$key] -isnot [string] -or $Store.sections[$key] -cne $sections[$key]) { throw "Invalid store section $key." }
     }
@@ -82,24 +96,21 @@ function Assert-OcmiStore($Store) {
         if ($item.kind -isnot [string] -or $item.kind -cnotin $folders.Keys -or
             $item.path -isnot [string] -or $item.path.Contains('\') -or $item.files -isnot [array] -or
             $ids[$item.id] -or $paths[$item.path.Normalize()]) { throw 'Duplicate or invalid item.' }
+        Assert-OcmiRelativeName $item.path
         $parts=$item.path.Split('/')
-        if (($parts.Count -ne 2 -and !($parts.Count -eq 3 -and $parts[0] -ceq $sections.archive)) -or
-            $parts[-2] -cne $folders[$item.kind] -or !$parts[-1] -or $parts[-1].StartsWith('.')) {
+        if ($item.kind -ceq 'profile' -and $item.path -cnotin "$($sections.profile)/personal","$($sections.profile)/common") {
+            throw 'Restore the registered profile path before continuing.'
+        }
+        if ($parts[0] -ieq '.ocmi' -or $item.path -in $sections.Values -or
+            ($Original -and (($parts.Count -ne 2 -and !($parts.Count -eq 3 -and $parts[0] -ceq $sections.archive)) -or
+              $parts[-2] -cne $folders[$item.kind] -or $parts[-1].StartsWith('.')))) {
             throw 'Invalid item location.'
         }
-        $null=ConvertTo-OcmiLocalPath "X:\$($item.path)"
         $ids[$item.id]=$true
         $paths[$item.path.Normalize()]=$true
-        $files=@{}
-        foreach ($f in $item.files) {
-            Assert-OcmiFields $f 'path bytes sha256'
-            if ($f.path -isnot [string] -or !$f.path -or $f.path.Contains('\') -or $f.path.EndsWith('/') -or
-                $files[$f.path.Normalize()] -or $f.bytes -isnot [long] -or $f.bytes -lt 0 -or
-                $f.sha256 -isnot [string] -or $f.sha256 -cnotmatch '\A[a-f0-9]{64}\z') { throw 'Invalid file inventory.' }
-            $null=ConvertTo-OcmiLocalPath "X:\$($f.path)"
-            $files[$f.path.Normalize()]=$true
-        }
+        Assert-OcmiUserFiles $item.files
     }
+    $null=Get-OcmiOwners $Store
     foreach ($delete in $Store.deletions) {
         Assert-OcmiFields $delete 'id revision'
         Assert-OcmiId $delete.id
@@ -109,32 +120,23 @@ function Assert-OcmiStore($Store) {
     }
 }
 
-function Read-OcmiStore($Root,$ExpectedId) {
-    $record=Read-OcmiRecord "$Root\.ocmi\store.json" store 'storeId language revision parents sections items deletions wishes references'
-    Assert-OcmiStore $record
+function Read-OcmiStore($Root,$ExpectedId,[switch]$Original,[switch]$Rebuild,[ref]$Missing) {
+    $path=Assert-OcmiPath "$Root\.ocmi\store.json"
+    $record=Read-OcmiJson ([IO.File]::ReadAllBytes($path))
+    if ($record.schemaVersion -eq 1 -and !$Original) { throw 'Original store. Use Invoke-OcmiConvertStore to review and convert a separate copy.' }
+    if ($Rebuild) {
+        foreach ($key in 'folders','loose') {
+            if (!$record.Contains($key)) { $record[$key]=@(); $Missing.Value=$true }
+        }
+        foreach ($item in $record.items) { if (!$item.Contains('files')) { $item.files=@(); $Missing.Value=$true } }
+    }
+    Assert-OcmiStore $record -Original:$Original
     if ($ExpectedId -and $record.storeId -cne $ExpectedId) { throw 'Wrong personal store.' }
     return $record
 }
 
 function Get-OcmiItemFiles($Directory) {
-    $top=Assert-OcmiPath $Directory
-    $todo=[Collections.Generic.Stack[string]]::new()
-    $todo.Push($top)
-    $files=[Collections.Generic.List[string]]::new()
-    while ($todo.Count) {
-        foreach ($name in [IO.Directory]::EnumerateFileSystemEntries($todo.Pop())) {
-            $path=Assert-OcmiPath $name
-            if ([IO.Directory]::Exists($path)) { $todo.Push($path) } else { $files.Add($path) }
-        }
-    }
-    $files.Sort([StringComparer]::Ordinal)
-    foreach ($path in $files) {
-        $stream=[IO.File]::OpenRead($path)
-        try {
-            [ordered]@{path=$path.Substring($top.Length+1).Replace('\','/');bytes=$stream.Length
-                sha256=(Get-FileHash -InputStream $stream).Hash.ToLowerInvariant()}
-        } finally { $stream.Dispose() }
-    }
+    foreach ($file in (Get-OcmiFolderTree $Directory -Item).files.psbase.Values) { $file }
 }
 
 function Save-OcmiStore($Root,$Store,[string[]]$ChangedId) {
@@ -142,6 +144,8 @@ function Save-OcmiStore($Root,$Store,[string[]]$ChangedId) {
     $prior=Read-OcmiStore $Root $Store.storeId
     if ($prior.revision -cne $Store.revision) { throw 'Concurrent personal revision. Reconcile changes.' }
     $newRevision=[guid]::NewGuid().ToString()
+    $tree=Get-OcmiFolderTree $Root -MetadataOnly
+    $Store.folders=$tree.folders
     foreach ($id in $ChangedId) {
         $item=$Store.items | Where-Object id -CEQ $id
         if (!$item) { throw 'Unknown changed item.' }
