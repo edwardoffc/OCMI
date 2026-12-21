@@ -62,7 +62,7 @@ $package = Open-OcmiDelivery $Delivery $PSCommandPath
 try {
     $entries = $package.entries
     $release = $package.release
-    if ($release.version -cne '0.2.0' -or $release.tag -cne 'v0.2.0-r2') { throw 'Expected OCMI 0.2.0 revision 2.' }
+    if ($release.version -cne '0.2.0' -or $release.tag -cne '0.2.0') { throw 'Expected OCMI 0.2.0.' }
     $identity = [ordered]@{version=$release.version;tag=$release.tag
         sourceCommit=$release.sourceCommit.ToLowerInvariant();sha256=$release.sha256.ToLowerInvariant()}
     if (!$Autonomous) { Assert-OcmiIdentity $binding.Settings.release $identity }

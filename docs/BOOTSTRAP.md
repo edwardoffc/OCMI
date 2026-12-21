@@ -16,7 +16,7 @@ The agent checks the release and compatibility, selects commands and verifies th
 
 Use the official [OCMI repository](https://github.com/edwardoffc/OCMI) and [published releases](https://github.com/edwardoffc/OCMI/releases). For setup, adoption or an update, select the latest published numbered non-draft, non-prerelease **plain-file** delivery unless the task already specifies a numbered release. For verification, use the release being checked. Use only published releases for installation and verification. If the required release cannot be verified, stop before destination writes. An explicitly requested source preview remains a preview. Publish a correction as a new numbered delivery and preserve old tags and assets.
 
-Read the selected release's bootstrap and external `release.json` and `SHA256SUMS` assets. `release.json` contains `product` (exactly `OCMI`), `version`, `tag`, `sourceCommit` (the release commit in the OCMI repository), `archive` (ZIP filename), and `sha256` (that ZIP's SHA-256). Metadata stays outside the ZIP whose hash it describes. Pin the `v0.2.0-r2` tag and asset URLs. Verify tag resolution to sourceCommit, product/version/archive consistency, and actual downloaded ZIP SHA-256 against both metadata and SHA256SUMS before copying. Missing or conflicting evidence stops installation. A checksum establishes byte identity, not independent trust.
+Read the selected release's bootstrap and external `release.json` and `SHA256SUMS` assets. `release.json` contains `product` (exactly `OCMI`), `version`, `tag`, `sourceCommit` (the release commit in the OCMI repository), `archive` (ZIP filename), and `sha256` (that ZIP's SHA-256). Metadata stays outside the ZIP whose hash it describes. Pin the `0.2.0` tag and asset URLs. Verify tag resolution to sourceCommit, product/version/archive consistency, and actual downloaded ZIP SHA-256 against both metadata and SHA256SUMS before copying. Missing or conflicting evidence stops installation. A checksum establishes byte identity, not independent trust.
 
 Create a uniquely named temporary directory for this operation under the current Windows user's temp directory. Before use, check the resolved absolute local paths for redirects and confirm that staging does not overlap any selected installation, backup or evidence directory. Keep the downloaded ZIP, `release.json` and `SHA256SUMS` at the staging root. After verification, extract safe relative paths under its `source/` directory. Expect the packaged verifier `tools/Test-OcmiInstallation.ps1`. Reject traversal, unexpected executables and links escaping staging.
 
@@ -26,7 +26,7 @@ Retain needed originals, recovery backups and journals, verification reports and
 
 After the checks, preserve the needed evidence and confirm no pending step uses the staging directory. Before recursive cleanup, resolve the exact owned staging path again and verify that it is still within the intended temp parent, outside the selected roots, and free of path redirections. Remove only that directory. Preserve it and record a cleanup HOLD if ownership, path safety or ongoing use is uncertain.
 
-For this build require `version` equal to `0.2.0`, `tag` equal to `v0.2.0-r2` and `archive` equal to `ocmi-0.2.0-r2.zip`. The original tag `v0.2.0` has its own checksum. Catalogs use [separate tags](ADDONS.md).
+For this build require `version` equal to `0.2.0`, `tag` equal to `0.2.0` and `archive` equal to `ocmi-windows-0.2.0.zip`. The original tag `v0.2.0` has its own checksum. Catalogs use [separate tags](ADDONS.md).
 
 ## Fresh home for 0.2.0
 
@@ -101,9 +101,9 @@ Verify the home again. If registration stopped, check the project and its bindin
 
 ## Original 0.2.0 personal folder
 
-The first release reads format 1. Use revision 2 on both devices for format 2. The original reader stops at the new inventory. Keep the original home intact. Never run an old installer over the new one.
+The first release reads format 1. Use this build on both devices for format 2. The original reader stops at the new inventory. Keep the original home intact. Never run an old installer over the new one.
 
-Close files and pause external syncing. Set `$root` to a separate verified revision 2 home with no personal folder binding. Set `$source` to the original `OCMI Sync` folder. The default destination `00_OCMI Sync` next to `base` must be absent. Keep any existing folder. To choose a separate path set `Destination` before preview.
+Close files and pause external syncing. Set `$root` to a separate home verified with this build with no personal folder binding. Set `$source` to the original `OCMI Sync` folder. The default destination `00_OCMI Sync` next to `base` must be absent. Keep any existing folder. To choose a separate path set `Destination` before preview.
 
 ```powershell
 $convert = Join-Path $root 'base/tools/Invoke-OcmiConvertStore.ps1'

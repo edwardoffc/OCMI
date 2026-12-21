@@ -48,7 +48,7 @@ Separate catalogs include guidance for product design and Figma, application arc
 
 ## Personal storage
 
-OCMI 0.2.0 revision 2 offers an optional `00_OCMI Sync` folder. Open it in File Explorer. Drop photos, PDFs, spreadsheets or other files directly into the folder or your own subfolders. Use `00_Inbox` for unsorted files. Adding a file creates no task or memory entry.
+OCMI 0.2.0 offers an optional `00_OCMI Sync` folder. Open it in File Explorer. Drop photos, PDFs, spreadsheets or other files directly into the folder or your own subfolders. Use `00_Inbox` for unsorted files. Adding a file creates no task or memory entry.
 
 Ask the agent to “Check my personal folder for changes and show me anything that needs a decision.” Before moving to another device, [choose what to copy and for how long](docs/TRANSFER.md). A cloud client can send files independently. Use ToolData separately for tools that need it.
 

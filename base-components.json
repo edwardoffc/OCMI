@@ -2,7 +2,7 @@
   "kind": "base",
   "schemaVersion": 1,
   "version": "0.2.0",
-  "tag": "v0.2.0-r2",
+  "tag": "0.2.0",
   "common": {
     "base/VERSION.md": "VERSION.md",
     "base/LICENSE": "LICENSE",
