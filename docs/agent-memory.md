@@ -25,6 +25,16 @@ For material maintained elsewhere, keep only entry links, essential decisions ne
 
 For a new local queue, start with the project entry and one STATE and PLAN pair. Keep each decision’s reason and evidence once and link the exact passage from STATE when needed. Leave logs with their owner. During a separately assigned adoption, reconcile decisions, WIP and STOP, preserve the original records and update active links.
 
+## Project ideas
+
+Save suggestions for later when the user asks to keep them. Save an agent’s suggestion only with the owner’s agreement. Treat a request to act now under the project’s assignment rules. Respect the project’s scope and any no-save instruction.
+
+Use the project’s existing idea tracker when it has one. Otherwise create `.ocmi/memory/IDEAS.md` on the first authorized save. Record the idea, why it matters and any stated constraints in a short entry. Check for an existing entry before adding one, preserve user content and keep any new context with the matching idea. Capturing an idea needs no task ID, priority or execution status. Leave the active work, PLAN, STOP and any Figma or other design files untouched.
+
+Open only relevant ideas when saving or reviewing them or when drafting or revising the plan. For an explicit review with no saved ideas, report that and leave storage unchanged. Recommend which ideas to include, combine or defer. Ordinary questions and routine continuation skip the idea tracker. Review leaves the queue unchanged.
+
+On approval to move an idea into the plan, update the matching entry or add one in the authoritative PLAN or tracker using its normal rules. Keep the idea’s purpose, rationale and constraints there. Verify the destination and applicable continuation links before removing only the transferred content from the idea tracker. Check the source still matches before writing. Remove the exact passage with a targeted edit. On a mismatch, reread the list. Verify deferred and unrelated entries survived. After an interruption, check for the destination first, verify or complete it and then finish removing the transferred content without duplicating the plan entry. Keep an active STOP and its current STATE link in force. Plan approval grants no authority to execute.
+
 ## Accepting memory updates
 
 When results, decisions, scope, authority, STOP, operations or the next step change, update only the affected record. Replace stale facts in place and preserve the rationale and history link. Leave unchanged files and their modification times intact, even when repeating a check.
@@ -36,6 +46,8 @@ Read back the changed passage and follow the affected links. Confirm that the re
 ## Planning and task bundles
 
 Read this section before creating or revising PLAN, including changes to its structure or queue.
+
+When drafting or revising the plan, check relevant [project ideas](#project-ideas) if the project has saved any.
 
 Keep one PLAN for starting, resuming, or revising a project. Record goals, scope, constraints, and major dependencies. Order blocks by their major outcomes and dependencies. Give each block acceptance criteria and identify decisions for the owner. Link changes to their reasons and preserve earlier criteria. After accepting the required results and block-wide checks, summarize the closed block with its date, outcome, evidence, and outstanding exceptions. Keep its detailed history accessible by reference.
 
@@ -53,15 +65,26 @@ Plan checks where evidence can confirm a result or change the next action. For a
 
 ## Executing and verifying work
 
+Choose checks by impact and the agreed outcome. When [delegating](#working-with-helpers), each owner checks their part and the main agent checks the integrated result. Keep required project, specialist and owner checks.
+
+- Local — read an isolated edit in context.
+- Standard — exercise the change as a user would.
+- Extended — check affected consumers and boundaries, such as shared component layouts or dependent totals. Seek independent review for a specific unresolved risk.
+- Final — confirm required evidence before handoff. Reuse checks only while relevant source, dependencies, inputs, tools and environment still match.
+
+Default to one pass with as many checks as needed. Fix failed criteria. Seek evidence for concrete risks. Leave optional improvements separate. A preference alone does not reopen an approved choice.
+
+Batch independent reads and checks in one call when safe. After grouped fixes recheck only changed behavior and affected dependencies. When one consumer changes, reuse valid results for unaffected consumers with unchanged shared inputs. Repeat only when it could change acceptance, including on a new regression. Change diagnosis on persistent failure. Honor STOP. Finish when the agreed outcome has sufficient evidence. Report briefly. For a blocked required check identify missing evidence, its owner and the next action.
+
+Follow long checks to completion with bounded waits. After a timeout check the same run. Report meaningful changes, failures and completion. Read details for diagnosis or acceptance.
+
+Use the selected project or topic and its conventions. Isolate temporary files per operation. Use home placement settings or explicit user choices for permanent tools and backups. Check the absolute path and ancestors before writing. If a destination is unknown, ask only about it and continue other work. Keep recovery and resumption material. Clean up the operation’s disposable files when no longer needed.
+
+## Working with helpers
+
 Use dependencies to decide which tasks can run in parallel. Give suitable helpers bounded results, separate write paths and isolated or explicitly owned resources within available capacity. Check which model and reasoning effort pairs are supported and specify both where possible. Minimize expected cost through acceptance, including retries. Use lighter pairs for narrow work and stronger pairs for demonstrated complexity or risk. If a pair is unavailable, choose a supported pair or keep the work with the main agent. Distinguish requested settings from verified model and usage telemetry.
 
 Give helpers the exact assignment and references they need. Ask for a short handoff with the outcome, changed paths, checks and evidence links, and open blockers or owned operations. Keep detailed output at its recorded location. Before transferring work, check operation status separately from helper status.
-
-Task owners run applicable checks. The main agent reviews and integrates their work, then checks affected behavior on the integrated result against acceptance criteria. Reuse evidence where the relevant source, inputs, tools, and environment still apply. Rerun checks for changed behavior or gaps in coverage and seek independent review for a specific risk.
-
-Follow long checks through their result with bounded waits or brief status reports. After a wait expires, check the same run with its owner. Report meaningful changes, failures and completion. Read details for diagnosis or acceptance.
-
-Write source and deliverables in the selected project or topic using its conventions. Use an operation-owned temporary directory for disposable work. Take persistent tool and backup paths from the selected home's local placement settings or an explicit user choice. Check the absolute destination and its ancestors before writing. If a required permanent location is unknown, continue the work that fits the known locations and ask only about the missing destination. Keep files needed for recovery or resumption and clean up the operation's disposable files when they are no longer in use.
 
 ## Continuing an active assignment
 

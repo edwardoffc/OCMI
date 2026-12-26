@@ -20,7 +20,8 @@ if (!$HomePath) {
     $root = Assert-OcmiPath -Path $ProjectPath
     $entry = Assert-OcmiPath -Path "$root\AGENTS.md"
     if (![IO.File]::Exists($entry)) { throw 'Missing project entry.' }
-    $result = @{ mode = 'local'; project = $root; base = $null }
+    $result = @{ mode = 'local'; project = $root; base = $null; versionStatus = 'unconfirmed'
+        versionDetail = 'Missing project record.' }
     $file = Assert-OcmiPath "$root\.ocmi\project.json"
     if ([IO.File]::Exists($file)) {
         $project = Read-OcmiRecord $file project 'projectId language mode release plan exceptions'
@@ -40,13 +41,20 @@ if (!$HomePath) {
             if (Test-Path -LiteralPath (Assert-OcmiPath "$local\.ocmi-operation")) { throw 'Pending managed operation.' }
             $binding = Get-OcmiBinding $local
             Assert-OcmiIdentity $project.release $binding.Settings.release
-            if ($project.language -cne $binding.Settings.language -or $project.plan -cne '.ocmi/memory/PLAN.md') {
+            Assert-OcmiExceptions $project.exceptions
+            if ($project.language -cne $binding.Settings.language -or $project.plan -cne '.ocmi/memory/PLAN.md' -or
+                $binding.Machine.projects.Count) {
                 throw 'Invalid autonomous project.'
             }
             $result.mode = 'autonomous'
             $result.base = $binding.Layout.Base
             $result.language = $binding.Settings.language
-        } elseif ($project.mode -cne 'connected') { throw 'Unsupported project mode.' }
+            $result.release = $project.release
+            $result.versionStatus = 'verified'
+            $result.Remove('versionDetail')
+        } elseif ($project.mode -ceq 'connected') {
+            $result.versionDetail = 'Select the bound home to verify the project release.'
+        } else { throw 'Unsupported project mode.' }
         if ($project.plan -isnot [string] -and $CheckContinuation) { throw 'Shared queue needs the selected home.' }
     }
 } else {
@@ -60,6 +68,8 @@ if (!$HomePath) {
         base = $binding.Layout.Base
         language = $binding.Settings.language
         homeId = $binding.Settings.homeId
+        release = if ($ProjectPath) { $binding.Project.release } else { $binding.Settings.release }
+        versionStatus = 'verified'
     }
 }
 if ($CheckContinuation) {

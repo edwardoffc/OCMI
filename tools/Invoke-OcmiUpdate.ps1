@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-# Run only from the independently authenticated 0.2.1 delivery.
+# Run only from the independently authenticated target delivery.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Delivery,
@@ -98,6 +98,65 @@ function Assert-Packages($Binding) {
         }
     }
 }
+function Get-ProjectEntry($Path,$Record,$Language) {
+    $pointer=if ($Record.plan -is [string]) { '[STATE](.ocmi/memory/STATE.md) · [PLAN](.ocmi/memory/PLAN.md)' }
+        elseif ($Language -ceq 'ru') { 'Сверьте ID общей очереди с привязкой выбранного дома. Откройте STATE.md и PLAN.md этой очереди. Без привязки не возобновляйте работу.' }
+        else { 'Resolve the shared queue ID through the selected home. Open its STATE.md and PLAN.md. Do not resume without that binding.' }
+    $template=[IO.File]::ReadAllText("$HomePath\base\templates\project.md",$utf).Replace('{{queue}}',$pointer)
+    $tail=Get-UpdateEntry "$Path\AGENTS.md" $template
+    $prefix=$template.TrimEnd()
+    @{root=$Path;record=$Record;pointer=$pointer;tail=$tail;startLine=($prefix -split '\r\n|\r|\n').Count
+        entryHash=Get-UpdateHash $utf.GetBytes($prefix+$tail)}
+}
+
+function Get-LocalVersionWarning($Entry,[string]$Expected,[string]$Language) {
+    # Look for an OCMI label adjacent to its version. Evaluate each clause on its own
+    # so a migration note or an unrelated package on the same line cannot mask a claim.
+    $brand='(?:OCMI|ОКПИ)'
+    $label="\b$brand(?:\s+(?:M[i]ni|Base|баз[аы]))?\b"
+    $qualifier='(?:current(?:ly)?|installed|active|base|release|version|is|at|in this project|текущая|актуальная|установлен[ао]?|сейчас|верси[яию]|релиз|используется|в (?:этом )?проекте)'
+    $number='\d+\.\d+\.\d+(?![\w+-]|\.\d)'
+    $claim=[regex]::new("$label(?:\s+$qualifier)*\s*[:=—–-]?\s*v?(?<version>$number)",'IgnoreCase,CultureInvariant')
+    $history='\b(?:formerly|previous(?:ly)?|old|legacy|histor(?:y|ical)|was|were|used\s+to|migrat\w*|upgrad\w*|minimum|required|requires|supports?|compatib\w*|planned|target|before|since|until|from|раньше|ранее|был[аио]?|прошл\w*|прежн\w*|истори\w*|переход\w*|переш\w*|миграци\w*|обнови\w*|обновлен\w*|обновлён\w*|минимальн\w*|требу\w*|совместим\w*|целев\w*|до|после|с\s+версии)\b|(?:->|→)|\b(?:for|для)\s+'+$brand+'\b'
+    $historyLevel=0
+    $lineNumber=$Entry.startLine
+    foreach ($rawLine in ($Entry.tail -split '\r\n|\r|\n')) {
+        $line=$rawLine.Replace([string][char]96,'').Replace('*','')
+        if ($line -match '^\s*(#{1,6})\s+(.+)$') {
+            $level=$Matches[1].Length
+            $heading=$Matches[2]
+            if ($level -le $historyLevel) { $historyLevel=0 }
+            if (!$historyLevel -and $heading -match '^(?:history|migration|upgrade history|история|миграция|история обновлений)\b') {
+                $historyLevel=$level
+            }
+        }
+        if (!$historyLevel) {
+            foreach ($clause in ($line -split '(?i)[;|!?]|\.(?=\s|$)|,\s*|\s+(?:and|but|now|и|но|теперь)\s+')) {
+                if ($clause -match $history) { continue }
+                foreach ($match in $claim.Matches($clause)) {
+                    $version=$match.Groups['version'].Value
+                    if ($version -ceq $Expected) { continue }
+                    [ordered]@{project=$Entry.root;file=[IO.Path]::Combine($Entry.root,'AGENTS.md');line=$lineNumber
+                        claimedVersion=$version;expectedVersion=$Expected
+                        suggestion=if ($Language -ceq 'ru') { 'Удалите фиксированный номер версии ОКПИ из местных правил.' }
+                            else { 'Remove the fixed OCMI version from the local instructions.' }}
+                }
+            }
+        }
+        $lineNumber++
+    }
+}
+
+function Read-AutonomousUpdateProject($Path,$Settings) {
+    $local=Read-OcmiRecord "$Path\.ocmi\project.json" project 'projectId language mode release plan exceptions'
+    Assert-OcmiIdentity $local.release $Settings.release
+    Assert-OcmiId $local.projectId
+    Assert-OcmiExceptions $local.exceptions
+    if ($local.mode -cne 'autonomous' -or $local.language -cne $Settings.language -or $local.plan -cne '.ocmi/memory/PLAN.md') {
+        throw 'Invalid autonomous binding.'
+    }
+    $local
+}
 function Get-ProjectChange($Path,$Record) {
     Assert-Separate $RecoveryPath $Path
     if (Test-Path -LiteralPath (Assert-OcmiPath "$Path\.ocmi-operation")) { throw 'Pending project operation.' }
@@ -106,17 +165,14 @@ function Get-ProjectChange($Path,$Record) {
             if ($script:registered["$($choice.id)/$($choice.generation)"] -cne $lang) { throw 'Unresolved project pin.' }
         }
     }
-    $pointer=if ($Record.plan -is [string]) { '[STATE](.ocmi/memory/STATE.md) · [PLAN](.ocmi/memory/PLAN.md)' }
-        elseif ($lang -ceq 'ru') { 'Сверьте ID общей очереди с привязкой выбранного дома. Откройте STATE.md и PLAN.md этой очереди. Без привязки не возобновляйте работу.' }
-        else { 'Resolve the shared queue ID through the selected home. Open its STATE.md and PLAN.md. Do not resume without that binding.' }
-    $template=[IO.File]::ReadAllText("$HomePath\base\templates\project.md",$utf).Replace('{{queue}}',$pointer)
-    $tail=Get-UpdateEntry "$Path\AGENTS.md" $template
+    $entry=Get-ProjectEntry $Path $Record $lang
     $Record.release=$target
-    @{root=$Path;record=$Record;pointer=$pointer;tail=$tail}
+    $entry
 }
-function Add-UpdateRow($Path,[byte[]]$Bytes) {
+function Add-UpdateRow($Path,[byte[]]$Bytes,[string]$ExpectedBefore) {
     $file=Assert-OcmiPath $Path
     $before=Get-UpdateDigest $file
+    if ($ExpectedBefore -and $before -cne $ExpectedBefore) { throw "Concurrent edit at $file." }
     $after=Get-UpdateHash $Bytes
     $row=[ordered]@{path=$file;before=$before;after=$after}
     if ($before -cne $after) {
@@ -188,7 +244,7 @@ function New-UpdatePlan {
     }
     $settings=Read-OcmiRecord "$HomePath\config\home.json" home 'homeId language release baseHash personal toolData'
     $origin=$origins | Where-Object { $_.release.tag -ceq $settings.release.tag }
-    if (!$origin) { throw 'Unsupported origin. Use a verified 0.2.0 installation.' }
+    if (!$origin) { throw 'Unsupported origin. Select an installation listed in the verified delivery origins.' }
     $binding=Get-OcmiBinding $HomePath -Origin $origin.release
     $lang=$settings.language
     $pin=$origin[$lang]
@@ -211,13 +267,8 @@ function New-UpdatePlan {
     })
     if ($HomePath.EndsWith('\.ocmi\system','OrdinalIgnoreCase')) {
         $dir=[IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName($HomePath))
-        $local=Read-OcmiRecord "$dir\.ocmi\project.json" project 'projectId language mode release plan exceptions'
-        Assert-OcmiIdentity $local.release $settings.release
-        Assert-OcmiId $local.projectId
-        Assert-OcmiExceptions $local.exceptions
-        if ($local.mode -cne 'autonomous' -or $local.language -cne $lang -or $local.plan -cne '.ocmi/memory/PLAN.md' -or $projects.Count) {
-            throw 'Invalid autonomous binding.'
-        }
+        if ($projects.Count) { throw 'Invalid autonomous binding.' }
+        $local=Read-AutonomousUpdateProject $dir $settings
         $projects+=Get-ProjectChange $dir $local
     }
     $store=$null
@@ -265,10 +316,10 @@ function New-UpdatePlan {
         Add-UpdateRow "$HomePath\base\$name" ([IO.File]::ReadAllBytes("$stage\base\$name"))
     }
     Add-UpdateRow "$HomePath\README.md" ([IO.File]::ReadAllBytes("$stage\README.md"))
-    Add-UpdateRow "$HomePath\AGENTS.md" $utf.GetBytes([IO.File]::ReadAllText("$stage\AGENTS.md",$utf).TrimEnd()+$tail)
+    Add-UpdateRow "$HomePath\AGENTS.md" $utf.GetBytes([IO.File]::ReadAllText("$stage\AGENTS.md",$utf).TrimEnd()+$tail) (Get-UpdateHash $entryBytes)
     foreach ($p in $projects) {
         $text=[IO.File]::ReadAllText("$stage\base\templates\project.md",$utf).Replace('{{queue}}',$p.pointer)
-        Add-UpdateRow "$($p.root)\AGENTS.md" $utf.GetBytes($text.TrimEnd()+$p.tail)
+        Add-UpdateRow "$($p.root)\AGENTS.md" $utf.GetBytes($text.TrimEnd()+$p.tail) $p.entryHash
         Add-UpdateRecord "$($p.root)\.ocmi\project.json" $p.record
     }
     $settings.release=$target
@@ -294,7 +345,8 @@ function New-UpdatePlan {
     $out=[IO.File]::Open($journal,'CreateNew','Write','None')
     try { $out.Write($bytes); $out.Flush($true) } finally { $out.Dispose() }
     [ordered]@{status='preview';planHash=Get-UpdateHash $bytes;from=$origin.release;to=$target
-        language=$lang;projects=$projects.Count;store=$store;changes=@($rows | Where-Object {$_.before -cne $_.after}).Count}
+        language=$lang;projects=$projects.Count;store=$store;changes=@($rows | Where-Object {$_.before -cne $_.after}).Count
+        versionWarnings=@(foreach ($p in $projects) { Get-LocalVersionWarning $p $target.version $lang })}
 }
 
 function Test-StorePosition($Store) {
@@ -405,10 +457,26 @@ function Invoke-UpdatePlan {
         if ([IO.File]::ReadAllText($marker) -cne $PlanHash) { throw 'Operation marker changed.' }
         [IO.File]::Delete($marker)
     }
-    foreach ($p in $binding.Machine.projects) { $null=Get-OcmiBinding $HomePath $p.path -Origin $expectedRelease }
+    $versionWarnings=@(
+        foreach ($p in $binding.Machine.projects) {
+            $verified=Get-OcmiBinding $HomePath $p.path -Origin $expectedRelease
+            if (!$undo) {
+                $entry=Get-ProjectEntry $p.path $verified.Project $verified.Settings.language
+                Get-LocalVersionWarning $entry $verified.Project.release.version $verified.Settings.language
+            }
+        }
+        if ($HomePath.EndsWith('\.ocmi\system','OrdinalIgnoreCase')) {
+            $dir=[IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName($HomePath))
+            $local=Read-AutonomousUpdateProject $dir $binding.Settings
+            if (!$undo) {
+                $entry=Get-ProjectEntry $dir $local $local.language
+                Get-LocalVersionWarning $entry $local.release.version $local.language
+            }
+        }
+    )
     if (!$undo -and $store) { $null=Get-OcmiSnapshot $store.path $binding $binding.Machine.store.storeId }
     [ordered]@{status=if ($undo) {'reversed'} else {'verified'};homeId=$binding.Settings.homeId
-        release=$binding.Settings.release;changes=$script:changed;planHash=$PlanHash}
+        release=$binding.Settings.release;changes=$script:changed;planHash=$PlanHash;versionWarnings=$versionWarnings}
 }
 $HomePath=Assert-OcmiPath $HomePath
 $RecoveryPath=Assert-OcmiPath $RecoveryPath

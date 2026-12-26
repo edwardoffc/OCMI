@@ -1,6 +1,6 @@
 # OCMI setup and migration
 
-This guide covers plain-file OCMI on Windows. Use the current user request, verified release and exact selected destinations. The stable entry is `docs/BOOTSTRAP.md` in the product repository. Verify the 0.2.1 delivery, then choose [a new home](#fresh-home-for-021) or [an update from 0.2.0](#update-from-020).
+This guide covers plain-file OCMI on Windows. Use the current user request, verified release and exact selected destinations. The stable entry is `docs/BOOTSTRAP.md` in the product repository. Verify the 0.2.2 delivery, then choose [a new home](#fresh-home-for-022) or [an update from 0.2.0 or 0.2.1](#update-from-020-or-021).
 
 ## Guide the first setup
 
@@ -9,18 +9,18 @@ The agent checks the release and compatibility, selects commands and verifies th
 1. Respect the language and choices already given. Suggest one OCMI folder at a suitable location and a sibling recovery folder. Explain the effect and confirm the write locations together. Create nothing on cancellation. If the user delegated the choice, use the authorized location. Ask only about material gaps.
 2. For basic setup leave personal storage and project overview off. On explicit request enable personal storage and [compatible add-ons](ADDONS.md). Verify service access separately. Project overview needs its own permission.
    **For all compatible add-ons, check all three catalogs before and after setup.** Use the separate releases for `application-architecture-data` 1.0.2, `office` 1.0.1 and `product-design-figma` 1.2.0. Verify each ID with the home library. A verified home can have an empty library. If an ID is missing, report partial setup and explain what is needed.
-3. **For an existing home**, check its recorded release and current bindings. For 0.2.0 use the [0.2.1 updater](#update-from-020) to check compatibility. For an installed 0.2.1 go straight to [full verification](#verify-and-hand-off). Compare with the request and resolve only approved differences. Never replay Install, Apply or Resume to check a completed setup. After registering projects or adding packages the initial plan no longer describes the home. For unfinished work first reconcile the journal with the saved decision.
+3. **For an existing home**, check its recorded release and current bindings. For 0.2.0 or 0.2.1 use the [0.2.2 updater](#update-from-020-or-021) to check compatibility. For an installed 0.2.2 go straight to [full verification](#verify-and-hand-off). Compare with the request and resolve only approved differences. Never replay Install, Apply or Resume to check a completed setup. After registering projects or adding packages the initial plan no longer describes the home. For unfinished work first reconcile the journal with the saved decision.
 4. Default to [managed setup](#managed-operation-and-recovery) for new homes. Save recovery details in an approved location. End with the folder to open next, where files stay and who can access them. Explain how to change a setting and request reversal. Keep technical evidence in the report.
 
 ## Verify the numbered delivery
 
-For new installations, updates and offline recovery, use the verified [OCMI 0.2.1 kit](https://github.com/edwardoffc/OCMI/releases/tag/v0.2.1) and [its setup guide](https://github.com/edwardoffc/OCMI/blob/v0.2.1/docs/BOOTSTRAP.md).
+For new installations, updates and offline recovery, use the verified [OCMI 0.2.2 kit](https://github.com/edwardoffc/OCMI/releases/tag/v0.2.2) and [its setup guide](https://github.com/edwardoffc/OCMI/blob/v0.2.2/docs/BOOTSTRAP.md).
 
-Only if you specifically need 0.2.0, use [release tag 0.2.0](https://github.com/edwardoffc/OCMI/releases/tag/0.2.0), [ocmi-windows-0.2.0.zip](https://github.com/edwardoffc/OCMI/releases/download/0.2.0/ocmi-windows-0.2.0.zip) and the [0.2.0 guide](https://github.com/edwardoffc/OCMI/blob/0.2.0/docs/BOOTSTRAP.md). This archive supersedes the original and the earlier correction. Updating to 0.2.1 requires no 0.2.0 download.
+Only if you specifically need 0.2.0, use [release tag 0.2.0](https://github.com/edwardoffc/OCMI/releases/tag/0.2.0), [ocmi-windows-0.2.0.zip](https://github.com/edwardoffc/OCMI/releases/download/0.2.0/ocmi-windows-0.2.0.zip) and the [0.2.0 guide](https://github.com/edwardoffc/OCMI/blob/0.2.0/docs/BOOTSTRAP.md). This archive supersedes the original and the earlier correction. Updating to 0.2.2 requires no 0.2.0 download.
 
-Use the official [OCMI repository](https://github.com/edwardoffc/OCMI) and [published releases](https://github.com/edwardoffc/OCMI/releases). For these procedures select the published **plain-file** release 0.2.1 by version, even if another release has a newer publication date. Exclude drafts, prereleases and add-on catalogs. If the request specifies a different version, use its own guide. If it cannot be verified, stop before destination writes. An explicitly requested source preview remains a preview.
+Use the official [OCMI repository](https://github.com/edwardoffc/OCMI) and [published releases](https://github.com/edwardoffc/OCMI/releases). For these procedures select the published **plain-file** release 0.2.2 by version, even if another release has a newer publication date. Exclude drafts, prereleases and add-on catalogs. If the request specifies a different version, use its own guide. If it cannot be verified, stop before destination writes. An explicitly requested source preview remains a preview.
 
-Read the selected release's bootstrap and external `release.json` and `SHA256SUMS` assets. `release.json` contains `product` (exactly `OCMI`), `version`, `tag`, `sourceCommit` (the release commit in the OCMI repository), `archive` (ZIP filename), and `sha256` (that ZIP's SHA-256). Metadata stays outside the ZIP whose hash it describes. Pin the `v0.2.1` tag and asset URLs. Verify tag resolution to sourceCommit, product/version/archive consistency, and actual downloaded ZIP SHA-256 against both metadata and SHA256SUMS before copying. Missing or conflicting evidence stops installation. A checksum confirms byte identity. Verify the source independently.
+Read the selected release's bootstrap and external `release.json` and `SHA256SUMS` assets. `release.json` contains `product` (exactly `OCMI`), `version`, `tag`, `sourceCommit` (the release commit in the OCMI repository), `archive` (ZIP filename), and `sha256` (that ZIP's SHA-256). Metadata stays outside the ZIP whose hash it describes. Pin the `v0.2.2` tag and asset URLs. Verify tag resolution to sourceCommit, product/version/archive consistency, and actual downloaded ZIP SHA-256 against both metadata and SHA256SUMS before copying. Missing or conflicting evidence stops installation. A checksum confirms byte identity. Verify the source independently.
 
 Create a uniquely named temporary directory for this operation under the current Windows user's temp directory. Before use, check the resolved absolute local paths for redirects and confirm that staging does not overlap any selected installation, backup or evidence directory. Keep the downloaded ZIP, `release.json` and `SHA256SUMS` at the staging root. After verification, extract safe relative paths under its `source/` directory. Expect the packaged verifier `tools/Test-OcmiInstallation.ps1`. Reject traversal, unexpected executables and links escaping staging.
 
@@ -30,11 +30,15 @@ Retain needed originals, recovery backups and journals, verification reports and
 
 After the checks, preserve the needed evidence and confirm no pending step uses the staging directory. Before recursive cleanup, resolve the exact owned staging path again and verify that it is still within the intended temp parent, outside the selected roots, and free of path redirections. Remove only that directory. Preserve it and record a cleanup HOLD if ownership, path safety or ongoing use is uncertain.
 
-Require `version` equal to `0.2.1`, `tag` equal to `v0.2.1` and `archive` equal to `ocmi-0.2.1.zip`. Catalogs use [separate tags](ADDONS.md).
+Require `version` equal to `0.2.2`, `tag` equal to `v0.2.2` and `archive` equal to `ocmi-0.2.2.zip`. Catalogs use [separate tags](ADDONS.md).
 
-## Update from 0.2.0
+## Update from 0.2.0 or 0.2.1
 
-Use only the verified 0.2.1 installer. It checks any supported 0.2.0 installation, original or corrected, directly against its compatibility records. It needs the installed files and their original records. Keep them unchanged. You need no earlier download or intermediate installation. Stop on unknown or mixed identities, changed managed files or an unfinished operation.
+Check the project binding with `Resolve-OcmiBase.ps1`. Supply `-ProjectPath` and `-HomePath` for a connected project, or just `-ProjectPath` for an autonomous one. Confirm matching `release.version` in the project and home records. On missing or conflicting records or a failed check, report the version as unconfirmed.
+
+Check `versionWarnings` in the preview and after updating. Report project, file, line, stated and expected versions. Suggest removing the stale claim in the local part of `AGENTS.md`. Leave edits to the owner or obtain separate approval.
+
+Use only the verified 0.2.2 installer. It checks 0.2.1 and all supported 0.2.0 installations directly against its compatibility records. It needs the installed files and their original records. Keep them unchanged. You need no earlier download or intermediate installation. Stop on unknown or mixed identities, changed managed files or an unfinished operation.
 
 Close other writers and pause synchronization. Work locally without cloud services. In PowerShell 7 set `$Delivery` to the verified staging folder and `$root` to the existing home. For connected projects use their registered home. For an autonomous project select its `.ocmi\system` as the home. Choose one unused private recovery path in `$recovery` on the same disk, beside the home or autonomous project, outside the home, projects, store and delivery.
 
@@ -42,13 +46,14 @@ Close other writers and pause synchronization. Work locally without cloud servic
 $updater = Join-Path $Delivery 'source/tools/Invoke-OcmiUpdate.ps1'
 $update = @{ Delivery = $Delivery; HomePath = $root; RecoveryPath = $recovery }
 $view = & $updater @update -Mode Preview | ConvertFrom-Json
+$view.versionWarnings
 if ($view.status -cne 'preview' -or !$view.planHash) { throw 'Check update preview' }
 $view
 ```
 
 Review the source, target, affected projects, local rules, add-on choices, ToolData, store and recovery path. Format 2 stays in place. For format 1 review the separate conversion in the preview. It can copy private and hidden files. Keep the original and require a verified copy before switching. Check identities, revisions, permissions, files and links. Confirm format 2 support on each device before sharing.
 
-After approval, protect the exact arguments, approved plan hash and release evidence separately from the recovery files. Keep the verified 0.2.1 kit available offline. Apply once.
+After approval, protect the exact arguments, approved plan hash and release evidence separately from the recovery files. Keep the verified 0.2.2 kit available offline. Apply once.
 
 ```powershell
 $approved = $view.planHash
@@ -57,14 +62,14 @@ $approved = $view.planHash
 
 ### Offline update recovery
 
-Keep the single recovery set intact. On the same device, recheck the saved 0.2.1 kit and restore the variables above from the approved record. Use the same paths and set `$approved` to the independently saved hash. Choose only the required action.
+Keep the single recovery set intact. On the same device, recheck the saved 0.2.2 kit and restore the variables above from the approved record. Use the same paths and set `$approved` to the independently saved hash. Choose only the required action.
 
 - To finish an interrupted update, run `& $updater @update -Mode Resume -PlanHash $approved`.
 - To return to the prior installation after interruption or completion, run `& $updater @update -Mode Rollback -PlanHash $approved`.
 
 Require `verified` after Apply or Resume, then run [full verification](#verify-and-hand-off). Require `reversed` after rollback and check the restored identities, files and project continuation against the original record. Later changes can block recovery. Stop and preserve them for review. Never overwrite them, infer approval from the journal or use the fresh installation commands to repair an update.
 
-## Fresh home for 0.2.1
+## Fresh home for 0.2.2
 
 Use only the verified numbered delivery above. Confirm PowerShell 7 and the user's absolute local destinations before writing. Use a new or empty folder for the home. Preserve any old home and its entry. Use the extracted tools from the verified ZIP. Set `$delivery` to the staging folder containing the ZIP and metadata, `$root` to the selected home and `$language` to `en` or `ru`.
 
@@ -81,7 +86,7 @@ Only for a deliberately unjournaled setup use `& $installer -Mode Install @setti
 
 ### Managed operation and recovery
 
-Close other writers. Use the verified installer and `$settings` above. Choose a separate, private local recovery directory in `$recovery` or use an approved `BackupRoot` in the settings and omit `-RecoveryPath`. Keep this location fixed for the home. For a language change on a verified 0.2.1 home with the same release, no personal store and no connected projects, set `FromLanguage` to the current language and `Language` to the new one. The coordinator's working state stays in place.
+Close other writers. Use the verified installer and `$settings` above. Choose a separate, private local recovery directory in `$recovery` or use an approved `BackupRoot` in the settings and omit `-RecoveryPath`. Keep this location fixed for the home. For a language change on a verified 0.2.2 home with the same release, no personal store and no connected projects, set `FromLanguage` to the current language and `Language` to the new one. The coordinator's working state stays in place.
 
 ```powershell
 $op = $settings.Clone()
@@ -137,7 +142,7 @@ Verify the home again. If registration stopped, check the project and its bindin
 
 ## Separate copy of a format 1 personal folder
 
-Use this procedure only for a separately requested copy into an unbound home. For a bound store use [the update procedure](#update-from-020). Keep the original home intact. Confirm that both devices support format 2 before sharing a converted folder.
+Use this procedure only for a separately requested copy into an unbound home. For a bound store use [the update procedure](#update-from-020-or-021). Keep the original home intact. Confirm that both devices support format 2 before sharing a converted folder.
 
 Close files and pause external syncing. Set `$root` to a separate home verified with this build with no personal folder binding. Set `$source` to the original `OCMI Sync` folder. The default destination `00_OCMI Sync` next to `base` must be absent. Keep any existing folder. To choose a separate path set `Destination` before preview.
 

@@ -276,7 +276,7 @@ $package = Open-OcmiDelivery $Delivery $PSCommandPath
 try {
     $entries = $package.entries
     $release = $package.release
-    if ($release.version -cne '0.2.1' -or $release.tag -cne 'v0.2.1') { throw 'This entry requires OCMI 0.2.1.' }
+    if ($release.version -cne '0.2.2' -or $release.tag -cne 'v0.2.2') { throw 'This entry requires OCMI 0.2.2.' }
     $identity = [ordered]@{
         version = $release.version; tag = $release.tag
         sourceCommit = $release.sourceCommit.ToLowerInvariant(); sha256 = $release.sha256.ToLowerInvariant()

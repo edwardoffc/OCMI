@@ -10,4 +10,6 @@ For an assignment read STATE and the single linked PLAN section with relevant de
 
 Keep one queue. Give each bundle a verifiable outcome, stable ID and dependencies. Check affected behavior, then read back changed records and their links. Check operation status separately. For desktop or shared input, explain the step, get separate explicit approval and return control when done. Do not open personal files or share data across projects without authorization.
 
-Before planning read [numbering and bundle rules](guide.md#planning-and-task-bundles). For interruptions see [recovery](guide.md#continuing-an-active-assignment).
+Before planning read [numbering and bundle rules](guide.md#planning-and-task-bundles). For acceptance use [check scope and stopping conditions](guide.md#executing-and-verifying-work). For interruptions see [recovery](guide.md#continuing-an-active-assignment).
+
+For a request to save or review ideas, see [project ideas](guide.md#project-ideas).

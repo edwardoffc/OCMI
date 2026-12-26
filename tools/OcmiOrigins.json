@@ -58,5 +58,25 @@
       "prefix": 2070,
       "agents": "5bfffd1d17bc7189c74e1182aaf335f45d16e4ecdd07de6fb6425f602d92da13"
     }
+  },
+  {
+    "release": {
+      "version": "0.2.1",
+      "tag": "v0.2.1",
+      "sourceCommit": "7a9efd0fc32793d677125533132d9af888e874b7",
+      "sha256": "c14d4b427f6fb6f32351ff5ef2ba12593b6ab3a851017ccafd493324d1f07fdb"
+    },
+    "en": {
+      "baseHash": "6d65f1f11c465c3277efe9ff75148a4d7ef46dfa2e677c7fa94bb24a6680977c",
+      "readme": "f67f532f22aee4eb87cec1e28ccba64a9680df9d48a30b4ecb99837aebe836b8",
+      "prefix": 1137,
+      "agents": "1acfe6613f59a2f3f09177e8dfa980de1dc60f7d7dda67ec96258988d872933e"
+    },
+    "ru": {
+      "baseHash": "3a57e482406b28b4db3ab1acd55869ef5289f9d6c87ad49113ca620e5e7a2ea9",
+      "readme": "2c15df38bf33e2ab07d87da66bd374d8c9202bc289b96d1da3635ff6ea5123f9",
+      "prefix": 2070,
+      "agents": "5bfffd1d17bc7189c74e1182aaf335f45d16e4ecdd07de6fb6425f602d92da13"
+    }
   }
 ]
