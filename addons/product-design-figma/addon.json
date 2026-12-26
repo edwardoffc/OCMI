@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "product-design-figma",
+  "name": "Product Design and Figma",
+  "summary": "Plan or revise a product, strategy, business model or MVP. Research needs, map journeys, design flows, wireframes, UI, error messages and prototypes, review and hand off locally or in Figma.",
+  "version": "1.2.0",
+  "scope": "project",
+  "compatibility": { "minimum": "0.2.0", "maximumExclusive": "0.3.0" },
+  "dependencies": [{ "id": "figma", "kind": "plugin" }],
+  "files": [
+    {
+      "target": "SKILL.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/SKILL.md",
+        "ru": "addons/product-design-figma/files/ru/SKILL.md"
+      }
+    },
+    {
+      "target": "references/label-edit.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/label-edit.md",
+        "ru": "addons/product-design-figma/files/ru/references/label-edit.md"
+      }
+    },
+    {
+      "target": "references/reconciliation.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/reconciliation.md",
+        "ru": "addons/product-design-figma/files/ru/references/reconciliation.md"
+      }
+    },
+    {
+      "target": "references/canvas-layout.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/canvas-layout.md",
+        "ru": "addons/product-design-figma/files/ru/references/canvas-layout.md"
+      }
+    },
+    {
+      "target": "references/file-structure.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/file-structure.md",
+        "ru": "addons/product-design-figma/files/ru/references/file-structure.md"
+      }
+    },
+    {
+      "target": "references/working-views.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/working-views.md",
+        "ru": "addons/product-design-figma/files/ru/references/working-views.md"
+      }
+    },
+    {
+      "target": "references/linked-checks.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/linked-checks.md",
+        "ru": "addons/product-design-figma/files/ru/references/linked-checks.md"
+      }
+    },
+    {
+      "target": "references/file-cover.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/file-cover.md",
+        "ru": "addons/product-design-figma/files/ru/references/file-cover.md"
+      }
+    },
+    {
+      "target": "references/examples.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples.md",
+        "ru": "addons/product-design-figma/files/ru/references/examples.md"
+      }
+    },
+    {
+      "target": "references/examples/start.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/start.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/start.svg"
+      }
+    },
+    {
+      "target": "references/examples/map.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/map.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/map.svg"
+      }
+    },
+    {
+      "target": "references/examples/map-side.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/map-side.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/map-side.svg"
+      }
+    },
+    {
+      "target": "references/examples/sections.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/sections.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/sections.svg"
+      }
+    },
+    {
+      "target": "references/examples/roles.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/roles.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/roles.svg"
+      }
+    },
+    {
+      "target": "references/examples/failures.svg",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/examples/failures.svg",
+        "ru": "addons/product-design-figma/files/ru/references/examples/failures.svg"
+      }
+    },
+    {
+      "target": "references/technical-scenarios.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/technical-scenarios.md",
+        "ru": "addons/product-design-figma/files/ru/references/technical-scenarios.md"
+      }
+    },
+    {
+      "target": "references/interface-copy.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/interface-copy.md",
+        "ru": "addons/product-design-figma/files/ru/references/interface-copy.md"
+      }
+    },
+    {
+      "target": "references/usability-testing.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/usability-testing.md",
+        "ru": "addons/product-design-figma/files/ru/references/usability-testing.md"
+      }
+    },
+    {
+      "target": "references/methods/product-discovery.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/methods/product-discovery.md",
+        "ru": "addons/product-design-figma/files/ru/references/methods/product-discovery.md"
+      }
+    },
+    {
+      "target": "references/methods/customer-journey-map.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/methods/customer-journey-map.md",
+        "ru": "addons/product-design-figma/files/ru/references/methods/customer-journey-map.md"
+      }
+    },
+    {
+      "target": "references/methods/product-design-and-ux.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/methods/product-design-and-ux.md",
+        "ru": "addons/product-design-figma/files/ru/references/methods/product-design-and-ux.md"
+      }
+    },
+    {
+      "target": "references/methods/test-scenarios.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/methods/test-scenarios.md",
+        "ru": "addons/product-design-figma/files/ru/references/methods/test-scenarios.md"
+      }
+    },
+    {
+      "target": "references/methods/interface-design.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/methods/interface-design.md",
+        "ru": "addons/product-design-figma/files/ru/references/methods/interface-design.md"
+      }
+    },
+    {
+      "target": "references/methods/web-accessibility.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/methods/web-accessibility.md",
+        "ru": "addons/product-design-figma/files/ru/references/methods/web-accessibility.md"
+      }
+    },
+    {
+      "target": "references/methods/apple-design.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/methods/apple-design.md",
+        "ru": "addons/product-design-figma/files/ru/references/methods/apple-design.md"
+      }
+    },
+    {
+      "target": "references/methods/review-animations.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/methods/review-animations.md",
+        "ru": "addons/product-design-figma/files/ru/references/methods/review-animations.md"
+      }
+    },
+    {
+      "target": "references/review.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/review.md",
+        "ru": "addons/product-design-figma/files/ru/references/review.md"
+      }
+    },
+    {
+      "target": "references/product-map.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/product-map.md",
+        "ru": "addons/product-design-figma/files/ru/references/product-map.md"
+      }
+    },
+    {
+      "target": "references/figma-operations.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/en/references/figma-operations.md",
+        "ru": "addons/product-design-figma/files/ru/references/figma-operations.md"
+      }
+    },
+    {
+      "target": "references/SOURCES.md",
+      "sources": {
+        "en": "addons/product-design-figma/files/shared/references/SOURCES.md",
+        "ru": "addons/product-design-figma/files/shared/references/SOURCES.md"
+      }
+    }
+  ],
+  "checks": []
+}
