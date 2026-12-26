@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="ru" width="1320" height="850" viewBox="0 0 1320 850" font-family="Inter, Arial, sans-serif" fill="#F0F2ED">
+  <title>Восстановление переноса брони</title>
+  <desc>Схема различает точно не отправленный запрос, неизвестный результат, окончательный отказ и успешный перенос.</desc>
+  <style>a:hover text {text-decoration:underline} g:target > rect:first-child, g:target > polygon:first-child {stroke:#C6DEC2;stroke-width:3}</style>
+  <rect width="1320" height="850" fill="#101111"/>
+  <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#88AC94"/></marker></defs>
+  <g id="retry-flow" data-role="heading" transform="translate(32 30)">
+    <text x="0" y="27" font-size="32" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Восстановление переноса брони</text>
+    <text x="1256" y="27" font-size="16" fill="#B7BFB9" text-anchor="end">S-17 · Предлагаемое поведение</text>
+  </g>
+  <path data-from="choice" data-to="send-state" d="M660 169V190" fill="none" stroke="#88AC94" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+  <path data-from="send-state" data-to="send-once" d="M500 245H360" fill="none" stroke="#88AC94" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+  <path data-from="send-state" data-to="result" d="M660 300V357" fill="none" stroke="#88AC94" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+  <path data-from="send-once" data-to="result" d="M196 300V337H658" fill="none" stroke="#88AC94" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+  <path data-from="result" data-to="success" d="M500 412H332" fill="none" stroke="#88AC94" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+  <path data-from="result" data-to="rejected" d="M820 412H982" fill="none" stroke="#88AC94" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+  <path data-from="result" data-to="lookup" d="M660 467V542" fill="none" stroke="#88AC94" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+  <path data-from="lookup" data-to="pending" d="M660 642V710" fill="none" stroke="#88AC94" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+  <path data-from="lookup" data-to="result" d="M840 591H894V445H724" fill="none" stroke="#88AC94" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+  <path data-from="pending" data-to="lookup" d="M480 759H406V592H480" fill="none" stroke="#88AC94" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+  <g id="choice" data-role="start" transform="translate(446 86)">
+    <rect x="0" y="0" width="428" height="83" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="214" y="32" font-size="20" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="middle">Сохранить бронь и выбранное время</text>
+    <text x="214" y="61" font-size="17" fill="#B7BFB9" text-anchor="middle">После подтверждения проверьте отправку.</text>
+  </g>
+  <g id="send-state" data-role="decision" transform="translate(500 190)">
+    <polygon points="0,55 160,0 320,55 160,110" fill="#1D2C25" stroke="#48634E" stroke-width="2"/>
+    <text x="160" y="62" font-size="20" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="middle">Запрос отправлен?</text>
+  </g>
+  <a xlink:href="#send-once"><text x="366" y="226" font-size="16" fill="#C6DEC2" text-anchor="start">Точно не отправлен</text></a>
+  <a xlink:href="#result"><text x="679" y="319" font-size="16" fill="#C6DEC2" text-anchor="start">Отправлен или неясно</text></a>
+  <g id="send-once" data-role="action" transform="translate(32 206)">
+    <rect x="0" y="0" width="328" height="94" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="20" y="34" font-size="21" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Отправить один раз</text>
+    <text x="20" y="64" font-size="17" fill="#B7BFB9" text-anchor="start">Отправьте сохранённый выбор.</text>
+  </g>
+  <g id="result" data-role="decision" transform="translate(500 357)">
+    <polygon points="0,55 160,0 320,55 160,110" fill="#1D2C25" stroke="#48634E" stroke-width="2"/>
+    <text x="160" y="62" font-size="21" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="middle">Каков результат?</text>
+  </g>
+  <a xlink:href="#success"><text x="381" y="399" font-size="16" fill="#C6DEC2" text-anchor="start">Подтверждён</text></a>
+  <a xlink:href="#rejected"><text x="834" y="378" font-size="16" fill="#C6DEC2" text-anchor="start">Окончательный</text><text x="834" y="398" font-size="16" fill="#C6DEC2" text-anchor="start">отказ</text></a>
+  <a xlink:href="#lookup"><text x="674" y="509" font-size="16" fill="#C6DEC2" text-anchor="start">Неизвестен</text></a>
+  <g id="success" data-role="outcome" transform="translate(32 374)">
+    <rect x="0" y="0" width="300" height="132" rx="16" fill="#1D2C25" stroke="#48634E"/>
+    <text x="20" y="33" font-size="20" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Одна бронь</text>
+    <text x="20" y="63" font-size="17" fill="#B7BFB9" text-anchor="start">Покажите новое время.</text>
+    <text x="20" y="89" font-size="17" fill="#B7BFB9" text-anchor="start">Освободите прежний слот.</text>
+  </g>
+  <g id="rejected" data-role="outcome" transform="translate(982 374)">
+    <rect x="0" y="0" width="306" height="132" rx="16" fill="#24211B" stroke="#715A38"/>
+    <text x="20" y="33" font-size="21" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Объяснить отказ</text>
+    <text x="20" y="63" font-size="17" fill="#B7BFB9" text-anchor="start">Сохраните исходную бронь.</text>
+    <text x="20" y="89" font-size="17" fill="#B7BFB9" text-anchor="start">Измените выбор по контракту.</text>
+    <text x="20" y="113" font-size="17" fill="#B7BFB9" text-anchor="start">Запросите подтверждение снова.</text>
+  </g>
+  <g id="lookup" data-role="action" transform="translate(480 542)">
+    <rect x="0" y="0" width="360" height="100" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="37" font-size="21" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Проверить тот же ID запроса</text>
+    <text x="22" y="70" font-size="17" fill="#B7BFB9" text-anchor="start">Только проверка статуса, без отправки.</text>
+  </g>
+  <a xlink:href="#pending"><text x="675" y="688" font-size="16" fill="#C6DEC2" text-anchor="start">Всё ещё в ожидании</text></a>
+  <a xlink:href="#result"><text x="909" y="583" font-size="16" fill="#C6DEC2" text-anchor="start">Окончательный результат</text></a>
+  <a xlink:href="#lookup"><text x="222" y="741" font-size="16" fill="#C6DEC2" text-anchor="start">Проверить статус снова</text></a>
+  <g id="pending" data-role="waiting" transform="translate(480 710)">
+    <rect x="0" y="0" width="360" height="100" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="20" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Показать ожидание переноса</text>
+    <text x="22" y="69" font-size="17" fill="#B7BFB9" text-anchor="start">Сохраните бронь и выбор игрока.</text>
+  </g>
+  <a xlink:href="workspace.svg#flow-index"><text x="32" y="816" font-size="16" fill="#C6DEC2" text-anchor="start">← Сценарии</text></a>
+</svg>

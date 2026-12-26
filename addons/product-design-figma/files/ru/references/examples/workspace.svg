@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="ru" width="1320" height="802" viewBox="0 0 1320 802" font-family="Inter, Arial, sans-serif" fill="#F0F2ED">
+  <title>Рабочий файл бронирования кортов</title>
+  <desc>Общая навигация ведёт к карте, локальному указателю сценариев и библиотеке. Карта связана с редактируемой областью. В библиотеке выделены основы, компоненты и паттерны.</desc>
+  <style>a:hover text {text-decoration:underline} g:target > rect:first-child, g:target > polygon:first-child {stroke:#C6DEC2;stroke-width:3}</style>
+  <rect width="1320" height="802" fill="#101111"/>
+  <text x="32" y="55" font-size="32" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Рабочий файл бронирования кортов</text>
+  <g id="workspace" data-role="global-navigation" transform="translate(32 92)">
+    <rect x="0" y="0" width="268" height="678" rx="16" fill="#1D2C25" stroke="#48634E"/>
+    <text x="22" y="38" font-size="16" fill="#C6DEC2" text-anchor="start">Общая навигация</text>
+    <text x="22" y="72" font-size="26" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Начало работы</text>
+    <path d="M22 94H246V94" fill="none" stroke="#303831"/>
+    <text x="22" y="130" font-size="17" fill="#B7BFB9" text-anchor="start">Разобраться в продукте</text>
+    <a xlink:href="#map-overview"><text x="22" y="158" font-size="16" fill="#C6DEC2" text-anchor="start">Карта продукта →</text></a>
+    <text x="22" y="211" font-size="17" fill="#B7BFB9" text-anchor="start">Разобрать сценарий</text>
+    <a xlink:href="#flow-index"><text x="22" y="239" font-size="16" fill="#C6DEC2" text-anchor="start">Сценарии →</text></a>
+    <text x="22" y="292" font-size="17" fill="#B7BFB9" text-anchor="start">Найти готовые элементы</text>
+    <a xlink:href="#library"><text x="22" y="320" font-size="16" fill="#C6DEC2" text-anchor="start">Дизайн-система →</text></a>
+  </g>
+  <g id="map-overview" data-role="map-overview" transform="translate(324 92)">
+    <rect x="0" y="0" width="414" height="230" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="40" font-size="25" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Карта продукта</text>
+    <path d="M22 56H392V56" fill="none" stroke="#303831"/>
+    <path d="M23 105V192H40 M23 125H40 M23 158H40" fill="none" stroke="#88AC94" stroke-width="2"/>
+    <text x="22" y="95" font-size="19" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Бронирование кортов</text>
+    <text x="52" y="131" font-size="17" fill="#B7BFB9" text-anchor="start">Участники</text>
+    <a xlink:href="#map-detail"><text x="52" y="164" font-size="16" fill="#C6DEC2" text-anchor="start">Правила переноса →</text></a>
+    <text x="52" y="198" font-size="17" fill="#B7BFB9" text-anchor="start">Путь игрока</text>
+    <a xlink:href="#workspace"><text x="240" y="198" font-size="16" fill="#C6DEC2" text-anchor="start">← Начало работы</text></a>
+  </g>
+  <g id="map-detail" data-role="editable-detail" transform="translate(762 92)">
+    <rect x="0" y="0" width="526" height="230" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="37" font-size="16" fill="#C6DEC2" text-anchor="start">Карта продукта / редактируемая область</text>
+    <text x="22" y="74" font-size="25" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Правила переноса</text>
+    <path d="M22 92H504V92" fill="none" stroke="#303831"/>
+    <text x="22" y="124" font-size="17" fill="#B7BFB9" text-anchor="start">Сохраняйте исходную бронь, пока игрок</text>
+    <text x="22" y="148" font-size="17" fill="#B7BFB9" text-anchor="start">выбирает время и сервис обрабатывает перенос.</text>
+    <a xlink:href="#map-overview"><text x="22" y="200" font-size="16" fill="#C6DEC2" text-anchor="start">← Карта продукта</text></a>
+    <a xlink:href="retry.svg#retry-flow"><text x="280" y="200" font-size="16" fill="#C6DEC2" text-anchor="start">Сценарий восстановления →</text></a>
+  </g>
+  <g id="flow-index" data-role="local-navigation" transform="translate(324 346)">
+    <rect x="0" y="0" width="964" height="170" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="16" fill="#C6DEC2" text-anchor="start">Локальный указатель / сценарии</text>
+    <text x="22" y="71" font-size="25" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Сценарии</text>
+    <a xlink:href="roles.svg#SCR-08"><text x="22" y="117" font-size="16" fill="#C6DEC2" text-anchor="start">Выбор времени →</text></a>
+    <a xlink:href="roles.svg#S-17"><text x="312" y="117" font-size="16" fill="#C6DEC2" text-anchor="start">Перенос брони →</text></a>
+    <a xlink:href="retry.svg#retry-flow"><text x="602" y="117" font-size="16" fill="#C6DEC2" text-anchor="start">Восстановление переноса →</text></a>
+    <a xlink:href="#workspace"><text x="22" y="150" font-size="16" fill="#C6DEC2" text-anchor="start">← Начало работы</text></a>
+  </g>
+  <g id="library" data-role="library" transform="translate(324 540)">
+    <rect x="0" y="0" width="964" height="230" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="38" font-size="25" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Дизайн-система</text>
+    <a xlink:href="#workspace"><text x="747" y="38" font-size="16" fill="#C6DEC2" text-anchor="start">← Начало работы</text></a>
+    <g id="foundations" data-role="library-zone" transform="translate(22 58)">
+      <rect x="0" y="0" width="261" height="149" rx="12" fill="#151B17" stroke="#48634E"/>
+      <text x="16" y="32" font-size="21" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Основы</text>
+      <rect x="16" y="52" width="25" height="25" rx="5" fill="#C6DEC2" stroke="#C6DEC2"/>
+      <text x="52" y="71" font-size="17" fill="#F0F2ED" text-anchor="start">status.confirmed</text>
+      <text x="16" y="111" font-size="15" fill="#B7BFB9" text-anchor="start">Токен цвета подтверждения</text>
+    </g>
+    <g id="components" data-role="library-zone" transform="translate(300 58)">
+      <rect x="0" y="0" width="332" height="149" rx="12" fill="#151B17" stroke="#48634E"/>
+      <text x="16" y="32" font-size="21" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Компоненты</text>
+      <text x="16" y="69" font-size="17" fill="#F0F2ED" text-anchor="start">Слот времени</text>
+      <rect x="16" y="92" width="90" height="33" rx="8" fill="#1B1D1C" stroke="#303831"/>
+      <text x="61" y="113" font-size="13" fill="#C6DEC2" text-anchor="middle">Свободен</text>
+      <rect x="121" y="92" width="90" height="33" rx="8" fill="#C6DEC2" stroke="#C6DEC2"/>
+      <text x="166" y="113" font-size="13" fill="#101111" text-anchor="middle">Выбран</text>
+      <rect x="226" y="92" width="90" height="33" rx="8" fill="#232524" stroke="#303831"/>
+      <text x="271" y="113" font-size="13" fill="#B7BFB9" text-anchor="middle">Недоступен</text>
+    </g>
+    <g id="patterns" data-role="library-zone" transform="translate(649 58)">
+      <rect x="0" y="0" width="293" height="149" rx="12" fill="#151B17" stroke="#48634E"/>
+      <text x="16" y="32" font-size="21" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Паттерны</text>
+      <text x="16" y="61" font-size="17" fill="#F0F2ED" text-anchor="start">Подтверждение изменения</text>
+      <rect x="16" y="76" width="261" height="54" rx="8" fill="#1D2C25" stroke="#48634E"/>
+      <text x="27" y="98" font-size="15" fill="#C6DEC2" text-anchor="start">✓ Бронь перенесена</text>
+      <text x="27" y="118" font-size="14" fill="#B7BFB9" text-anchor="start">Вторник, 18:00 → 19:30</text>
+    </g>
+  </g>
+</svg>

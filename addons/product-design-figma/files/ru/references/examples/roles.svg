@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="ru" width="1336" height="634" viewBox="0 0 1336 634" font-family="Inter, Arial, sans-serif" fill="#F0F2ED">
+  <title>Маршруты и связанные материалы</title>
+  <desc>Выберите задачу. От решения перейдите к экрану, повторному выбору и проверке.</desc>
+  <style>a:hover text {text-decoration:underline} g:target > rect:first-child {stroke:#C6DEC2;stroke-width:3}</style>
+  <rect width="1336" height="634" fill="#101111"/>
+  <g id="roles" data-role="role-index" transform="translate(32 44)">
+    <text x="0" y="32" font-size="32" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Маршруты</text>
+    <text x="0" y="72" font-size="18" fill="#B7BFB9">Выберите задачу</text>
+    <a xlink:href="#S-17"><text x="0" y="122" font-size="16" fill="#C6DEC2">Перенести бронь →</text></a>
+    <a xlink:href="#S-18"><text x="0" y="164" font-size="16" fill="#C6DEC2">Отметить приход →</text></a>
+    <a xlink:href="start.svg#index"><text x="0" y="226" font-size="16" fill="#C6DEC2">← К оглавлению</text></a>
+  </g>
+  <g id="S-17" data-role="decision" transform="translate(284 44)">
+    <rect width="342" height="314" rx="16" fill="#1D2C25" stroke="#48634E"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Перенос брони</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">За игроком остаётся прежний слот</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">до подтверждения нового времени.</text>
+    <text x="22" y="114" font-size="17" fill="#B7BFB9">Утверждено в правилах.</text>
+    <a xlink:href="#SCR-08"><text x="22" y="157" font-size="16" fill="#C6DEC2">Выбор времени →</text></a>
+    <a xlink:href="#SCR-08A"><text x="22" y="184" font-size="16" fill="#C6DEC2">Время занято →</text></a>
+    <a xlink:href="#T-17A"><text x="22" y="211" font-size="16" fill="#C6DEC2">Проверка брони →</text></a>
+    <a xlink:href="map.svg#conditions"><text x="22" y="238" font-size="16" fill="#C6DEC2">Правила бронирования →</text></a>
+    <a xlink:href="map.svg#steps"><text x="22" y="265" font-size="16" fill="#C6DEC2">← К шагам переноса</text></a>
+    <a xlink:href="#roles"><text x="22" y="292" font-size="16" fill="#C6DEC2">← К задачам</text></a>
+  </g>
+  <g id="S-18" data-role="decision" transform="translate(284 386)">
+    <rect width="342" height="208" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Отметка о визите</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Администратор находит бронь</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">по имени и отмечает визит.</text>
+    <text x="22" y="114" font-size="17" fill="#B7BFB9">Время остаётся занятым.</text>
+    <a xlink:href="#roles"><text x="22" y="186" font-size="16" fill="#C6DEC2">← К задачам</text></a>
+  </g>
+  <g id="SCR-08" data-role="screen" transform="translate(650 44)">
+    <rect width="306" height="280" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Выбор времени</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Корт 2 · Суббота</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">Текущая бронь на 10:00</text>
+    <text x="22" y="114" font-size="17" fill="#B7BFB9">Новое время 12:00</text>
+    <a xlink:href="#SCR-08A"><text x="22" y="177" font-size="16" fill="#C6DEC2">Время занято →</text></a>
+    <a xlink:href="#time-slot"><text x="22" y="204" font-size="16" fill="#C6DEC2">Состояния слота →</text></a>
+    <a xlink:href="#S-17"><text x="22" y="231" font-size="16" fill="#C6DEC2">← К переносу</text></a>
+    <a xlink:href="start.svg#index"><text x="22" y="258" font-size="16" fill="#C6DEC2">← К оглавлению</text></a>
+  </g>
+  <g id="SCR-08A" data-role="recovery" transform="translate(650 352)">
+    <rect width="306" height="244" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Время занято</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">На 12:00 уже записались.</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">Бронь на 10:00 сохранена.</text>
+    <a xlink:href="#SCR-08"><text x="22" y="168" font-size="16" fill="#C6DEC2">Выбрать другое время →</text></a>
+    <a xlink:href="#T-17A"><text x="22" y="195" font-size="16" fill="#C6DEC2">Проверка брони →</text></a>
+    <a xlink:href="#S-17"><text x="22" y="222" font-size="16" fill="#C6DEC2">← К переносу</text></a>
+  </g>
+  <g id="time-slot" data-role="component" transform="translate(980 44)">
+    <rect width="324" height="222" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Слот времени</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Свободное время можно выбрать.</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">У выбранного стоит галочка.</text>
+    <text x="22" y="114" font-size="17" fill="#B7BFB9">Занятое выбрать нельзя.</text>
+    <a xlink:href="#SCR-08"><text x="22" y="173" font-size="16" fill="#C6DEC2">Выбор времени →</text></a>
+    <a xlink:href="start.svg#index"><text x="22" y="200" font-size="16" fill="#C6DEC2">← К оглавлению</text></a>
+  </g>
+  <g id="T-17A" data-role="check" transform="translate(980 294)">
+    <rect width="324" height="302" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Проверка брони</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Занять 12:00 в другом сеансе.</text>
+    <text x="22" y="90" font-size="17" fill="#B7BFB9">Попробовать перенести бронь.</text>
+    <text x="22" y="114" font-size="17" fill="#B7BFB9">После ошибки бронь остаётся</text>
+    <text x="22" y="138" font-size="17" fill="#B7BFB9">на 10:00. Выбрать 14:00. После</text>
+    <text x="22" y="162" font-size="17" fill="#B7BFB9">подтверждения остаётся только</text>
+    <text x="22" y="186" font-size="17" fill="#B7BFB9">бронь на 14:00.</text>
+    <a xlink:href="#SCR-08A"><text x="22" y="253" font-size="16" fill="#C6DEC2">Сообщение об ошибке →</text></a>
+    <a xlink:href="#S-17"><text x="22" y="280" font-size="16" fill="#C6DEC2">← К переносу</text></a>
+  </g>
+</svg>

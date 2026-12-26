@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="en" width="2208" height="912" viewBox="-72 0 2208 912" font-family="Inter, Arial, sans-serif" fill="#F0F2ED">
+  <title>Product map</title>
+  <desc>Separate cards surround the tree. A shared journey sits below.</desc>
+  <style>a:hover text {text-decoration:underline} g:target > rect:first-child {stroke:#C6DEC2;stroke-width:3} g[data-role="detail"]:target > text:first-child {fill:#C6DEC2}</style>
+  <rect x="-72" width="2208" height="912" fill="#101111"/>
+  <rect data-role="section-background" x="-46" y="34" width="604" height="278" rx="18" fill="#131615" aria-hidden="true" pointer-events="none"/>
+  <rect data-role="section-background" x="1482" y="34" width="625" height="330" rx="18" fill="#131615" aria-hidden="true" pointer-events="none"/>
+  <rect data-role="section-background" x="731" y="544" width="578" height="328" rx="18" fill="#131615" aria-hidden="true" pointer-events="none"/>
+  <path data-from="overview" data-to="people" d="M900 260 C860 260 866 146 822 146" fill="none" stroke="#88AC94" stroke-width="3"/>
+  <path data-from="overview" data-to="rules" d="M1140 260 C1180 260 1174 146 1218 146" fill="none" stroke="#88AC94" stroke-width="3"/>
+  <path data-from="overview" data-to="journey" d="M1020 356 C1020 382 1020 380 1020 406" fill="none" stroke="#88AC94" stroke-width="3"/>
+  <g id="people" data-role="branch" transform="translate(612 86)">
+    <rect width="210" height="120" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Participants</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">A change of plans</text>
+    <a xlink:href="#needs"><text x="22" y="98" font-size="16" fill="#C6DEC2">Needs →</text></a>
+  </g>
+  <g id="rules" data-role="branch" transform="translate(1218 86)">
+    <rect width="210" height="120" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Rules</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Keep the old slot</text>
+    <a xlink:href="#conditions"><text x="22" y="98" font-size="16" fill="#C6DEC2">Conditions →</text></a>
+  </g>
+  <g id="overview" data-role="root" transform="translate(900 206)">
+    <rect width="240" height="150" rx="16" fill="#1D2C25" stroke="#48634E"/>
+    <text x="120" y="48" font-size="30" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="middle">Courts</text>
+    <text x="120" y="80" font-size="18" fill="#B7BFB9" text-anchor="middle">Move a booking</text>
+    <a xlink:href="start.svg#index"><text x="120" y="120" font-size="16" fill="#C6DEC2" text-anchor="middle">← Start Here</text></a>
+  </g>
+  <g id="journey" data-role="branch" transform="translate(915 406)">
+    <rect width="210" height="120" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Journey</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Pick a new time</text>
+    <a xlink:href="#steps"><text x="22" y="98" font-size="16" fill="#C6DEC2">Steps →</text></a>
+  </g>
+  <g id="needs" data-role="detail" transform="translate(-22 58)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Participants’ needs</text>
+    <g data-role="row" transform="translate(0 44)">
+      <g data-role="card" transform="translate(0 0)">
+        <rect width="258" height="142" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Player</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">Find a new time to play.</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">Keep the original slot</text>
+        <text x="22" y="114" font-size="17" fill="#B7BFB9">until the move is confirmed.</text>
+      </g>
+      <g data-role="card" transform="translate(280 0)">
+        <rect width="276" height="118" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Court attendant</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">See the confirmed booking</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">when checking a player in.</text>
+      </g>
+    </g>
+    <g data-role="links" transform="translate(0 208)">
+      <a xlink:href="#people"><text x="0" y="16" font-size="16" fill="#C6DEC2">← Participants</text></a>
+    </g>
+  </g>
+  <g id="conditions" data-role="detail" transform="translate(1506 58)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Rescheduling rules</text>
+    <g data-role="row" transform="translate(0 44)">
+      <g data-role="card" transform="translate(0 0)">
+        <rect width="270" height="118" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Keep the original slot</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">Release it only after the</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">new booking is confirmed.</text>
+      </g>
+      <g data-role="card" transform="translate(292 0)">
+        <rect width="285" height="142" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Refresh available times</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">If the new slot is taken,</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">show the latest availability</text>
+        <text x="22" y="114" font-size="17" fill="#B7BFB9">so the player can try again.</text>
+      </g>
+    </g>
+    <g data-role="links" transform="translate(0 208)">
+      <a xlink:href="roles.svg#S-17"><text x="0" y="16" font-size="16" fill="#C6DEC2">Open flow →</text></a>
+      <a xlink:href="sections.svg#fees"><text x="0" y="43" font-size="16" fill="#C6DEC2">Compare booking fees →</text></a>
+      <a xlink:href="#rules"><text x="0" y="70" font-size="16" fill="#C6DEC2">← Rules</text></a>
+    </g>
+  </g>
+  <g id="steps" data-role="detail" transform="translate(755 568)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Move a booking</text>
+    <g data-role="row" transform="translate(0 44)">
+      <g data-role="card" transform="translate(0 0)">
+        <rect width="530" height="166" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Choose and confirm</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">1. Open the current booking.</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">2. Choose a new time.</text>
+        <text x="22" y="114" font-size="17" fill="#B7BFB9">3. Confirm the change.</text>
+        <text x="22" y="138" font-size="17" fill="#B7BFB9">4. If the slot is taken, choose another and retry.</text>
+      </g>
+    </g>
+    <g data-role="links" transform="translate(0 232)">
+      <a xlink:href="roles.svg#S-17"><text x="0" y="16" font-size="16" fill="#C6DEC2">Open flow →</text></a>
+      <a xlink:href="#journey"><text x="0" y="43" font-size="16" fill="#C6DEC2">← Journey</text></a>
+    </g>
+  </g>
+</svg>

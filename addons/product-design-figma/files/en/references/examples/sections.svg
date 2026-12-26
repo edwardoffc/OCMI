@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="en" width="1496" height="876" viewBox="0 0 1496 876" font-family="Inter, Arial, sans-serif" fill="#F0F2ED">
+  <title>What a player pays to reschedule</title>
+  <desc>A detail from the map. The club brief stays intact. Two time slots share a price comparison and a decision about refunds.</desc>
+  <style>a:hover text {text-decoration:underline} g:target > rect:first-child {stroke:#C6DEC2;stroke-width:3} g:target > text:first-child {fill:#C6DEC2}</style>
+  <rect width="1496" height="876" fill="#101111"/>
+  <rect data-role="section-background" x="576" y="24" width="888" height="246" rx="18" fill="#131615" aria-hidden="true" pointer-events="none"/>
+  <rect data-role="section-background" x="576" y="312" width="888" height="532" rx="18" fill="#131615" aria-hidden="true" pointer-events="none"/>
+  <path data-from="cost" data-to="brief" d="M244 293 C282 293 264 135 306 135" fill="none" stroke="#88AC94" stroke-width="3"/>
+  <path data-from="cost" data-to="rates" d="M244 327 C282 327 264 485 306 485" fill="none" stroke="#88AC94" stroke-width="3"/>
+  <g id="cost" data-role="root" transform="translate(32 238)">
+    <rect width="212" height="144" rx="16" fill="#1D2C25" stroke="#48634E"/>
+    <text x="22" y="45" font-size="30" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Courts</text>
+    <text x="22" y="77" font-size="17" fill="#B7BFB9">Cost to reschedule</text>
+    <a xlink:href="map.svg#overview"><text x="22" y="114" font-size="16" fill="#C6DEC2">← Product map</text></a>
+  </g>
+  <g id="brief" data-role="branch" transform="translate(306 75)">
+    <rect width="230" height="120" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Brief</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">What the club needs</text>
+    <a xlink:href="#source"><text x="22" y="98" font-size="16" fill="#C6DEC2">Read brief →</text></a>
+  </g>
+  <g id="rates" data-role="branch" transform="translate(306 425)">
+    <rect width="230" height="120" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Rates</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">An hour on court</text>
+    <a xlink:href="#fees"><text x="22" y="98" font-size="16" fill="#C6DEC2">Compare slots →</text></a>
+  </g>
+  <g id="source" data-role="detail" transform="translate(600 48)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Request from the club</text>
+    <g id="original" data-role="row" transform="translate(0 44)">
+      <g id="quote" data-role="card" transform="translate(0 0)">
+        <rect width="840" height="114" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Pricing before confirmation</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">“Let players see the price difference before they give up their original time.</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">If the new slot costs more, show exactly how much extra they’ll pay.”</text>
+      </g>
+    </g>
+    <g id="source-links" data-role="links" transform="translate(0 178)">
+      <a xlink:href="#brief"><text x="0" y="16" font-size="16" fill="#C6DEC2">← Brief</text></a>
+    </g>
+  </g>
+  <g id="fees" data-role="detail" transform="translate(600 336)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">How much extra will the player pay?</text>
+    <g id="prices" data-role="subsection" transform="translate(0 52)">
+      <text x="0" y="20" font-size="20" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Assumed hourly rates</text>
+      <g id="choices" data-role="row" transform="translate(0 40)">
+        <g id="day" data-role="card" transform="translate(0 0)">
+          <rect width="409" height="114" rx="16" fill="#1B1D1C" stroke="#303831"/>
+          <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Daytime · 14:00</text>
+          <text x="22" y="66" font-size="17" fill="#B7BFB9">• Court hire · 1,200 ₽</text>
+          <text x="22" y="90" font-size="17" fill="#B7BFB9">• Lighting included</text>
+        </g>
+        <g id="evening" data-role="card" transform="translate(431 0)">
+          <rect width="409" height="138" rx="16" fill="#1B1D1C" stroke="#303831"/>
+          <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Evening · 19:00</text>
+          <text x="22" y="66" font-size="17" fill="#B7BFB9">• Court hire · 1,500 ₽</text>
+          <text x="22" y="90" font-size="17" fill="#B7BFB9">• Lighting · 100 ₽</text>
+          <text x="22" y="114" font-size="17" fill="#B7BFB9">Total for one hour · 1,600 ₽</text>
+        </g>
+      </g>
+    </g>
+    <g id="balance" data-role="subsection" transform="translate(0 266)">
+      <text x="0" y="20" font-size="20" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Changing a prepaid booking</text>
+      <g id="differences" data-role="row" transform="translate(0 40)">
+        <g id="charge" data-role="card" transform="translate(0 0)">
+          <rect width="462" height="138" rx="16" fill="#1B1D1C" stroke="#303831"/>
+          <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Moving to the evening</text>
+          <text x="22" y="66" font-size="17" fill="#B7BFB9">1,600 ₽ − 1,200 ₽ = 400 ₽ extra.</text>
+          <text x="22" y="90" font-size="17" fill="#B7BFB9">We propose showing the 400 ₽ charge</text>
+          <text x="22" y="114" font-size="17" fill="#B7BFB9">before the player confirms the change.</text>
+        </g>
+        <g id="refund" data-role="card" transform="translate(484 0)">
+          <rect width="356" height="138" rx="16" fill="#1B1D1C" stroke="#303831"/>
+          <text x="22" y="36" font-size="21" fill="#E5BF87" font-weight="700" font-family="Manrope, Arial, sans-serif">Refund policy needed</text>
+          <text x="22" y="66" font-size="17" fill="#B7BFB9">For the move back to 14:00, should</text>
+          <text x="22" y="90" font-size="17" fill="#B7BFB9">we refund 400 ₽ or credit the next</text>
+          <text x="22" y="114" font-size="17" fill="#B7BFB9">booking?</text>
+        </g>
+      </g>
+    </g>
+    <g id="fee-links" data-role="links" transform="translate(0 464)">
+      <a xlink:href="#source"><text x="0" y="16" font-size="16" fill="#C6DEC2">Club request →</text></a>
+      <a xlink:href="map.svg#conditions"><text x="240" y="16" font-size="16" fill="#C6DEC2">Booking rules →</text></a>
+      <a xlink:href="#rates"><text x="484" y="16" font-size="16" fill="#C6DEC2">← Rates</text></a>
+    </g>
+  </g>
+</svg>

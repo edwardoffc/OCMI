@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="en" width="1320" height="802" viewBox="0 0 1320 802" font-family="Inter, Arial, sans-serif" fill="#F0F2ED">
+  <title>Court booking workspace</title>
+  <desc>Global navigation opens a map, a local flow index or a library. The map links to an editable detail. The library groups foundations, components and patterns.</desc>
+  <style>a:hover text {text-decoration:underline} g:target > rect:first-child, g:target > polygon:first-child {stroke:#C6DEC2;stroke-width:3}</style>
+  <rect width="1320" height="802" fill="#101111"/>
+  <text x="32" y="55" font-size="32" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Court booking workspace</text>
+  <g id="workspace" data-role="global-navigation" transform="translate(32 92)">
+    <rect x="0" y="0" width="268" height="678" rx="16" fill="#1D2C25" stroke="#48634E"/>
+    <text x="22" y="38" font-size="16" fill="#C6DEC2" text-anchor="start">Global navigation</text>
+    <text x="22" y="72" font-size="26" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Start Here</text>
+    <path d="M22 94H246V94" fill="none" stroke="#303831"/>
+    <text x="22" y="130" font-size="17" fill="#B7BFB9" text-anchor="start">Understand the product</text>
+    <a xlink:href="#map-overview"><text x="22" y="158" font-size="16" fill="#C6DEC2" text-anchor="start">Product map →</text></a>
+    <text x="22" y="211" font-size="17" fill="#B7BFB9" text-anchor="start">Review a scenario</text>
+    <a xlink:href="#flow-index"><text x="22" y="239" font-size="16" fill="#C6DEC2" text-anchor="start">User flows →</text></a>
+    <text x="22" y="292" font-size="17" fill="#B7BFB9" text-anchor="start">Find reusable elements</text>
+    <a xlink:href="#library"><text x="22" y="320" font-size="16" fill="#C6DEC2" text-anchor="start">Design system →</text></a>
+  </g>
+  <g id="map-overview" data-role="map-overview" transform="translate(324 92)">
+    <rect x="0" y="0" width="414" height="230" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="40" font-size="25" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Product map</text>
+    <path d="M22 56H392V56" fill="none" stroke="#303831"/>
+    <path d="M23 105V192H40 M23 125H40 M23 158H40" fill="none" stroke="#88AC94" stroke-width="2"/>
+    <text x="22" y="95" font-size="19" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Court booking</text>
+    <text x="52" y="131" font-size="17" fill="#B7BFB9" text-anchor="start">Participants</text>
+    <a xlink:href="#map-detail"><text x="52" y="164" font-size="16" fill="#C6DEC2" text-anchor="start">Rescheduling rules →</text></a>
+    <text x="52" y="198" font-size="17" fill="#B7BFB9" text-anchor="start">Player journey</text>
+    <a xlink:href="#workspace"><text x="240" y="198" font-size="16" fill="#C6DEC2" text-anchor="start">← Start Here</text></a>
+  </g>
+  <g id="map-detail" data-role="editable-detail" transform="translate(762 92)">
+    <rect x="0" y="0" width="526" height="230" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="37" font-size="16" fill="#C6DEC2" text-anchor="start">Product map / editable detail</text>
+    <text x="22" y="74" font-size="25" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Rescheduling rules</text>
+    <path d="M22 92H504V92" fill="none" stroke="#303831"/>
+    <text x="22" y="124" font-size="17" fill="#B7BFB9" text-anchor="start">Keep the original booking while the player</text>
+    <text x="22" y="148" font-size="17" fill="#B7BFB9" text-anchor="start">chooses a time and the service processes the move.</text>
+    <a xlink:href="#map-overview"><text x="22" y="200" font-size="16" fill="#C6DEC2" text-anchor="start">← Product map</text></a>
+    <a xlink:href="retry.svg#retry-flow"><text x="280" y="200" font-size="16" fill="#C6DEC2" text-anchor="start">Recovery flow →</text></a>
+  </g>
+  <g id="flow-index" data-role="local-navigation" transform="translate(324 346)">
+    <rect x="0" y="0" width="964" height="170" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="16" fill="#C6DEC2" text-anchor="start">Local index / scenarios</text>
+    <text x="22" y="71" font-size="25" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">User flows</text>
+    <a xlink:href="roles.svg#SCR-08"><text x="22" y="117" font-size="16" fill="#C6DEC2" text-anchor="start">Choose a time →</text></a>
+    <a xlink:href="roles.svg#S-17"><text x="312" y="117" font-size="16" fill="#C6DEC2" text-anchor="start">Move a booking →</text></a>
+    <a xlink:href="retry.svg#retry-flow"><text x="602" y="117" font-size="16" fill="#C6DEC2" text-anchor="start">Recover a move →</text></a>
+    <a xlink:href="#workspace"><text x="22" y="150" font-size="16" fill="#C6DEC2" text-anchor="start">← Start Here</text></a>
+  </g>
+  <g id="library" data-role="library" transform="translate(324 540)">
+    <rect x="0" y="0" width="964" height="230" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="38" font-size="25" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Design system</text>
+    <a xlink:href="#workspace"><text x="747" y="38" font-size="16" fill="#C6DEC2" text-anchor="start">← Start Here</text></a>
+    <g id="foundations" data-role="library-zone" transform="translate(22 58)">
+      <rect x="0" y="0" width="261" height="149" rx="12" fill="#151B17" stroke="#48634E"/>
+      <text x="16" y="32" font-size="21" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Foundations</text>
+      <rect x="16" y="52" width="25" height="25" rx="5" fill="#C6DEC2" stroke="#C6DEC2"/>
+      <text x="52" y="71" font-size="17" fill="#F0F2ED" text-anchor="start">status.confirmed</text>
+      <text x="16" y="111" font-size="15" fill="#B7BFB9" text-anchor="start">Color token for a confirmation</text>
+    </g>
+    <g id="components" data-role="library-zone" transform="translate(300 58)">
+      <rect x="0" y="0" width="332" height="149" rx="12" fill="#151B17" stroke="#48634E"/>
+      <text x="16" y="32" font-size="21" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Components</text>
+      <text x="16" y="69" font-size="17" fill="#F0F2ED" text-anchor="start">Time slot</text>
+      <rect x="16" y="92" width="90" height="33" rx="8" fill="#1B1D1C" stroke="#303831"/>
+      <text x="61" y="113" font-size="13" fill="#C6DEC2" text-anchor="middle">Available</text>
+      <rect x="121" y="92" width="90" height="33" rx="8" fill="#C6DEC2" stroke="#C6DEC2"/>
+      <text x="166" y="113" font-size="13" fill="#101111" text-anchor="middle">Selected</text>
+      <rect x="226" y="92" width="90" height="33" rx="8" fill="#232524" stroke="#303831"/>
+      <text x="271" y="113" font-size="13" fill="#B7BFB9" text-anchor="middle">Unavailable</text>
+    </g>
+    <g id="patterns" data-role="library-zone" transform="translate(649 58)">
+      <rect x="0" y="0" width="293" height="149" rx="12" fill="#151B17" stroke="#48634E"/>
+      <text x="16" y="32" font-size="21" font-weight="700" font-family="Manrope, Arial, sans-serif" text-anchor="start">Patterns</text>
+      <text x="16" y="61" font-size="17" fill="#F0F2ED" text-anchor="start">Change confirmation</text>
+      <rect x="16" y="76" width="261" height="54" rx="8" fill="#1D2C25" stroke="#48634E"/>
+      <text x="27" y="98" font-size="15" fill="#C6DEC2" text-anchor="start">✓ Booking moved</text>
+      <text x="27" y="118" font-size="14" fill="#B7BFB9" text-anchor="start">Tuesday, 18:00 → 19:30</text>
+    </g>
+  </g>
+</svg>

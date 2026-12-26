@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="en" width="1320" height="860" viewBox="0 0 1320 860" font-family="Inter, Arial, sans-serif" fill="#F0F2ED">
+  <title>Layouts to avoid</title>
+  <desc>Three navigation failures and a comparison of one crowded panel with separate cards.</desc>
+  <style>a:hover text {text-decoration:underline} g:target > rect:first-child {stroke:#C6DEC2;stroke-width:3}</style>
+  <rect width="1320" height="860" fill="#101111"/>
+  <g id="failure-1" data-role="failure" transform="translate(32 36)">
+    <text x="0" y="28" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">No cover or groups</text>
+    <text x="4" y="102" font-size="19" fill="#C6DEC2">Product map →</text>
+    <text x="4" y="146" font-size="19" fill="#C6DEC2">User Flows →</text>
+    <text x="4" y="190" font-size="19" fill="#C6DEC2">Design system →</text>
+    <text x="4" y="234" font-size="19" fill="#C6DEC2">Designs →</text>
+    <text x="0" y="328" font-size="19" fill="#B7BFB9">A list of page names leaves readers</text>
+    <text x="0" y="354" font-size="19" fill="#B7BFB9">guessing where to start.</text>
+  </g>
+  <g id="failure-2" data-role="failure" transform="translate(464 36)">
+    <text x="0" y="28" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Detached branches</text>
+  <g id="tile-0" data-role="tile" transform="translate(0 80)">
+    <rect width="116" height="52" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="58" y="33" font-size="16" fill="#F0F2ED" text-anchor="middle">Players</text>
+  </g>
+  <g id="tile-1" data-role="tile" transform="translate(132 142)">
+    <rect width="116" height="52" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="58" y="33" font-size="16" fill="#F0F2ED" text-anchor="middle">Courts</text>
+  </g>
+  <g id="tile-2" data-role="tile" transform="translate(264 80)">
+    <rect width="116" height="52" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="58" y="33" font-size="16" fill="#F0F2ED" text-anchor="middle">Rules</text>
+  </g>
+  <g id="tile-3" data-role="tile" transform="translate(0 226)">
+    <rect width="116" height="52" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="58" y="33" font-size="16" fill="#F0F2ED" text-anchor="middle">Needs</text>
+  </g>
+  <g id="tile-4" data-role="tile" transform="translate(132 226)">
+    <rect width="116" height="52" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="58" y="33" font-size="16" fill="#F0F2ED" text-anchor="middle">Steps</text>
+  </g>
+  <g id="tile-5" data-role="tile" transform="translate(264 226)">
+    <rect width="116" height="52" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="58" y="33" font-size="16" fill="#F0F2ED" text-anchor="middle">Limits</text>
+  </g>
+    <text x="0" y="328" font-size="19" fill="#B7BFB9">One strip forces distant topics together.</text>
+    <text x="0" y="354" font-size="19" fill="#B7BFB9">Which branch owns each detail?</text>
+  </g>
+  <g id="failure-3" data-role="failure" transform="translate(896 36)">
+    <text x="0" y="28" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">IDs dominate</text>
+    <text x="0" y="114" font-size="27" font-family="monospace" font-weight="700" fill="#E5BF87">WEB / SCR-08</text>
+    <text x="0" y="146" font-size="17" fill="#B7BFB9">Choose a time</text>
+    <text x="0" y="220" font-size="27" font-family="monospace" font-weight="700" fill="#E5BF87">WEB / SCR-08A</text>
+    <text x="0" y="252" font-size="17" fill="#B7BFB9">Time unavailable</text>
+    <text x="0" y="328" font-size="19" fill="#B7BFB9">Repeated labels bury the action and</text>
+    <text x="0" y="354" font-size="19" fill="#B7BFB9">use the color of an open issue.</text>
+  </g>
+  <g id="failure-4" data-role="failure" transform="translate(32 456)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">One crowded panel</text>
+    <g id="panel" data-role="tile" transform="translate(0 44)">
+      <rect width="380" height="212" rx="16" fill="#1B1D1C" stroke="#303831"/>
+      <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Rescheduling</text>
+      <text x="22" y="66" font-size="17" fill="#B7BFB9">The club wants to keep the old time.</text>
+      <text x="22" y="90" font-size="17" fill="#B7BFB9">We could hold it until confirmation.</text>
+      <text x="22" y="114" font-size="17" fill="#B7BFB9">How long can we hold the new slot?</text>
+      <text x="22" y="138" font-size="17" fill="#B7BFB9">The club has yet to decide.</text>
+      <a xlink:href="roles.svg#S-17"><text x="22" y="184" font-size="16" fill="#C6DEC2">Flow →</text></a>
+      <a xlink:href="#change"><text x="220" y="184" font-size="16" fill="#C6DEC2">← Rules</text></a>
+    </g>
+    <text x="0" y="300" font-size="17" fill="#B7BFB9">The open question is buried in the brief.</text>
+    <text x="0" y="324" font-size="17" fill="#B7BFB9">Editing one topic moves the rest.</text>
+  </g>
+  <g id="change" data-role="branch" transform="translate(456 562)">
+    <rect width="212" height="120" rx="16" fill="#1B1D1C" stroke="#303831"/>
+    <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Rules</text>
+    <text x="22" y="66" font-size="17" fill="#B7BFB9">Holding a slot</text>
+    <a xlink:href="#hold"><text x="22" y="98" font-size="16" fill="#C6DEC2">Details →</text></a>
+  </g>
+  <g id="hold" data-role="detail" transform="translate(704 456)">
+    <text x="0" y="24" font-size="24" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">How long to hold a slot</text>
+    <g id="request" data-role="row" transform="translate(0 44)">
+      <g id="club" data-role="card" transform="translate(0 0)">
+        <rect width="584" height="90" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Club request</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">Keep the original booking while the player chooses a time.</text>
+      </g>
+    </g>
+    <g id="answers" data-role="row" transform="translate(0 156)">
+      <g id="offer" data-role="card" transform="translate(0 0)">
+        <rect width="281" height="138" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#F0F2ED" font-weight="700" font-family="Manrope, Arial, sans-serif">Proposed rule</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">Keep the old slot until</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">the player confirms</text>
+        <text x="22" y="114" font-size="17" fill="#B7BFB9">the change.</text>
+      </g>
+      <g id="limit" data-role="card" transform="translate(303 0)">
+        <rect width="281" height="114" rx="16" fill="#1B1D1C" stroke="#303831"/>
+        <text x="22" y="36" font-size="21" fill="#E5BF87" font-weight="700" font-family="Manrope, Arial, sans-serif">Time limit needed</text>
+        <text x="22" y="66" font-size="17" fill="#B7BFB9">How long should we hold</text>
+        <text x="22" y="90" font-size="17" fill="#B7BFB9">the new slot?</text>
+      </g>
+    </g>
+    <g id="hold-links" data-role="links" transform="translate(0 314)">
+      <a xlink:href="roles.svg#S-17"><text x="0" y="16" font-size="16" fill="#C6DEC2">Flow →</text></a>
+      <a xlink:href="#change"><text x="303" y="16" font-size="16" fill="#C6DEC2">← Rules</text></a>
+    </g>
+  </g>
+</svg>
