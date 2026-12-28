@@ -395,7 +395,7 @@ function Set-UpdateRow($Row,$Undo) {
             Copy-UpdateAccess $path $temp
             [IO.File]::Move($temp,$path,$true)
         } else {
-            # Only the original release lacks the three new tool scripts.
+            # Newly introduced tools inherit access from the established tools directory.
             Copy-UpdateAccess "$HomePath\base\tools\OcmiPaths.ps1" $temp
             [IO.File]::Move($temp,$path)
         }

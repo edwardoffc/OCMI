@@ -58,11 +58,16 @@ foreach ($file in 'AGENTS.md','.ocmi') {
         throw 'Existing rules or memory require preserving adoption. No changes made.'
     }
 }
+# Offer a deeper pass only at this one-time transition. No project text is read here.
+$existing = $false
+foreach ($candidate in [IO.Directory]::EnumerateFileSystemEntries($project)) {
+    if ([IO.Path]::GetFileName($candidate) -notin '.git','.gitignore','.gitattributes','.ocmi') { $existing=$true;break }
+}
 $package = Open-OcmiDelivery $Delivery $PSCommandPath
 try {
     $entries = $package.entries
     $release = $package.release
-    if ($release.version -cne '0.2.2' -or $release.tag -cne 'v0.2.2') { throw 'Expected OCMI 0.2.2.' }
+    if ($release.version -cne '0.2.3' -or $release.tag -cne 'v0.2.3') { throw 'Expected OCMI 0.2.3.' }
     $identity = [ordered]@{version=$release.version;tag=$release.tag
         sourceCommit=$release.sourceCommit.ToLowerInvariant();sha256=$release.sha256.ToLowerInvariant()}
     if (!$Autonomous) { Assert-OcmiIdentity $binding.Settings.release $identity }
@@ -104,4 +109,11 @@ if ($check.route.status -ne 'verified' -or $check.entry.status -ne 'verified') {
     throw "Review the created project. $($check.route.detail) $($check.entry.detail)"
 }
 [ordered]@{status=($Autonomous ? 'verified' : 'registrationRequired');projectId=$record.projectId
-    mode=$record.mode;plan=$record.plan} | ConvertTo-Json -Compress
+    mode=$record.mode;plan=$record.plan
+    indexing=if ($existing) { 'map-existing-once' } else { 'grow' }
+    offer=if ($existing -and $Language -eq 'ru') {
+        'Могу сейчас разобрать остальные доступные файлы и связи. Это облегчит дальнейший поиск, но займёт дополнительное время и часть лимита агента. Если отложить, буду расширять охват по ходу работы. Пройти весь проект сейчас?'
+    } elseif ($existing) {
+        'I can map the remaining permitted files and dependencies now. That can help later searches and takes additional time and agent usage. Otherwise I will extend coverage as we work. Run the full pass now?'
+    } else { $null }
+} | ConvertTo-Json -Compress

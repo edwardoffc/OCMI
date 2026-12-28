@@ -9,7 +9,7 @@ When Office is verified and the style is open, offer two or three visually disti
 
 For other questions read only the relevant source. For prior decisions start with `.ocmi/memory/DECISIONS.md` when present. If it answers the question, stop without loading home settings, skills or the queue. Leave the queue unchanged.
 
-For a request to save or review ideas, use “Project ideas” in the verified `base/guide.md`. When the OCMI version matters, verify the project and home with `base/tools/Resolve-OcmiBase.ps1` and use `release.version` only with verified status. Report missing or conflicting records. Keep version numbers out of standing instructions.
+To save or review ideas, or for a strong project suggestion worth keeping, see “Project ideas” in the verified `base/guide.md`. When the OCMI version matters, verify the project and home with `base/tools/Resolve-OcmiBase.ps1` and use `release.version` only with verified status. Report missing or conflicting records. Keep version numbers out of standing instructions.
 
 {{queue}} For an assignment check scope, status, STOP, owner, current authority, WIP and unfinished checks. Open only the linked section and needed dependencies. An empty queue starts no work. Preserve pending work across interruptions. Verify the outcome and update changed facts and the next step in their owning records.
 
@@ -17,4 +17,6 @@ Even at STOP keep one active PLAN link in STATE for the current item. Use plain 
 
 For assignments prefer local `.ocmi/skills/` and check the mode in `.ocmi/project.json`. For autonomous work use the base under `.ocmi/system/base/`. Otherwise use the selected home's verified project binding and base. Follow its memory guide and skill catalog for the task. If unavailable, say which capabilities are missing. Keep working within local rules and memory where possible. Never substitute a different home or queue. Get separate explicit approval before desktop control or shared input.
 Before planning read “Planning and task bundles” in the verified `base/guide.md`. Keep a project-wide sequence for each prefix, including BLOCK, BUNDLE and TASK. Start each at 001, then 002 and 003. Continue from one above the highest number ever used for that prefix in the plan and history. Never reset under a new parent or reserve gaps. Use 1000 after 999. Preserve existing IDs and links. Check order separately from uniqueness.
+
+For repeated searches or dependencies see “Project index” in the verified `base/guide.md`. Read known sources directly. After a pause start from current STATE, the linked task and its receipts. Recheck authority and STOP. Apply a log or prerequisite only when linked to this task.
 <!-- /ocmi-project -->

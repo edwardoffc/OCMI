@@ -25,15 +25,66 @@ For material maintained elsewhere, keep only entry links, essential decisions ne
 
 For a new local queue, start with the project entry and one STATE and PLAN pair. Keep each decision’s reason and evidence once and link the exact passage from STATE when needed. Leave logs with their owner. During a separately assigned adoption, reconcile decisions, WIP and STOP, preserve the original records and update active links.
 
+## Project index
+
+Use the selected base’s `tools/Invoke-OcmiIndex.ps1` for repeated discovery or an impact check. For a known answer read its source directly. Local rules, current authority and STOP still apply. There is no background scan. Losing the index must leave every decision and its rationale in the original files.
+
+Set `$project` to the verified project and `$root` to its connected home or its own `.ocmi/system`. Choose literal relative files and folders you may read. Add `-HomePath $root` only for a connected project. Add local exclusions before the first call. For routine searches exclude the project’s idea tracker, substituting its actual path below.
+
+~~~powershell
+$index = Join-Path $root 'base/tools/Invoke-OcmiIndex.ps1'
+$selected = @{ ProjectPath = $project; Scope = @('README.md','docs','src','.ocmi/memory'); Exclude = @('docs/restricted','.ocmi/memory/IDEAS.md') }
+# Connected project only
+$selected.HomePath = $root
+& $index @selected -Mode Start
+& $index @selected -Mode Search -Query 'DEC-014' -Intent Decision
+& $index @selected -Mode Read -Path 'docs/guide.md' -Anchor 'rules'
+& $index @selected -Mode Impact -Query 'Get-Order.ps1' -Direction In -Field 'item.id'
+~~~
+
+On first connection to an existing project, use Start after verification. Read the key originals to identify purpose, current work, boundaries and immediate dependencies. Use the initializer’s one-time offer. If the owner defers, continue ordinary work without repeating the offer in new chats. Grow an empty project with the work. On an explicit full request use `-Mode Full` for the permitted scope. A full pass maps supported sources and gaps. An audit, redesign or broader access requires its own assignment.
+
+Without `-CachePath` work stays in memory. With permission, pass an existing private local directory outside repositories, synchronized storage, projects, deliveries, personal data and backups. Use the designated ToolData location when configured. Never infer permission from its existence. For no-save work use `-NoSave`. With approved storage, repeat `-Mode Full -BatchSize 50` until remaining reaches zero. Unchanged records are reused, changed inputs reconsidered. A gap still needs review. Use `-Mode Reset` for the selected generation only. Original files are never reset.
+
+### Use evidence for the task
+
+- For a prior decision, begin with its current section. Check supersession, scope and the reason. A direct answer does not require a refresh, the idea tracker or a state change.
+- For planning, locate the current goal, dependencies and acceptance in the single plan. For a new design start from the audience, problem and evidence of success. Check the nearest assumption that could change the design.
+- For a change, check the original object, callers, field reads and tests. Investigate critical consequences within scope. For a significant adjacent issue, explain its consequence and recommend when to act. Continue independent work.
+- For diagnosis, inspect the first meaningful failure and current preconditions. Use `-Mode Check -Path checks/current.txt -PreviousPath checks/previous.txt -ExitCode 1` on permitted text reports. Add a fresh `-Observed` and required `-Minimum` in the same `-Unit` when relevant. Repeated lines are grouped. A prior value, zero exit code or missing match does not prove readiness. Keep the original location, omitted scope, failures and unresolved checks.
+- After interruption or compaction, reconcile the current request, STATE, selected PLAN item, affected files, failed attempts, remaining checks and actual receipts. Verify permissions and STOP again. Follow the task’s referenced evidence first. A nearby report or failure is relevant only when its operation, source or dependency matches. Never replay a completed effect. If a source is unavailable, name the gap and continue only independent work. Use the existing records for changes you are authorized to save. No second journal.
+
+### Search and coverage
+
+Use `-Scope` for permitted paths and `-Exclude` for literal exceptions. The default scope is the selected project. Check local instructions first. Keep private folders, credentials, personal material, generated files and nested projects outside the scope. The tool skips known sensitive names, redirects and most managed data. It cannot identify arbitrary confidential content. The local `.ocmiignore` and `.gitignore` support common exclusion globs. Negation never reopens a path. Unsupported patterns can leave a coverage gap. Use UTF-8 text. Inspect reported size, encoding, permission and format gaps before claiming absence.
+
+Prefer a known `Read` address. Otherwise supply an exact ID or phrase, add `-Alternatives` for project vocabulary and use `-Intent Decision`, `Release` or `Installed` with an optional `-Version`. Confirm delivery facts against a verified release, installation against the current binding and authorization at its source. Translations can express one rule. Exact IDs and Markdown filenames with release intent start at one passage, other queries at three. Set `-Limit` to change that starting size. Critical matches and distinct authorities can expand it. Use `-All` for remaining sections, `-Risk` for a wider check and `-Json` for metrics. For an empty result check terms, scope, new files and direct passages. A found reference can be an example, old decision or hypothesis.
+
+Use `-Mode Refresh` once after related edits. Every lookup checks current inputs in the selected scope and reuses unchanged technical records. Read important evidence again immediately before a consequential action. Use `-Mode Impact` with `-Direction In`, `Out` or `Both` and a bounded `-Hops` for the graph. For each call, cite the file and line after `call`. The numbers after `@` show where fields are read. Inspect the listed dynamic calls, missing targets, other languages and text-only matches separately. Static PowerShell observations and same-name candidates do not prove runtime dispatch. For exhaustive work check all relevant scope, including affected consumers, decisions and tests. Document enduring conclusions with their basis in the owning source.
+
+Optional local evidence requires explicit permission and a verified effective add-on. Supply a hashtable such as `-DomainSources @{'tables/orders.xlsx'='local';'api/orders.openapi.json'='local';'docs/map.design.json'='rev7'}` with only the files in scope. Office supports ordinary A1 ranges in arithmetic and SUM, Architecture supports named OpenAPI 3 JSON responses and explicit response links, and Design supports local component instances with a matching export version. The file names select the format. No formulas or macros are run. No remote access, provider verification, business interpretation or full language analysis is implied.
+
+### Optional local counters
+
+With an approved cache, add `-Statistics` to Search or Impact to count lookups in this scope. Use `-Focus src` for a specific area within it. Repetition counts reuse of that area, regardless of search text. The counters contain local area keys and totals only. `-Mode Report` shows the last observed coverage and why a closer check may help. Supply the same scope and optional focus. Sparse data proves little. Volumes measure returned characters. Client tokens and quota remain unknown.
+
+Repeated expansions or stale inputs can justify a deeper technical pass in the selected area. For a serious risk use `-Risk` immediately. If searches keep failing, check access and the terms before spending more. Offer costly extra study outside the assignment to the owner first. To remove the counters for this scope use `-Mode ResetStats`. This leaves the index and project files intact. There is no activity history or scheduled report.
+
 ## Project ideas
 
-Save suggestions for later when the user asks to keep them. Save an agent’s suggestion only with the owner’s agreement. Treat a request to act now under the project’s assignment rules. Respect the project’s scope and any no-save instruction.
+Save even a rough idea when asked. For your own suggestions, save only when a project fact shows a concrete future benefit and you can say when to revisit it. A rare but serious risk can qualify. Skip passing remarks, generic improvements and rejected options without new evidence. Use the normal workflow for current tasks, bugs and blockers.
 
-Use the project’s existing idea tracker when it has one. Otherwise create `.ocmi/memory/IDEAS.md` on the first authorized save. Record the idea, why it matters and any stated constraints in a short entry. Check for an existing entry before adding one, preserve user content and keep any new context with the matching idea. Capturing an idea needs no task ID, priority or execution status. Leave the active work, PLAN, STOP and any Figma or other design files untouched.
+Automatic capture of agent suggestions is on by default. To disable it for this project, put `OCMI agent ideas: off` on its own line below the managed block in the project’s `AGENTS.md`. Remove that line to restore the default. Change this only on request. Keep existing ideas and honor explicit save requests. Respect local restrictions and STOP. This setting grants no write access. Never write under no-save, in read-only or out-of-scope storage, or with unclear authority.
 
-Open only relevant ideas when saving or reviewing them or when drafting or revising the plan. For an explicit review with no saved ideas, report that and leave storage unchanged. Recommend which ideas to include, combine or defer. Ordinary questions and routine continuation skip the idea tracker. Review leaves the queue unchanged.
+Use the existing idea tracker. If none exists, create `.ocmi/memory/IDEAS.md` on the first allowed save. If the tracker is unavailable, report the gap and leave it in place without creating another. Keep private material within its scope. Record the author, idea, reason, constraints and any revisit trigger briefly. Link longer research. Tell the owner what you saved. Saving grants no approval. Assign no ID, priority or status. Leave current work, PLAN, STATE, STOP and design files including Figma unchanged.
 
-On approval to move an idea into the plan, update the matching entry or add one in the authoritative PLAN or tracker using its normal rules. Keep the idea’s purpose, rationale and constraints there. Verify the destination and applicable continuation links before removing only the transferred content from the idea tracker. Check the source still matches before writing. Remove the exact passage with a targeted edit. On a mismatch, reread the list. Verify deferred and unrelated entries survived. After an interruption, check for the destination first, verify or complete it and then finish removing the transferred content without duplicating the plan entry. Keep an active STOP and its current STATE link in force. Plan approval grants no authority to execute.
+Match by intended outcome. Merge true duplicates, adding only new evidence. Refine your own entries while preserving the user’s words, attribution and constraints. Keep competing options distinct. Ask the owner before removing any idea as obsolete.
+
+Open only relevant ideas when saving or reviewing them or when drafting or revising the plan. For an explicit review with no saved ideas, report that and leave storage unchanged. Recommend which ideas to include, combine or defer. Skip the tracker for ordinary questions and routine resumption. If later work yields a qualifying idea, check it only when saving. Review leaves the queue unchanged.
+
+Transfer only the approved part to the authoritative plan or tracker. Check the destination first, including after an interruption. Complete an existing item or create one under normal planning rules. Keep the purpose, rationale and constraints there. Leave temporary transfer notes out. Verify the destination and continuation before changing the source. Preserve STOP and the active STATE link. Plan approval does not authorize execution.
+
+Recheck the source. If the destination is verified, the transferred passage is already absent and the remainder is intact, finish without writing. If verification fails or the text changed, keep both records. Confirm any change of scope with the owner before retrying. Otherwise remove just the verified passage with a targeted edit. Check that deferred and unrelated text survived unchanged.
 
 ## Accepting memory updates
 

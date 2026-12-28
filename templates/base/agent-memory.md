@@ -12,4 +12,6 @@ Keep one queue. Give each bundle a verifiable outcome, stable ID and dependencie
 
 Before planning read [numbering and bundle rules](guide.md#planning-and-task-bundles). For acceptance use [check scope and stopping conditions](guide.md#executing-and-verifying-work). For interruptions see [recovery](guide.md#continuing-an-active-assignment).
 
-For a request to save or review ideas, see [project ideas](guide.md#project-ideas).
+For valuable suggestions, idea capture or review, see [project ideas](guide.md#project-ideas).
+
+For repeated searches, impact and first connection see the [project index](guide.md#project-index). Offer a full pass only on first connection to an existing project.
